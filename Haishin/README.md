@@ -4,9 +4,19 @@ PNGTuber（立ち絵の口パク・まばたき）と、声・BGM・効果音・
 
 公開場所：https://mel-tune.github.io/Resilience/Haishin/
 
-現在の版：STUDIO 0.11.11（着せ替えに「雪見おとの色」8色）
+現在の版：STUDIO 0.11.12（手元のAI：Linux の Ollama・入っているモデルの読み込み）
 
 編集用のソースは `dev/source/` にあります（JavaScript は `js/audio/` と `js/visual/` に機能ごとに分かれています）。`dev` で `python build.py` を実行すると `dev/index.html` ができるので、それをこのフォルダの `index.html` に置きます。
+
+## 0.11.12 で変わったこと
+
+「リオと掛け合い」の手元のAI（Ollama・LM Studio）を、Linux でも使いやすくしました。
+
+- 「入っているモデルを読み込む」のボタン：手元のAIに入っているモデルを尋ねて、「モデルの名前」の候補にします。いまの名前のモデルが入っていなければ、入っている最初のモデルに替えます。
+- Ollama へ送るとき、「考える」を止める合図（reasoning_effort: none）を付けるようにしました。考える機能のあるモデルでも、返事が早く返ります。
+- Chrome の「ローカルネットワークへのアクセス」の決まりに合わせて、このパソコンの中へ送ることを呼び出しに書くようにしました（許可を尋ねる画面が正しく出るように）。
+- つながらないときの案内に、Linux の確かめ方（systemctl status ollama）を足しました。
+- 手引き：[LOCAL_AI.md](dev/LOCAL_AI.md) に「Linux で Ollama を使う場合」を足し、[OLLAMA_DEV.md](dev/OLLAMA_DEV.md)（Ollama の仕組み・呼び出し口・Modelfile・速さの調整）を新しく書きました。
 
 ## 0.11.11 で変わったこと
 
