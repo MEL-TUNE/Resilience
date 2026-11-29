@@ -1,7 +1,9 @@
 # 手元のAI（このパソコンで動かすAI）でリオと掛け合いをする手引き
 
 対象：配信処オトノハ STUDIO 0.11.3 以降の「リオと掛け合い」（準備 →「🎧 AIキャラ・声」）
-書いた日：2026年11月18日（Ollama・LM Studio の画面や名前は、この日に調べた範囲のものです。変わっていることがあります）
+書いた日：2026年11月18日。Linux の節は 2026年11月29日（STUDIO 0.11.12）に足しました（Ollama・LM Studio の画面や名前は、その日に調べた範囲のものです。変わっていることがあります）
+
+Ollama をもっと深く使う話（モデルの作り方・API・速さの調整）は [OLLAMA_DEV.md](OLLAMA_DEV.md) にまとめてあります。
 
 ## 何ができるか
 
@@ -27,7 +29,7 @@ Windows：タスクマネージャー（Ctrl＋Shift＋Esc）→「パフォー�
 
 - 大きさは、モデルを読み込んだときに使うメモリのおおよそです。Ollama の一覧（ollama.com/library）にある数字を見て決めてください。
 - 日本語のキャラクター会話では、Qwen（qwen3・qwen3.5）と Gemma（gemma3・gemma4）が候補になります。どれが一番リオらしく話せるかは、実際に試すまで分かりません。
-- 「thinking（考える）」のあるモデル（qwen3 系など）は、答える前に考える分だけ遅くなります。オトノハは qwen3 系には考えを省く合図（/no_think）を付けて送り、考えた途中の文（<think>…</think>）は字幕から外します。新しい qwen3.5 でこの合図が効くかは確かめていません。遅いときは gemma3 を試してください。
+- 「thinking（考える）」のあるモデル（qwen3 系など）は、答える前に考える分だけ遅くなります。オトノハは Ollama へ送るとき、考えるのを止める合図（reasoning_effort: none。Ollama の OpenAI 互換の口の決まり）を付けます（0.11.12 から）。qwen3 系には、さらに /no_think の合図も付け、考えた途中の文（<think>…</think>）が返ってきたときは字幕から外します。モデルによって合図の効き方が違うので、遅いときは gemma3 も試してください。
 
 ## Ollama の場合（おすすめ。画面を開かずに動きます）
 
@@ -43,6 +45,46 @@ Windows：タスクマネージャー（Ctrl＋Shift＋Esc）→「パフォー�
    「Claude・ChatGPT・手元のAI とのつなぎ方」を開き、場所は `http://localhost:11434`、モデルの名前は 2. で入れたもの（例：`qwen3:4b`）にします。
 6. **つながるか試す**を押します。Chrome・Edge が「ローカル ネットワーク上のデバイスを検出して接続する」などと尋ねたら「許可」を押します。「つながりました」と出れば準備完了です。
 
+## Linux で Ollama を使う場合
+
+Linux の Ollama は、公式の入れ方（`curl -fsSL https://ollama.com/install.sh | sh`）で入れると、「ollama」という専用の利用者で、裏で動き続ける仕組み（systemd のサービス）として動きます。設定はこのサービスに渡します。端末で打つ `export` は、サービスには届きません。
+
+1. **動いているか見る**：端末で
+   `systemctl status ollama`
+   「active (running)」と出れば動いています。「could not be found」のように出たときは、公式の入れ方ではない（ディストリビューションの部品集、snap、flatpak、手で `ollama serve` を起動している、など）ので、下の「サービスでないとき」へ。
+2. **空きメモリを見る**：`free -h` の「available」（利用可能）がいまの空きです。上の表で、試すモデルを決めます。
+3. **モデルを入れて試す**：
+   `ollama pull qwen3:4b`
+   `ollama run qwen3:4b`（その場で会話して速さを見る。終えるときは `/bye`）
+4. **オトノハから呼べるようにする**：
+   `sudo systemctl edit ollama`
+   編集画面が開くので、「### Lines below this comment will be discarded」という行より**上**に、次の2行を書きます。
+   ```
+   [Service]
+   Environment="OLLAMA_ORIGINS=https://mel-tune.github.io"
+   ```
+   保存して閉じたら（nano なら Ctrl＋O → Enter → Ctrl＋X）、設定を読み直して、Ollama を起動し直します。
+   `sudo systemctl daemon-reload`
+   `sudo systemctl restart ollama`
+5. **設定が入ったか確かめる**：
+   `systemctl show ollama -p Environment`
+   `OLLAMA_ORIGINS=https://mel-tune.github.io` が見えれば入っています。オトノハの側から許されているかは、次で分かります。
+   `curl -s -o /dev/null -D - -H "Origin: https://mel-tune.github.io" http://localhost:11434/api/version`
+   返ってきた見出しに `Access-Control-Allow-Origin: https://mel-tune.github.io` があれば、オトノハから呼べます。`403 Forbidden` なら、まだ許されていません（4. をやり直す）。
+6. **オトノハでつなぐ**：上の「Ollama の場合」の 5.・6. と同じです。「入っているモデルを読み込む」を押すと、Ollama に入っているモデルが「モデルの名前」の候補になります。
+
+**サービスでないとき**：手で起動しているなら、起動するときに
+`OLLAMA_ORIGINS=https://mel-tune.github.io ollama serve`
+とします。ディストリビューションの部品集・snap・flatpak で入れた場合は、設定の渡し方がそれぞれ違います（ここでは確かめていません）。
+
+**ブラウザ**：Chrome・Chromium・Edge は、初めて送るときに「ローカル ネットワーク上のデバイス」や「このデバイス上のアプリ」へのアクセスを尋ねることがあります。「許可」を押します。Firefox は、このパソコンの中（localhost）への呼び出しを、https のページからでも通す決まりのはずですが、Linux の Firefox では試していません。
+
+**ログを見る**：うまくいかないとき、Ollama の側で何が起きたかは
+`journalctl -u ollama -f`
+で流れて見えます（止めるときは Ctrl＋C）。403 が並んでいれば、OLLAMA_ORIGINS がまだ効いていません。
+
+**GPU が使われているか**：モデルに話しかけたあと `ollama ps` を打ちます。「PROCESSOR」の欄が「100% GPU」なら GPU、「100% CPU」なら CPU だけで動いています。NVIDIA の GPU は、NVIDIA のドライバーが入っていて `nvidia-smi` が GPU を表示できれば使われます。AMD・Intel の GPU（内蔵 GPU を含む）は、Vulkan で使えることがあります（パソコンによります。手引きの範囲では確かめていません）。
+
 ## LM Studio の場合（画面でモデルを選びたいとき）
 
 1. lmstudio.ai から入れます。
@@ -55,7 +97,7 @@ Windows：タスクマネージャー（Ctrl＋Shift＋Esc）→「パフォー�
 
 - **返事の長さの上限**を「短め（速い）」にします。字数が半分なら、待ち時間もおおよそ半分です。
 - **「依頼文に添える会話の数」**を少なくします（手元のAIへ送るときも、この数だけ直近の会話を添えます）。送る文が短いほど、返事を作り始めるまでが速くなります。
-- **使わないときは止める**：Ollama は最後に使ってから5分ほどでモデルをメモリから外します（標準の動き）。すぐ空けたいときは PowerShell で `ollama stop qwen3:4b`。
+- **使わないときは止める**：Ollama は最後に使ってから5分ほどでモデルをメモリから外します（標準の動き）。すぐ空けたいときは PowerShell や端末で `ollama stop qwen3:4b`。
 - 歌枠のときは使わない、と決めておくのが確実です。AI が返事を作っている間は CPU を強く使うので、OBS の映像がカクつくことがあります。
 - 返事が遅すぎるときは、モデルを一段小さくします（4b → 2b → 1b）。
 
@@ -63,7 +105,7 @@ Windows：タスクマネージャー（Ctrl＋Shift＋Esc）→「パフォー�
 
 | オトノハに出る文 | 確かめること |
 | --- | --- |
-| つながりませんでした | Ollama・LM Studio が動いているか（Ollama はタスクトレイにアイコン）。ブラウザの「ローカルネットワーク」の許可を「ブロック」にしていないか（アドレス欄の左のアイコン → サイトの設定）。場所の番号（11434・1234）が合っているか |
+| つながりませんでした | Ollama・LM Studio が動いているか（Windows の Ollama はタスクトレイにアイコン、Linux は `systemctl status ollama`）。OLLAMA_ORIGINS を入れたあと起動し直したか（Linux は上の 5. の curl で確かめられます）。ブラウザの「ローカルネットワーク」の許可を「ブロック」にしていないか（アドレス欄の左のアイコン → サイトの設定）。場所の番号（11434・1234）が合っているか |
 | このページからの呼び出しが許されていません（403） | Ollama：OLLAMA_ORIGINS を入れたあと Ollama を起動し直したか。LM Studio：Enable CORS がオンか |
 | モデル「…」が見つかりません | 名前が `ollama list` と一字一句同じか。`ollama pull` を済ませたか |
 | 3分たっても返事がありませんでした | モデルが大きすぎます。一段小さくするか、返事の長さを短めに |

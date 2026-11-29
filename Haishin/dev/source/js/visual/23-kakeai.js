@@ -56,6 +56,17 @@
   const KK_VIA={claude:'Claude',openai:'ChatGPT',local:'手元のAI'};
   // 手元のAIの場所：末尾の / と /v1 を外して、/v1/chat/completions を付ける
   const kkLocalBase=()=>kkConn.local.url.replace(/\/+$/,'').replace(/\/v1$/,'');
+  // 0.11.12：手元のAIへの fetch の追加の指定。
+  // Chrome の「ローカルネットワークへのアクセス」の決まりでは、https のページから、このパソコン（localhost・127.0.0.1）や家の中の機械へ送るとき、
+  // 行き先の種類（loopback／local）を書いておくと、許可を尋ねる画面が正しく出る（書いていない項目は、ほかのブラウザでは無視される）
+  function kkLocalFetchOpt(){
+    let h='';try{h=new URL(kkLocalBase()).hostname}catch(_){}
+    if(/^(localhost|127\.|\[::1\]$|::1$)/.test(h)||/\.localhost$/.test(h))return {targetAddressSpace:'loopback'};
+    if(/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)||/\.local$/.test(h))return {targetAddressSpace:'local'};
+    return {}
+  }
+  // Ollama か（番号 11434）。Ollama なら「考える」を止める合図（reasoning_effort: none）を付ける
+  const kkIsOllama=()=>/:11434$/.test((()=>{try{return new URL(kkLocalBase()).host}catch(_){return ''}})());
   // 考えている途中の文（<think>…</think>）を外す
   const kkStripThink=t=>String(t).replace(/<think>[\s\S]*?<\/think>/g,'').replace(/^[\s\S]*<\/think>/,'').trim();
 
@@ -90,7 +101,7 @@
     let r;
     try{
       if(via==='claude')r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:kkConn.model.claude,max_tokens:max||800,system,messages})});
-      else if(via==='local')r=await fetch(kkLocalBase()+'/v1/chat/completions',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json'},body:JSON.stringify({model:kkConn.model.local,max_tokens:max||kkConn.local.max,stream:false,messages:[{role:'system',content:system+(/^qwen3/i.test(kkConn.model.local)?'\n/no_think':'')},...messages]})});
+      else if(via==='local')r=await fetch(kkLocalBase()+'/v1/chat/completions',{...kkLocalFetchOpt(),method:'POST',signal:ac.signal,headers:{'content-type':'application/json'},body:JSON.stringify({model:kkConn.model.local,max_tokens:max||kkConn.local.max,stream:false,...(kkIsOllama()?{reasoning_effort:'none'}:{}),messages:[{role:'system',content:system+(/^qwen3/i.test(kkConn.model.local)?'\n/no_think':'')},...messages]})});
       else r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','authorization':'Bearer '+key},body:JSON.stringify({model:kkConn.model.openai,max_completion_tokens:max||2000,messages:[{role:'system',content:system},...messages]})});
     }catch(e){clearTimeout(tm);throw new Error(e.name==='AbortError'?'timeout':'net')}
     clearTimeout(tm);
@@ -105,7 +116,7 @@
     const v=KK_VIA[via]||via;
     if(e.message==='nokey')return v+' の APIキーが入っていません（「Claude・ChatGPT とのつなぎ方」で入れます）';
     if(e.message==='timeout')return v+' から'+(via==='local'?'3分':'60秒')+'たっても返事がありませんでした'+(via==='local'?'（もっと小さいモデルにするか、返事の長さを短くすると速くなります）':'');
-    if(e.message==='net')return via==='local'?'手元のAI（'+kkLocalBase()+'）につながりませんでした。Ollama・LM Studio が動いているか、ブラウザの「ローカルネットワークへのアクセス」を許可したか、このページからの呼び出しを許す設定（Ollama は OLLAMA_ORIGINS、LM Studio は CORS）を入れたかを確かめてください':v+' につながりませんでした（ネットの接続を確かめてください）';
+    if(e.message==='net')return via==='local'?'手元のAI（'+kkLocalBase()+'）につながりませんでした。Ollama・LM Studio が動いているか（Linux なら systemctl status ollama）、ブラウザの「ローカルネットワークへのアクセス」を許可したか、このページからの呼び出しを許す設定（Ollama は OLLAMA_ORIGINS、LM Studio は CORS）を入れて起動し直したかを確かめてください':v+' につながりませんでした（ネットの接続を確かめてください）';
     if(e.message==='empty')return v+' の返事が空でした';
     const s=e.status;
     if(via==='local'&&s===403)return v+'：このページからの呼び出しが許されていません（Ollama は OLLAMA_ORIGINS、LM Studio は CORS の設定）（403）';
@@ -215,6 +226,25 @@
     try{await kkCall(via,'短く返事をしてください。',[{role:'user',content:'テストです。「つながりました」とだけ返してください。'}],via==='local'?300:50);E('kkConnInfo').textContent=KK_VIA[via]+' につながりました（モデル：'+kkConn.model[via]+'）'}
     catch(err){E('kkConnInfo').textContent=kkErrText(err,via)}
     finally{b.disabled=false}
+  };
+  // 0.11.12：手元のAIに入っているモデルを読み込んで、「モデルの名前」の候補にする（Ollama・LM Studio とも /v1/models）
+  const kkLocalListBtn=E('kkLocalList');
+  if(kkLocalListBtn)kkLocalListBtn.onclick=async e=>{
+    const b=e.currentTarget;b.disabled=true;E('kkConnInfo').textContent='手元のAI（'+kkLocalBase()+'）に、入っているモデルを尋ねています…';
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
+    try{
+      let r;
+      try{r=await fetch(kkLocalBase()+'/v1/models',{...kkLocalFetchOpt(),signal:ac.signal})}catch(err){throw new Error(err.name==='AbortError'?'timeout':'net')}
+      if(!r.ok){const er=new Error('http');er.status=r.status;throw er}
+      const j=await r.json().catch(()=>null),ids=(j?.data||[]).map(x=>String(x?.id||'')).filter(Boolean).slice(0,200);
+      if(!ids.length){E('kkConnInfo').textContent='手元のAIにつながりましたが、モデルが1つも入っていません（Ollama なら ollama pull qwen3:4b などで入れます）';return}
+      const dl=E('kkModelsLocal');
+      if(dl)dl.replaceChildren(...ids.map(id=>Object.assign(document.createElement('option'),{value:id})));
+      let note='';
+      if(!ids.includes(kkConn.model.local)){note='「'+kkConn.model.local+'」は入っていないため、「'+ids[0]+'」にしました。';kkConn.model.local=ids[0].slice(0,120);E('kkModelLocal').value=kkConn.model.local;kkConnSave()}
+      E('kkConnInfo').textContent='入っているモデル（'+ids.length+'）：'+ids.join('、')+'。'+note+'「モデルの名前」の欄で選べます'
+    }catch(err){E('kkConnInfo').textContent=kkErrText(err,'local')}
+    finally{clearTimeout(tm);b.disabled=false}
   };
   E('kkKeyDel').onclick=e=>armed(e.currentTarget,'もう一度押すと、Claude と ChatGPT のキーをこのブラウザから消す',()=>{kkLsSet('otonoha-ai-key-claude','');kkLsSet('otonoha-ai-key-openai','');renderKkConn();E('kkConnInfo').textContent='キーを消しました'});
 

@@ -517,3 +517,10 @@
 
 - 作者の報告「口パクしなくなった」は、作者側でマスコットに音声が設定されていたため（不具合ではなかった。コードは変えていない）。
 - theme.js：LOOK_PRESETS に yk_ou・yk_enma・yk_shiki・yk_kou・yk_ten・yk_ryoku・yk_tei・yk_ai、LOOK_ROOMS に yukimi（雪見おとの色）。作者の衣装の段階（初期 雪の王＝黒、閻魔系アイドル＝青、紫鬼＝紫、2周年 紅王＝紅・中華ゴシック、3周年 天王＝白、4周年 緑雪王＝緑、5周年 雪魔帝王＝黒・完成、6周年 愛王＝橙）と、作者の添付の背景・武器の色から決めた。accent と paper、accent と文字のコントラスト比はどれも4.5以上。
+
+## 2026-11-29 追記（STUDIO 0.11.12）
+
+- 作者は Linux 環境から。Linux に Ollama を入れたので、オトノハ（リオと掛け合いの「手元のAI」）とつなげたい、設定方法と Ollama 開発の解説がほしい、という依頼。
+- 23-kakeai.js：kkLocalFetchOpt（localhost 等へは targetAddressSpace:'loopback'、私設の IP・.local へは 'local'。Chrome の Local Network Access）、kkIsOllama（:11434）のとき reasoning_effort:'none'、「入っているモデルを読み込む」（#kkLocalList → /v1/models → #kkModelsLocal、入っていなければ最初のモデルへ替える）、net エラーの文に Linux の確かめ方。
+- 手引き：LOCAL_AI.md に「Linux で Ollama を使う場合」（systemctl edit ollama・daemon-reload・restart・systemctl show・curl -H Origin で Access-Control-Allow-Origin を確かめる・journalctl・ollama ps）。OLLAMA_DEV.md を新規（仕組み・API 3種・オトノハが送るもの・Modelfile・環境変数の表・確かめ方・安全）。
+- テスト：t0119 に reasoning_effort（11434 だけ）と「入っているモデルを読み込む」を足した。実際の HTTP のまね（11434 で CORS を絞ったもの）でも、読み込み・つながるか試す、が通ることを確かめた。
