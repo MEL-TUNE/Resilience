@@ -524,3 +524,9 @@
 - 23-kakeai.js：kkLocalFetchOpt（localhost 等へは targetAddressSpace:'loopback'、私設の IP・.local へは 'local'。Chrome の Local Network Access）、kkIsOllama（:11434）のとき reasoning_effort:'none'、「入っているモデルを読み込む」（#kkLocalList → /v1/models → #kkModelsLocal、入っていなければ最初のモデルへ替える）、net エラーの文に Linux の確かめ方。
 - 手引き：LOCAL_AI.md に「Linux で Ollama を使う場合」（systemctl edit ollama・daemon-reload・restart・systemctl show・curl -H Origin で Access-Control-Allow-Origin を確かめる・journalctl・ollama ps）。OLLAMA_DEV.md を新規（仕組み・API 3種・オトノハが送るもの・Modelfile・環境変数の表・確かめ方・安全）。
 - テスト：t0119 に reasoning_effort（11434 だけ）と「入っているモデルを読み込む」を足した。実際の HTTP のまね（11434 で CORS を絞ったもの）でも、読み込み・つながるか試す、が通ることを確かめた。
+
+## 2026-11-29 追記（STUDIO 0.11.13）
+
+- 作者の Linux（Core i7 の古い機・メモリ 7.6GiB・GPU なしで 100% CPU）の Ollama＋qwen3:4b で「3分たっても返事がありませんでした」。依頼文は約870字と短いので、CPU の生成の遅さで3分を超えたと見た。配信は別のパソコンで行い、Linux 機は家の中の AI 係にする方向（OLLAMA_HOST=0.0.0.0:11434、OLLAMA_KEEP_ALIVE=30m を origins.conf に入れる手順を案内）。
+- 23-kakeai.js：kkCallLocal（stream:true、SSE を読み、delta.content をつなぐ。delta.reasoning・reasoning_content と閉じていない <think> は「考え中」として数える。event-stream でない返事はまとめて受け取る）。書き始めるまで5分・途中で90秒届かない・全体10分で打ち切り（timeout_first・timeout_idle・timeout）。kkProgText で経過の秒数・字数を #kkInfo・#kkConnInfo に出し、終わったら kkLastLocal の秒数・字数を出す。
+- テスト：t0119（40件）に stream の確認と SSE の受け取りを足した。実際の HTTP で、1.5秒ごとに少しずつ送るまねでも、途中経過の表示と最後の字幕を確かめた。
