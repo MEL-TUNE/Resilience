@@ -1490,7 +1490,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.12 / 手元のAI（Linux の Ollama）</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.13 / 手元のAIの返事を少しずつ受け取る</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -13378,7 +13378,64 @@ const KK_PLANS={
     if(msgs[0].role!=='user')msgs.unshift({role:'user',content:'（配信が始まりました）'});
     return msgs
   }
-  async function kkCall(via,system,messages,max){
+  // 0.11.13：手元のAIは、できた端から少しずつ受け取る（stream）。
+  // CPU だけで動く古いパソコンでは、返事が最後までできるのに3分以上かかることがあり、以前は「3分で打ち切り」で返事を捨てていた。
+  // いまは、書き始めるまで（モデルの読み込み・依頼文を読む時間）を最大5分、書き始めてからは「1分半なにも届かない」ときだけ打ち切る（全体の上限は10分）。
+  // 待っている間は、経過の秒数と、書けた字数を onProg で知らせる
+  async function kkCallLocal(system,messages,max,onProg){
+    const ac=new AbortController(),t0=performance.now();
+    let why='',first=false,chars=0,think=0,raw='',lastAt=t0;
+    const stop=w=>{if(!why){why=w;ac.abort()}};
+    const tick=setInterval(()=>{
+      const now=performance.now(),sec=Math.round((now-t0)/1000);
+      if(!first&&now-t0>300000)stop('timeout_first');
+      else if(first&&now-lastAt>90000)stop('timeout_idle');
+      else if(now-t0>600000)stop('timeout');
+      if(onProg)try{onProg({sec,first,chars,think})}catch(_){}
+    },1000);
+    try{
+      let r;
+      try{
+        r=await fetch(kkLocalBase()+'/v1/chat/completions',{...kkLocalFetchOpt(),method:'POST',signal:ac.signal,headers:{'content-type':'application/json'},body:JSON.stringify({model:kkConn.model.local,max_tokens:max||kkConn.local.max,stream:true,...(kkIsOllama()?{reasoning_effort:'none'}:{}),messages:[{role:'system',content:system+(/^qwen3/i.test(kkConn.model.local)?'\n/no_think':'')},...messages]})})
+      }catch(e){throw new Error(e.name==='AbortError'?(why||'timeout'):'net')}
+      if(!r.ok){let j=null;try{j=await r.json()}catch(_){}const e=new Error('http');e.status=r.status;e.detail=String(j?.error?.message||'').slice(0,200);throw e}
+      const ct=r.headers.get('content-type')||'';
+      if(!/event-stream/i.test(ct)||!r.body){
+        // 少しずつ送らない相手（stream を受け付けない作り）：できあがった返事をまとめて受け取る
+        let j=null;try{j=await r.json()}catch(e){throw new Error(e.name==='AbortError'?(why||'timeout'):'net')}
+        raw=j?.choices?.[0]?.message?.content||''
+      }else{
+        const rd=r.body.getReader(),dec=new TextDecoder();let buf='',done=false;
+        while(!done){
+          let x;try{x=await rd.read()}catch(e){throw new Error(e.name==='AbortError'?(why||'timeout'):'net')}
+          if(x.done)break;
+          buf+=dec.decode(x.value,{stream:true});
+          let i;
+          while((i=buf.indexOf('\n'))>=0){
+            const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+            if(!line.startsWith('data:'))continue;
+            const d=line.slice(5).trim();
+            if(d==='[DONE]'){done=true;break}
+            let j=null;try{j=JSON.parse(d)}catch(_){continue}
+            if(j?.error){const e=new Error('http');e.status=500;e.detail=String(j.error.message||j.error).slice(0,200);throw e}
+            const dl=j?.choices?.[0]?.delta||{};
+            const th=String(dl.reasoning||dl.reasoning_content||''),tx=String(dl.content||'');
+            if(th||tx){first=true;lastAt=performance.now()}
+            think+=th.length;raw+=tx;
+            // <think> が閉じていない間は、考え中として数える
+            if(/<think>/.test(raw)&&!/<\/think>/.test(raw)){chars=0;think+=tx.length}else chars=kkStripThink(raw).length
+          }
+        }
+      }
+      const text=kkStripThink(raw);
+      if(!String(text).trim())throw new Error('empty');
+      kkLastLocal={sec:Math.round((performance.now()-t0)/1000),chars:text.length};
+      return String(text)
+    }finally{clearInterval(tick)}
+  }
+  let kkLastLocal=null;
+  async function kkCall(via,system,messages,max,onProg){
+    if(via==='local')return kkCallLocal(system,messages,max,onProg);
     const key=via==='local'?'':kkKeyOf(via);
     if(!key&&via!=='local')throw new Error('nokey');
     const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),via==='local'?180000:60000);
@@ -13399,7 +13456,9 @@ const KK_PLANS={
   function kkErrText(e,via){
     const v=KK_VIA[via]||via;
     if(e.message==='nokey')return v+' の APIキーが入っていません（「Claude・ChatGPT とのつなぎ方」で入れます）';
-    if(e.message==='timeout')return v+' から'+(via==='local'?'3分':'60秒')+'たっても返事がありませんでした'+(via==='local'?'（もっと小さいモデルにするか、返事の長さを短くすると速くなります）':'');
+    if(e.message==='timeout_first')return v+'：5分待っても書き始めませんでした。モデルの読み込みか、依頼文を読むところで止まっています（パソコンのメモリが足りないと、ここで止まりやすくなります。もっと小さいモデルにすると速くなります）';
+    if(e.message==='timeout_idle')return v+'：書いている途中で、1分半なにも届かなくなりました（パソコンが重くなっているか、手元のAIが止まった可能性があります）';
+    if(e.message==='timeout')return v+' から'+(via==='local'?'10分':'60秒')+'たっても返事が終わりませんでした'+(via==='local'?'（もっと小さいモデルにするか、返事の長さを短くすると速くなります）':'');
     if(e.message==='net')return via==='local'?'手元のAI（'+kkLocalBase()+'）につながりませんでした。Ollama・LM Studio が動いているか（Linux なら systemctl status ollama）、ブラウザの「ローカルネットワークへのアクセス」を許可したか、このページからの呼び出しを許す設定（Ollama は OLLAMA_ORIGINS、LM Studio は CORS）を入れて起動し直したかを確かめてください':v+' につながりませんでした（ネットの接続を確かめてください）';
     if(e.message==='empty')return v+' の返事が空でした';
     const s=e.status;
@@ -13507,7 +13566,7 @@ const KK_PLANS={
   E('kkKeyTest').onclick=async e=>{
     const via=kkApi()?kkConn.via:(kkKeyOf('claude')?'claude':'openai'),b=e.currentTarget;
     b.disabled=true;E('kkConnInfo').textContent=KK_VIA[via]+' に試しに送っています…';
-    try{await kkCall(via,'短く返事をしてください。',[{role:'user',content:'テストです。「つながりました」とだけ返してください。'}],via==='local'?300:50);E('kkConnInfo').textContent=KK_VIA[via]+' につながりました（モデル：'+kkConn.model[via]+'）'}
+    try{await kkCall(via,'短く返事をしてください。',[{role:'user',content:'テストです。「つながりました」とだけ返してください。'}],via==='local'?300:50,via==='local'?kkProgText(E('kkConnInfo')):null);E('kkConnInfo').textContent=KK_VIA[via]+' につながりました（モデル：'+kkConn.model[via]+(via==='local'&&kkLastLocal?'・'+kkLastLocal.sec+'秒':'')+'）'}
     catch(err){E('kkConnInfo').textContent=kkErrText(err,via)}
     finally{b.disabled=false}
   };
@@ -13570,14 +13629,19 @@ const KK_PLANS={
     kkBusy=true;renderKkBusy();
     E('kkInfo').textContent=KK_VIA[via]+' に送っています…';
     try{
-      const text=await kkCall(via,kkSystem(),kkMessages(say));
+      const text=await kkCall(via,kkSystem(),kkMessages(say),0,via==='local'?kkProgText(E('kkInfo')):null);
       const lines=kkSplit(text);
       if(!lines.length)throw new Error('empty');
       await kkTakeLines(lines,say);
+      if(via==='local'&&kkLastLocal)E('kkInfo').textContent+='（手元のAI：'+kkLastLocal.sec+'秒・'+kkLastLocal.chars+'字）';
       if(from)from.value='';
       if(kkConn.auto)kkNext()
     }catch(e){const m=kkErrText(e,via);E('kkInfo').textContent=m;toast(m,6000)}
     finally{kkBusy=false;renderKkBusy()}
+  }
+  // 手元のAIを待っている間の表示（経過の秒数・書けた字数）
+  function kkProgText(el){
+    return p=>{el.textContent=!p.first?'手元のAIが準備しています…（'+p.sec+'秒。最初の1回は、モデルの読み込みと依頼文を読む時間がかかります）':'手元のAIが返事を書いています…（'+p.sec+'秒・'+p.chars+'字'+(p.think&&!p.chars?'・考え中':'')+'）'}
   }
   function renderKkBusy(){
     for(const id of ['kkMake','kkLiveSend'])E(id).disabled=kkBusy;
