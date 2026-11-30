@@ -45,7 +45,7 @@
     cap.id='';
     E('studioAspect').disabled=false;
     E('studioFps').disabled=false;
-    E('vidFormat').disabled=false;E('vidQuality').disabled=false;
+    E('vidFormat').disabled=false;E('vidQuality').disabled=false;{const v=E('vidEngine');if(v)v.disabled=false}
     document.body.removeAttribute('data-capturing');
     capWake(false);
     if(studioCapturing){
@@ -81,14 +81,23 @@
       if(!micLive())throw Error('マイクが接続されていません');
       const MP4=['video/mp4;codecs="avc1.640028,mp4a.40.2"','video/mp4;codecs=avc1,mp4a.40.2','video/mp4'],WEBM=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
       const want=state.vidFormat==='webm'?[...WEBM,...MP4]:[...MP4,...WEBM];
-      const type=want.find(t=>MediaRecorder.isTypeSupported(t));
+      // 0.11.14：Android（または設定で選んだとき）は、1コマずつ圧縮する収録（61v-webcodecs.js）にする。
+      // Android の Chrome の MediaRecorder は、描いた絵を動画にすると画質の設定を上げても崩れることがあるため
+      const useVc=vcWant();
+      let type=useVc?'video/webm':want.find(t=>MediaRecorder.isTypeSupported(t));
       if(!type)throw Error('利用できる動画形式がありません');
-      if(state.vidFormat==='mp4'&&!type.startsWith('video/mp4'))toast('このブラウザはMP4で収録できないため、WebMで収録します',5000);
-      videoStream=canvas.captureStream(state.fps||30);
+      if(!useVc&&state.vidFormat==='mp4'&&!type.startsWith('video/mp4'))toast('このブラウザはMP4で収録できないため、WebMで収録します',5000);
       videoDest=ctx.createMediaStreamDestination();
       limOut.connect(videoDest);
-      videoDest.stream.getAudioTracks().forEach(t=>videoStream.addTrack(t));
-      mediaRecorder=new MediaRecorder(videoStream,{mimeType:type,videoBitsPerSecond:Math.round((state.vidQuality||8)*1e6),audioBitsPerSecond:192000});
+      if(useVc){
+        videoStream=new MediaStream(videoDest.stream.getAudioTracks());
+        mediaRecorder=new VcRecorder({canvas,fps:state.fps||30,bitrate:Math.round((state.vidQuality||8)*1e6),abitrate:192000,audioTrack:videoDest.stream.getAudioTracks()[0]||null});
+        toast('絵が崩れにくい方法（1コマずつ圧縮・WebM）で収録します',4500)
+      }else{
+        videoStream=canvas.captureStream(state.fps||30);
+        videoDest.stream.getAudioTracks().forEach(t=>videoStream.addTrack(t));
+        mediaRecorder=new MediaRecorder(videoStream,{mimeType:type,videoBitsPerSecond:Math.round((state.vidQuality||8)*1e6),audioBitsPerSecond:192000})
+      }
       const rec=mediaRecorder;
       capBegin(type.split(';')[0]);
       capSpaceCheck();
@@ -122,12 +131,14 @@
         cleanupCapture();
         if(!size){toast('動画データを取得できませんでした',5000);vidDropParts(id);return}
         try{
-          if(vidPersistent()&&parts.every(p=>p.key))await addVideoParts({id,name,size,type:mime,parts:parts.length,at:new Date().toISOString()});
+          const dur=rec.durMs?Math.round(rec.durMs):0;
+          if(vidPersistent()&&parts.every(p=>p.key))await addVideoParts({id,name,size,type:mime,parts:parts.length,at:new Date().toISOString(),...(dur?{dur}:{})});
           else{
             // 途中保存できなかった分がある：手元の分と合わせて1本にまとめる
             const list=[];
             for(const p of parts){const b=p.mem||await getAsset(p.key).catch(()=>null);if(b)list.push(b)}
-            const res=await addVideoRow(new Blob(list,{type:mime}),name);
+            let one=new Blob(list,{type:mime});if(dur&&typeof vcPatchDur==='function')one=await vcPatchDur(one,dur);
+            const res=await addVideoRow(one,name);
             if(res==='stored')vidDropParts(id)
           }
         }catch(e){toast('動画の保存処理でエラーが起きました：'+(e?.message||'不明')+'。「収録・接続」の一覧をご確認ください',9000)}
@@ -140,7 +151,7 @@
       {const pb=progBgm();if(curProgram()?.autoBgm&&pb&&!bgmPlaying&&!bgmLoadingId)playBgm(pb,{restart:true})}
       E('studioAspect').disabled=true;
       E('studioFps').disabled=true;
-      E('vidFormat').disabled=true;E('vidQuality').disabled=true;
+      E('vidFormat').disabled=true;E('vidQuality').disabled=true;{const v=E('vidEngine');if(v)v.disabled=true}
       studioCapturing=true;
       document.body.setAttribute('data-capturing','');
       capWake(true);

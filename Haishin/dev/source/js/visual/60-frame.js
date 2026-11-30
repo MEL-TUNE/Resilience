@@ -148,6 +148,7 @@
     }
     previewMirror(now);
     liteMirror(now);
+    if(typeof vcFrame==='function')vcFrame(now);
     appCopy(now);
     if(now-uiTick>120){
       uiTick=now;

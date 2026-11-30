@@ -1491,7 +1491,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.13 / 手元のAIの返事を少しずつ受け取る</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.14 / Android で絵が崩れにくい動画収録</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1569,7 +1569,7 @@ lookPaint(look);
 <details class="scene-details" id="quickTune"><summary>見た目をその場で調整（開いているあいだも、ドラッグで動かせます）</summary><div id="quickTuneBody" class="qt-grid"></div><p class="studio-note">この欄を閉じると位置はロックされ、プレビューに触れても動きません。ここで変えた値は「設定」の同じ項目と同じもので、キャラクターごと（演出は季節・プリセットごと）に保存されます。</p></details>
 </section>
 <section class="studio-card deck-panel" data-panel="tools" aria-label="収録・接続">
-<div class="rec-panel" aria-label="映像の収録" data-modes="video"><h3>動画の収録</h3><div class="rec-extra"><button id="studioRetake" type="button" disabled title="今の収録を消して、同じBGMを頭から流して録り直します">↺ 録り直し</button><button id="studioDiscard" class="discard" type="button" disabled title="収録を止めて、保存せずに捨てます">✕ 停止して破棄</button></div><h3 class="vid-h">収録した動画</h3><p class="rec-note">止めた動画はこのブラウザの中に残ります。収録中も数秒ごとに書き足しているので、途中で画面が閉じても、次に開いたときに取り戻します。</p><div id="studioVideos" class="studio-tray" aria-label="収録した動画"></div><p class="rec-note" id="studioVideoInfo"></p><h3 class="vid-h">収録の設定</h3><div class="rec-sub"><label class="rec-opt">番組<select id="vidProg" aria-label="番組（初期BGM）"></select></label><label class="rec-opt">形式<select id="vidFormat"><option value="mp4">MP4（写真アプリ向け）</option><option value="webm">WebM</option></select></label><label class="rec-opt">画質<select id="vidQuality"><option value="8">高画質</option><option value="16">最高画質（容量大）</option><option value="4.5">標準</option><option value="2.5">軽い（容量小・低スペック向け）</option></select></label></div><p class="rec-note" id="vidProgNote"></p></div>
+<div class="rec-panel" aria-label="映像の収録" data-modes="video"><h3>動画の収録</h3><div class="rec-extra"><button id="studioRetake" type="button" disabled title="今の収録を消して、同じBGMを頭から流して録り直します">↺ 録り直し</button><button id="studioDiscard" class="discard" type="button" disabled title="収録を止めて、保存せずに捨てます">✕ 停止して破棄</button></div><h3 class="vid-h">収録した動画</h3><p class="rec-note">止めた動画はこのブラウザの中に残ります。収録中も数秒ごとに書き足しているので、途中で画面が閉じても、次に開いたときに取り戻します。</p><div id="studioVideos" class="studio-tray" aria-label="収録した動画"></div><p class="rec-note" id="studioVideoInfo"></p><h3 class="vid-h">収録の設定</h3><div class="rec-sub"><label class="rec-opt">番組<select id="vidProg" aria-label="番組（初期BGM）"></select></label><label class="rec-opt">形式<select id="vidFormat"><option value="mp4">MP4（写真アプリ向け）</option><option value="webm">WebM</option></select></label><label class="rec-opt">収録のしかた<select id="vidEngine"><option value="auto">自動（Android は崩れにくい方法）</option><option value="webcodecs">崩れにくい方法（1コマずつ圧縮・WebM）</option><option value="mediarecorder">ブラウザ標準（MP4 も選べる）</option></select></label><label class="rec-opt">画質<select id="vidQuality"><option value="8">高画質</option><option value="16">最高画質（容量大）</option><option value="4.5">標準</option><option value="2.5">軽い（容量小・低スペック向け）</option></select></label></div><p class="rec-note" id="vidProgNote"></p></div>
 <div class="live-console" id="liveConsole"><h3>場面</h3><div class="onair-head"><span class="onair-lamp" aria-hidden="true"></span><strong id="studioSceneState" role="status">配信中</strong></div><div id="sceneSlotPanel"><div class="scene-switch" role="group" aria-label="配信の状態"><button type="button" data-scene="live" class="selected" aria-pressed="true">配信中</button><button type="button" data-scene="standby" aria-pressed="false">準備中</button><button type="button" data-scene="away" aria-pressed="false">離席中</button><button type="button" data-scene="end" aria-pressed="false">配信終了</button></div></div></div>
 <div class="tools-box"><h3>マイク・映像の窓</h3>
 <div class="studio-row stage-tools"><button id="studioMic" class="accent">マイクを接続</button><button id="studioTest">口パクを試す</button><button id="studioOutput">映像だけ別窓</button><button id="studioFullscreen">全画面</button><span id="studioState" class="studio-state">マイク未接続</span></div>
@@ -7818,6 +7818,7 @@ fps:30,
     motion:'still',
     vidFormat:'mp4',
     vidQuality:8,
+    vidEngine:'auto',
     imageMotion:'flutter',
     karaChannels:null,
     karaOpen:'popup',
@@ -8104,6 +8105,7 @@ out.fps=[10,15,30].includes(Number(v.fps))?Number(v.fps):30;
     out.light=v.light===true;
     out.motion=['still','sing','hop','shake','wander','iya'].includes(v.motion)?v.motion:'still';
     out.vidFormat=v.vidFormat==='webm'?'webm':'mp4';
+    out.vidEngine=['auto','webcodecs','mediarecorder'].includes(v.vidEngine)?v.vidEngine:'auto';
     out.vidQuality=[2.5,4.5,8,16].includes(Number(v.vidQuality))?Number(v.vidQuality):8;
     // 0.11.2：マスコットの位置・大きさ・傾きを、PNGTuber のキャラクターごと・映像の向きごとに覚える（pc＝{キャラID:{向き:{x,y,size,tilt}}}）
     function mscPcClean(pc){
@@ -15274,6 +15276,7 @@ let frameToken=0,
     }
     previewMirror(now);
     liteMirror(now);
+    if(typeof vcFrame==='function')vcFrame(now);
     appCopy(now);
     if(now-uiTick>120){
       uiTick=now;

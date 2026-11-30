@@ -15,7 +15,7 @@
   function vidQueue(fn){const run=vidQ.then(()=>fn());vidQ=run.catch(()=>{});return run}
   const vidRange=p=>IDBKeyRange.bound(p,p+'\uffff');
   const vidPersistent=()=>!!(ready&&db&&!db.memory);
-  const vidMetaOf=m=>({id:m.id,name:String(m.name||'otonoha.mp4').slice(0,120),size:Math.max(0,Number(m.size)||0),type:String(m.type||'').slice(0,40),at:m.at||new Date().toISOString(),v:1,...(m.parts?{parts:Math.max(1,m.parts|0)}:{}),...(m.rec?{rec:true}:{})});
+  const vidMetaOf=m=>({id:m.id,name:String(m.name||'otonoha.mp4').slice(0,120),size:Math.max(0,Number(m.size)||0),type:String(m.type||'').slice(0,40),at:m.at||new Date().toISOString(),v:1,...(m.parts?{parts:Math.max(1,m.parts|0)}:{}),...(m.rec?{rec:true}:{}),...(Number(m.dur)>0?{dur:Math.round(Number(m.dur))}:{})});
   const VST={saving:'保存処理中…',stored:'ブラウザ内に保存',recovered:'途中で終わった収録を取り戻しました（終わりの数秒が欠けていることがあります）',temp:'一時保持のみ（この画面を閉じると消えます）',failed:'保存失敗・一時保持（この画面を閉じると消えます）',missing:'実体なし（この端末に動画データがありません）',orphan:'一覧から外れていた動画データ',unknown:'保存状態を確認できません'};
   function vidTx(work,mode='readwrite'){
     return new Promise((resolve,reject)=>{
@@ -67,7 +67,9 @@
     if(b)return b;
     const list=await vidParts(v.m.id);
     if(!list.length)throw Error('この動画のデータが見つかりません');
-    return new Blob(list,{type:v.m.type||list[0].type||'video/mp4'})
+    const all=new Blob(list,{type:v.m.type||list[0].type||'video/mp4'});
+    // 0.11.14：1コマずつ圧縮した WebM は、止めたときの長さをここで書き込む（61v-webcodecs.js）
+    return v.m.dur&&typeof vcPatchDur==='function'?vcPatchDur(all,v.m.dur):all
   }
   function vidDownload(v){
     return videoBlob(v).then(b=>{
@@ -307,3 +309,4 @@
   E('vidFormat').value=state.vidFormat;E('vidQuality').value=String(state.vidQuality);
   E('vidFormat').onchange=e=>{state.vidFormat=e.target.value==='webm'?'webm':'mp4';save()};
   E('vidQuality').onchange=e=>{state.vidQuality=Number(e.target.value)||8;save()};
+  {const v=E('vidEngine');if(v){v.value=state.vidEngine||'auto';v.onchange=e=>{state.vidEngine=['auto','webcodecs','mediarecorder'].includes(e.target.value)?e.target.value:'auto';save()};if(!vcSupported()){const o=v.querySelector('option[value="webcodecs"]');if(o){o.disabled=true;o.textContent+='（このブラウザでは使えません）'}}}}

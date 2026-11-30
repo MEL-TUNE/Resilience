@@ -157,6 +157,7 @@ out.fps=[10,15,30].includes(Number(v.fps))?Number(v.fps):30;
     out.light=v.light===true;
     out.motion=['still','sing','hop','shake','wander','iya'].includes(v.motion)?v.motion:'still';
     out.vidFormat=v.vidFormat==='webm'?'webm':'mp4';
+    out.vidEngine=['auto','webcodecs','mediarecorder'].includes(v.vidEngine)?v.vidEngine:'auto';
     out.vidQuality=[2.5,4.5,8,16].includes(Number(v.vidQuality))?Number(v.vidQuality):8;
     // 0.11.2：マスコットの位置・大きさ・傾きを、PNGTuber のキャラクターごと・映像の向きごとに覚える（pc＝{キャラID:{向き:{x,y,size,tilt}}}）
     function mscPcClean(pc){
