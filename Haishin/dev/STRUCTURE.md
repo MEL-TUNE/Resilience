@@ -95,6 +95,7 @@
 | 50-scenes.js | 準備中・離席中・配信終了の画面、ミュート、音の出力先 |
 | 60-frame.js | 毎フレームの描画の順番、重いときの知らせ |
 | 61-capture.js | 動画の収録（収録中のデータを数秒ごとにブラウザ内へ書き足す途中保存） |
+| 61v-webcodecs.js | 動画の収録（0.11.14）：1コマずつ WebCodecs で圧縮して WebM にまとめる VcRecorder（MediaRecorder と同じ形で使う）。Android では自動でこちら。EBML を自分で書く。止めたときの長さは vcPatchDur で書き出すときに書き込む。obs.html には入れない |
 | 62-videos.js | 収録した動画の一覧と保存、途中で終わった収録の取り戻し |
 | 63-studio-files.js | .live の映像側（立ち絵・背景・アプリの HTML など）の受け渡し |
 | 70-effects-perf.js | 季節の演出・画像のプリセット、なめらかさ・軽量モード、プレビュー |

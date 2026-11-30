@@ -530,3 +530,11 @@
 - 作者の Linux（Core i7 の古い機・メモリ 7.6GiB・GPU なしで 100% CPU）の Ollama＋qwen3:4b で「3分たっても返事がありませんでした」。依頼文は約870字と短いので、CPU の生成の遅さで3分を超えたと見た。配信は別のパソコンで行い、Linux 機は家の中の AI 係にする方向（OLLAMA_HOST=0.0.0.0:11434、OLLAMA_KEEP_ALIVE=30m を origins.conf に入れる手順を案内）。
 - 23-kakeai.js：kkCallLocal（stream:true、SSE を読み、delta.content をつなぐ。delta.reasoning・reasoning_content と閉じていない <think> は「考え中」として数える。event-stream でない返事はまとめて受け取る）。書き始めるまで5分・途中で90秒届かない・全体10分で打ち切り（timeout_first・timeout_idle・timeout）。kkProgText で経過の秒数・字数を #kkInfo・#kkConnInfo に出し、終わったら kkLastLocal の秒数・字数を出す。
 - テスト：t0119（40件）に stream の確認と SSE の受け取りを足した。実際の HTTP で、1.5秒ごとに少しずつ送るまねでも、途中経過の表示と最後の字幕を確かめた。
+
+## 2026-11-30 追記（STUDIO 0.11.14）
+
+- 作者の報告：rec.html で PNGTuber 動画を「高画質」「最高画質」で撮っても、絵がぐちゃぐちゃに崩れ、2本ボツになった。昨日は普通に撮れていた。端末は Android の GALAXY。作者はかなり疲れている（「ぎりぎりの精神状態で何とか明るく撮ったのに」）。
+- 見立て：Android Chrome の MediaRecorder＋canvas.captureStream の既知の問題（大きめの canvas で崩れる・止まる）。チヅルさんの保存データは MP4・16Mbps・30fps・縦長 720×1280。
+- 61v-webcodecs.js（新規）：VcRecorder。VideoEncoder（VP9 → VP8、Android は prefer-software を先に、bitrateMode:variable・latencyMode:quality、2秒ごとのキーフレーム、encodeQueueSize>4 でコマを見送り、3秒分たまったら 15fps を勧める）。音は videoDest の音を MediaStreamTrackProcessor → AudioEncoder（opus 192k、サンプル数から時刻）。EBML を自分で書く（Segment は大きさ不明、キーフレームごとの Cluster、Info に 11バイトの Void を置き、vcPatchDur で Duration を書き込む）。60-frame.js の描き終わりで vcFrame(now)。
+- 61-capture.js：vcWant()（state.vidEngine：auto＝Android だけ／webcodecs／mediarecorder）で切り替え。止めたときの rec.durMs を目録の dur に入れ、62-videos.js の videoBlob で vcPatchDur。index.html の「収録の設定」に #vidEngine。
+- テスト：t0127（Android の UA で自動→WebM・VP9・Opus・長さ・30/15fps・ffmpeg で最後まで読める、PC の自動はブラウザ標準）。本物の GALAXY では未確認。
