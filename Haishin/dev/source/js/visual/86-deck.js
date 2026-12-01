@@ -21,9 +21,13 @@
 
   // ---- 上に残す部分の高さ（タブの位置と、移動先の計算に使う）
   const deckSideEl=E('deckSide'),deckNavEl=E('deckNav');
-  const sideSticky=()=>getComputedStyle(deckSideEl).position==='sticky'&&matchMedia('(max-width:1099px)').matches;
+  // 幅の判定は一度だけ作って使い回す（大きさが変わるたびに作り直さない）
+  const deckNarrowMq=matchMedia('(max-width:1099px)');
+  const sideSticky=()=>deckNarrowMq.matches&&getComputedStyle(deckSideEl).position==='sticky';
+  let deckSideH='';
   function deckMeasure(){
-    document.body.style.setProperty('--side-h',(sideSticky()?deckSideEl.offsetHeight:0)+'px')
+    const v=(sideSticky()?deckSideEl.offsetHeight:0)+'px';
+    if(v!==deckSideH){deckSideH=v;document.body.style.setProperty('--side-h',v)}
   }
   if('ResizeObserver' in window)new ResizeObserver(deckMeasure).observe(deckSideEl);
   window.addEventListener('resize',deckMeasure);

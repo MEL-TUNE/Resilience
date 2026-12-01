@@ -134,7 +134,7 @@ async function applyImported(incoming,stored,coverBlob,progCovers={}){
   emojiTab=0;
   textTab=0;
   bgmTab=0;
-  save();
+  saveBoard();
   renderVolumes();
   updateGains();
 

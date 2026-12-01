@@ -207,3 +207,16 @@ $('#consoleAllStop').onclick=()=>stopAll();
 $('#seBgmStop').onclick=()=>{$('#consoleBgmStop').onclick();syncConsole()};
 $('#seBgmLow').onclick=()=>{setBgmLow(!bgmLow);syncConsole()};
 $('#seBgmFade').onclick=()=>{$('#bgmFadeBtn').onclick();syncConsole()};
+
+// 0.11.15：同じブラウザで開いている別のページで音側の設定（効果音・BGM・番組など）が保存されたら、こちらもそれに入れ替える。
+// 以前は、開いたままの古いページで保存が起きると、ほかのページで直した設定を丸ごと上書きしていた。
+// こちらにまだ書いていない変更があるときは、こちらを優先する（まもなく書くので、相手がそれを受け取る）
+window.addEventListener('storage',e=>{
+  if(e.key!==KEY||!e.newValue||e.storageArea!==localStorage||persistTm||!cfg)return;
+  let next=null;try{next=normalize(JSON.parse(e.newValue))}catch(_){return}
+  cfgAdopting=true;
+  try{
+    cfg=next;
+    for(const f of [renderVolumes,render,renderEffectControls,typeof renderCover==='function'&&db&&renderCover])if(typeof f==='function')try{f()}catch(_){}
+  }finally{cfgAdopting=false}
+});

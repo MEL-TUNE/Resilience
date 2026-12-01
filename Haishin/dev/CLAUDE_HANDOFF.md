@@ -538,3 +538,13 @@
 - 61v-webcodecs.js（新規）：VcRecorder。VideoEncoder（VP9 → VP8、Android は prefer-software を先に、bitrateMode:variable・latencyMode:quality、2秒ごとのキーフレーム、encodeQueueSize>4 でコマを見送り、3秒分たまったら 15fps を勧める）。音は videoDest の音を MediaStreamTrackProcessor → AudioEncoder（opus 192k、サンプル数から時刻）。EBML を自分で書く（Segment は大きさ不明、キーフレームごとの Cluster、Info に 11バイトの Void を置き、vcPatchDur で Duration を書き込む）。60-frame.js の描き終わりで vcFrame(now)。
 - 61-capture.js：vcWant()（state.vidEngine：auto＝Android だけ／webcodecs／mediarecorder）で切り替え。止めたときの rec.durMs を目録の dur に入れ、62-videos.js の videoBlob で vcPatchDur。index.html の「収録の設定」に #vidEngine。
 - テスト：t0127（Android の UA で自動→WebM・VP9・Opus・長さ・30/15fps・ffmpeg で最後まで読める、PC の自動はブラウザ標準）。本物の GALAXY では未確認。
+
+## 2026-12-02 追記（STUDIO 0.11.15）
+
+- 作者の報告「マスコットのサイズ保持ができていない、毎回保存し直し」。1ページ内ではキャラ別・向き別（m.pos[aspect]・m.pc[cid]）に正しく残る（t0128 の1つめ）。原因は同じブラウザの別ページ（obs/rec/別タブ）が古い state を持ったまま save() し、新しい値を上書きしていたこと（t0128 の2つめで再現→修正）。
+- 90-startup.js adoptSaved：storage イベントで KEY_S を取り込み（sanitize＋migrateState、applyAspect・activateChar・各 render、足りないマスコット画像は getAsset から入れる）。stateAdopting 中は save() しない。自分の保存待ち（saveTm）中は取り込まない。収録中は adoptLater に置き、終わってから。
+- 音：00-basics.js cfgAdopting、13-minibar.js で KEY を取り込み（persistTm 中は見送り）。
+- OBS のブラウザソースは別の保存場所なので届かない（従来どおり）。
+- 本番の企画タブ：index.html の並びを deckSet → ponBar → kkLive → topicHand → pon-opts に。18-pon.js PON_GROUPS はくじ（slot・wheel・dice）を先頭に。deck.css .deck-setlist に max-height:min(44vh,440px)＋overflow-y:auto、11-songbook.js renderDeckSet で li.now を欄の中で見える位置へ。
+- 整理：audio 09-board.js の save() を saveBoard() に改名（visual の save と同名だった）。86-deck.js sideSticky の matchMedia を使い回し、--side-h は値が変わったときだけ書く（ResizeObserver で毎秒数回走っていた）。字下げ5か所。未使用の関数・CSS は静的な洗い出しでは見つからず（spread で使われているものを誤検出しやすいので注意）。
+- テスト：t0128（キャラ×向きの保持、別ページを開いたままの上書き）、t0129（企画タブの並び・長いセトリ・ルーレット）。t0105 はくじの組が先頭になった期待値に。

@@ -119,7 +119,7 @@
 
   function renderSceneForm(){
     renderEffectOptions();
-for(const k of ['standby','away','end'])for(const f of SCENE_FIELDS){
+    for(const k of ['standby','away','end'])for(const f of SCENE_FIELDS){
       const el=E(`scene_${k}_${f}`);
       if(f==='bgm')continue;
       if(el.type==='checkbox')el.checked=state.scenes[k][f];else if(document.activeElement!==el)el.value=state.scenes[k][f]

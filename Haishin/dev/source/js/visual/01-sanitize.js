@@ -153,7 +153,7 @@
       if(!okP(out.effect))out.effect='none';
       for(const k of ['standby','away','end'])if(!okP(out.scenes[k].effect))out.scenes[k].effect='keep'
     }
-out.fps=[10,15,30].includes(Number(v.fps))?Number(v.fps):30;
+    out.fps=[10,15,30].includes(Number(v.fps))?Number(v.fps):30;
     out.light=v.light===true;
     out.motion=['still','sing','hop','shake','wander','iya'].includes(v.motion)?v.motion:'still';
     out.vidFormat=v.vidFormat==='webm'?'webm':'mp4';

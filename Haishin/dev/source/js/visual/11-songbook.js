@@ -350,7 +350,10 @@
       li.append(no,rowBtn('♪ 歌い始め','sb-sing',()=>sing(s.title,s.artist),'この曲を歌い始めた時刻を記録します'),songSpan(s.title,s.artist),rowGroup('sb-okes',ok));
       ol.append(li)
     });
-    if(!state.songs.length)ol.append(sbEmpty('li','セトリは空です（記録はこのまま続けられます）'))
+    if(!state.songs.length)ol.append(sbEmpty('li','セトリは空です（記録はこのまま続けられます）'));
+    // セトリが長いときは欄の中だけで送る。いま歌っている曲が見える位置へ（下の企画ボタンは押し下げない）
+    const nowLi=ol.querySelector('li.now');
+    if(nowLi&&box.open)ol.scrollTop=Math.max(0,nowLi.offsetTop-8)
   }
   {
     const box=E('deckSet');
