@@ -183,7 +183,7 @@ body[data-app="radio"] .bgm-now-row,body[data-app="radio"] .live-prog{display:no
 .deck-set-bar .sb-sess-btn.recording{background:var(--rec);border-color:var(--rec);color:#fff}
 .deck-set-now{margin:2px 0 4px;font-weight:700}
 .deck-set-now:empty{display:none}
-.deck-setlist{margin:4px 0 6px}
+.deck-setlist{margin:4px 0 6px;position:relative;max-height:min(44vh,440px);overflow-y:auto;overscroll-behavior:contain}
 .deck-setlist li{gap:6px}
 .deck-setlist .deck-set-no{flex:0 0 1.6em;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
 .deck-setlist .sb-sing{min-height:36px}

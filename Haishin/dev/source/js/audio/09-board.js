@@ -90,7 +90,7 @@ function render(){
   }).join('');
 }
 
-function save(){
+function saveBoard(){
   growSe();
   growVoices();
   growBgm();
@@ -474,7 +474,7 @@ function tabEditor(kind,label){
 
     const moved=order.some((o,i)=>o!==i);
     cfg[key]=names;
-    save();
+    saveBoard();
     closeModal(k+'TabsModal');
     toast(label+(moved?'のタブの名前と順番を保存しました':'の分類名を保存しました'))
   };
@@ -775,7 +775,7 @@ function moveSound(direction){
   other.order=o;
   s.slotIndex=s.order;
   other.slotIndex=other.order;
-  save()
+  saveBoard()
 }
 
 $('#movePrev').onclick=()=>moveSound(-1);
@@ -846,7 +846,7 @@ $('#soundForm').onsubmit=async e=>{
         movedTo=to
       }
     }
-    save();
+    saveBoard();
     closeModal('soundModal');
     if(file&&previousAsset)await deleteAsset(previousAsset);
     if(imgFile&&prevImg){
@@ -868,7 +868,7 @@ $('#deleteSound').onclick=async e=>{
 
   const prevImg=s.imageId;
   Object.assign(s,{label:'',category:'全て',volume:100,assetId:null,fileName:'',shortcut:'',configured:false,imageId:null,imageName:''});
-  save();
+  saveBoard();
   closeModal('soundModal');
   await deleteAsset(previousAsset);
   if(prevImg){
@@ -925,7 +925,7 @@ $('#bgmForm').onsubmit=async e=>{
       }else bgmPlaying.gain.gain.value=bgmItemGain(bgmPlaying.assetId,next.volume)
     }
 
-    save();
+    saveBoard();
     closeModal('bgmModal');
     if(file&&previousAsset)await deleteAsset(previousAsset);
     toast(movedTo===null?'BGMを保存しました':'BGMを「'+cfg.bgmTabs[movedTo]+'」のタブへ移しました')
@@ -945,7 +945,7 @@ async function resetBgm(trackId){
   if(bgmPendingId===trackId)bgmPendingId=null;
   if(bgmPlaying?.trackId===trackId)fadeStop(bgmPlaying);
 
-  save();
+  saveBoard();
   closeModal('bgmModal');
   await deleteAsset(oldAsset);
   toast('この枠の選択をリセットしました')

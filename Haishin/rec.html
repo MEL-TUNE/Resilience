@@ -1302,7 +1302,7 @@ body[data-app="radio"] .bgm-now-row,body[data-app="radio"] .live-prog{display:no
 .deck-set-bar .sb-sess-btn.recording{background:var(--rec);border-color:var(--rec);color:#fff}
 .deck-set-now{margin:2px 0 4px;font-weight:700}
 .deck-set-now:empty{display:none}
-.deck-setlist{margin:4px 0 6px}
+.deck-setlist{margin:4px 0 6px;position:relative;max-height:min(44vh,440px);overflow-y:auto;overscroll-behavior:contain}
 .deck-setlist li{gap:6px}
 .deck-setlist .deck-set-no{flex:0 0 1.6em;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
 .deck-setlist .sb-sing{min-height:36px}
@@ -1491,7 +1491,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.14 / Android で絵が崩れにくい動画収録</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.15 / マスコットの位置が戻らない・セトリの下にくじ</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1532,6 +1532,7 @@ lookPaint(look);
 </nav>
 <div class="deck-panels" id="deckPanels">
 <section class="studio-card deck-panel" data-panel="kikaku" aria-label="企画">
+<details class="deck-set" id="deckSet" hidden><summary><span>🎤 セトリ</span><small id="deckSetCount"></small></summary><div class="deck-set-bar"><button type="button" id="deckSessBtn" class="sb-sess-btn">● 歌唱の記録を始める</button><button type="button" id="deckSetUndo" hidden>直前の記録を取り消す</button></div><p class="studio-mini deck-set-now" id="deckSetNow" aria-live="polite"></p><ol class="sb-list deck-setlist" id="deckSongList"></ol><p class="studio-mini">並べ替え・追加・外すのは「🛠 準備」の「🎤 歌枠ノート」でできます。</p></details>
 <section class="pon-bar" id="ponBar" aria-label="企画"><div class="pon-head"><strong>企画</strong><button type="button" class="pon-clear" id="ponClear">画面から消す</button></div>
 <p class="pon-now" title="いま配信画面に出ているもの" id="ponNow" aria-live="polite"></p>
 <div class="pon-sub"><button type="button" id="ponSlotRe" hidden>🎰 役柄だけ引き直す</button><button type="button" id="ponSlotRb" hidden>🎰 セリフだけ引き直す</button></div>
@@ -1539,7 +1540,6 @@ lookPaint(look);
 <p class="studio-mini" id="ponEmpty" hidden>「🛠 準備」の「企画の準備」でセリフ帳・お題帳・アプリを登録すると、ここにボタンが並びます。</p>
 </section>
 <div class="kk-live" id="kkLive" hidden><div class="kk-live-send" id="kkLiveSendBox" hidden><input id="kkLiveIn" type="text" maxlength="2000" placeholder="リオに話しかける（空なら、話を振ってもらう）"><button type="button" id="kkLiveSend" class="accent">送る</button></div><span class="kk-live-say" id="kkLiveSay"></span><button type="button" id="kkLiveNext" class="accent">💬 次の字幕 ▶</button><button type="button" id="kkLiveHide">字幕を消す</button></div>
-<details class="deck-set" id="deckSet" hidden><summary><span>🎤 セトリ</span><small id="deckSetCount"></small></summary><div class="deck-set-bar"><button type="button" id="deckSessBtn" class="sb-sess-btn">● 歌唱の記録を始める</button><button type="button" id="deckSetUndo" hidden>直前の記録を取り消す</button></div><p class="studio-mini deck-set-now" id="deckSetNow" aria-live="polite"></p><ol class="sb-list deck-setlist" id="deckSongList"></ol><p class="studio-mini">並べ替え・追加・外すのは「🛠 準備」の「🎤 歌枠ノート」でできます。</p></details>
 <section class="topic-hand" id="topicHand" hidden aria-label="お題の手元カード"><div class="pon-head"><strong id="topicHandTitle">お題</strong><span class="studio-mini">手元だけに表示（配信画面には出ません）</span></div>
 <div class="studio-row topic-hand-rand" id="topicHandRand" hidden><label class="studio-field">しぼりこみ<select id="topicHandPick"></select></label><button type="button" id="topicHandReset">↺ リセット</button></div>
 <div class="topic-hand-body" id="topicHandBody"></div>
@@ -2751,7 +2751,10 @@ function persistNow(){
   saveBadge();
   return !persist.failed
 }
+// 別のページで保存された音側の設定を取り込んでいる最中は、書き戻さない（13-minibar.js の cfgAdopt）
+let cfgAdopting=false;
 function persist(){
+  if(cfgAdopting)return;
   const now=Date.now();
   if(!persistFirst)persistFirst=now;
   clearTimeout(persistTm);
@@ -6388,7 +6391,7 @@ function render(){
   }).join('');
 }
 
-function save(){
+function saveBoard(){
   growSe();
   growVoices();
   growBgm();
@@ -6772,7 +6775,7 @@ function tabEditor(kind,label){
 
     const moved=order.some((o,i)=>o!==i);
     cfg[key]=names;
-    save();
+    saveBoard();
     closeModal(k+'TabsModal');
     toast(label+(moved?'のタブの名前と順番を保存しました':'の分類名を保存しました'))
   };
@@ -7073,7 +7076,7 @@ function moveSound(direction){
   other.order=o;
   s.slotIndex=s.order;
   other.slotIndex=other.order;
-  save()
+  saveBoard()
 }
 
 $('#movePrev').onclick=()=>moveSound(-1);
@@ -7144,7 +7147,7 @@ $('#soundForm').onsubmit=async e=>{
         movedTo=to
       }
     }
-    save();
+    saveBoard();
     closeModal('soundModal');
     if(file&&previousAsset)await deleteAsset(previousAsset);
     if(imgFile&&prevImg){
@@ -7166,7 +7169,7 @@ $('#deleteSound').onclick=async e=>{
 
   const prevImg=s.imageId;
   Object.assign(s,{label:'',category:'全て',volume:100,assetId:null,fileName:'',shortcut:'',configured:false,imageId:null,imageName:''});
-  save();
+  saveBoard();
   closeModal('soundModal');
   await deleteAsset(previousAsset);
   if(prevImg){
@@ -7223,7 +7226,7 @@ $('#bgmForm').onsubmit=async e=>{
       }else bgmPlaying.gain.gain.value=bgmItemGain(bgmPlaying.assetId,next.volume)
     }
 
-    save();
+    saveBoard();
     closeModal('bgmModal');
     if(file&&previousAsset)await deleteAsset(previousAsset);
     toast(movedTo===null?'BGMを保存しました':'BGMを「'+cfg.bgmTabs[movedTo]+'」のタブへ移しました')
@@ -7243,7 +7246,7 @@ async function resetBgm(trackId){
   if(bgmPendingId===trackId)bgmPendingId=null;
   if(bgmPlaying?.trackId===trackId)fadeStop(bgmPlaying);
 
-  save();
+  saveBoard();
   closeModal('bgmModal');
   await deleteAsset(oldAsset);
   toast('この枠の選択をリセットしました')
@@ -7411,7 +7414,7 @@ async function applyImported(incoming,stored,coverBlob,progCovers={}){
   emojiTab=0;
   textTab=0;
   bgmTab=0;
-  save();
+  saveBoard();
   renderVolumes();
   updateGains();
 
@@ -7927,6 +7930,19 @@ $('#seBgmStop').onclick=()=>{$('#consoleBgmStop').onclick();syncConsole()};
 $('#seBgmLow').onclick=()=>{setBgmLow(!bgmLow);syncConsole()};
 $('#seBgmFade').onclick=()=>{$('#bgmFadeBtn').onclick();syncConsole()};
 
+// 0.11.15：同じブラウザで開いている別のページで音側の設定（効果音・BGM・番組など）が保存されたら、こちらもそれに入れ替える。
+// 以前は、開いたままの古いページで保存が起きると、ほかのページで直した設定を丸ごと上書きしていた。
+// こちらにまだ書いていない変更があるときは、こちらを優先する（まもなく書くので、相手がそれを受け取る）
+window.addEventListener('storage',e=>{
+  if(e.key!==KEY||!e.newValue||e.storageArea!==localStorage||persistTm||!cfg)return;
+  let next=null;try{next=normalize(JSON.parse(e.newValue))}catch(_){return}
+  cfgAdopting=true;
+  try{
+    cfg=next;
+    for(const f of [renderVolumes,render,renderEffectControls,typeof renderCover==='function'&&db&&renderCover])if(typeof f==='function')try{f()}catch(_){}
+  }finally{cfgAdopting=false}
+});
+
 
 </script>
 <script>
@@ -8036,7 +8052,7 @@ $('#seBgmFade').onclick=()=>{$('#bgmFadeBtn').onclick();syncConsole()};
     motionIyaSpeed:100,
     fxSeason:null,
     fxPresets:null,
-fps:30,
+    fps:30,
     light:false,
     motion:'still',
     vidFormat:'mp4',
@@ -8151,7 +8167,10 @@ fps:30,
     saveBadge?.();
     return saveSt==='saved'
   }
+  // 別のページで保存された設定を取り込んでいる最中は、書き戻さない（90-startup.js の adoptSaved。書き戻すと、ページどうしで書き合いが続くため）
+  let stateAdopting=false;
   function save(){
+    if(stateAdopting)return;
     try{syncChar()}catch(_){}
     const now=Date.now();
     if(!saveFirst)saveFirst=now;
@@ -8324,7 +8343,7 @@ function sanitize(v){
       if(!okP(out.effect))out.effect='none';
       for(const k of ['standby','away','end'])if(!okP(out.scenes[k].effect))out.scenes[k].effect='keep'
     }
-out.fps=[10,15,30].includes(Number(v.fps))?Number(v.fps):30;
+    out.fps=[10,15,30].includes(Number(v.fps))?Number(v.fps):30;
     out.light=v.light===true;
     out.motion=['still','sing','hop','shake','wander','iya'].includes(v.motion)?v.motion:'still';
     out.vidFormat=v.vidFormat==='webm'?'webm':'mp4';
@@ -8545,7 +8564,7 @@ const bindings={
 
   function renderValues(){
     renderEffectOptions();
-for(const [id,k]of Object.entries(bindings)){
+    for(const [id,k]of Object.entries(bindings)){
       const el=E(id);
       if(el.type==='checkbox')el.checked=state[k];else el.value=state[k]
     }
@@ -9711,7 +9730,8 @@ const ponCfg=()=>state.pon||(state.pon={hide:[],app:'window',serif:'all'});
     return false
   }
   let ponSig='',ponNodes=[];
-  const PON_GROUPS=[['💬 セリフ帳',['serif']],['🎲 くじ・サイコロ',['slot','wheel','dice']],['📌 お題帳',['topic']],['📄 アプリ',['app']]];
+  // 0.11.15：くじ（スロット・ルーレット・サイコロ）を先頭に。いつも同じ数だけあるので、セトリのすぐ下で位置が動かない
+  const PON_GROUPS=[['🎲 くじ・サイコロ',['slot','wheel','dice']],['💬 セリフ帳',['serif']],['📌 お題帳',['topic']],['📄 アプリ',['app']]];
   function renderPon(){
     const c=ponCfg(),all=ponItems(),sv=c.serif||'all';
     // シチュエーションは、ドロップダウンで選んだもの（すべて／1つ／使わない）。ほかはチェックボックス
@@ -9727,7 +9747,7 @@ const ponCfg=()=>state.pon||(state.pon={hide:[],app:'window',serif:'all'});
         b.onclick=()=>ponRun(it);
         return {it,b}
       });
-      // 種類ごとにまとめて並べる（0.10.5）。並べる順は、セリフ帳・くじ・お題帳・アプリ
+      // 種類ごとにまとめて並べる（0.10.5）。並べる順は、くじ・セリフ帳・お題帳・アプリ（0.11.15）
       E('ponGrid').replaceChildren(...PON_GROUPS.map(([name,kinds])=>{
         const ns=ponNodes.filter(n=>kinds.includes(n.it.kind));
         if(!ns.length)return null;
@@ -9969,7 +9989,7 @@ function cleanChar(c){
     if(['cafe','transparent','green','blue','black','image'].includes(s.bg))state.bg=s.bg;
     if(typeof s.sceneFont==='string'&&s.sceneFont in SCENE_FONTS)state.sceneFont=s.sceneFont;
     syncSceneFontUI();
-for(const q of particles)q.beh='';
+    for(const q of particles)q.beh='';
     state.charId='';
     activateChar(p.cur,true);
     switchAt=performance.now();
@@ -12351,7 +12371,7 @@ let scene='live',
 
   function renderSceneForm(){
     renderEffectOptions();
-for(const k of ['standby','away','end'])for(const f of SCENE_FIELDS){
+    for(const k of ['standby','away','end'])for(const f of SCENE_FIELDS){
       const el=E(`scene_${k}_${f}`);
       if(f==='bgm')continue;
       if(el.type==='checkbox')el.checked=state.scenes[k][f];else if(document.activeElement!==el)el.value=state.scenes[k][f]
@@ -14482,9 +14502,13 @@ const DECK_KEY='otonoha-deck',PV_PIN_KEY='otonoha-pv-pin',PLAN_KEY='otonoha-plan
 
   // ---- 上に残す部分の高さ（タブの位置と、移動先の計算に使う）
   const deckSideEl=E('deckSide'),deckNavEl=E('deckNav');
-  const sideSticky=()=>getComputedStyle(deckSideEl).position==='sticky'&&matchMedia('(max-width:1099px)').matches;
+  // 幅の判定は一度だけ作って使い回す（大きさが変わるたびに作り直さない）
+  const deckNarrowMq=matchMedia('(max-width:1099px)');
+  const sideSticky=()=>deckNarrowMq.matches&&getComputedStyle(deckSideEl).position==='sticky';
+  let deckSideH='';
   function deckMeasure(){
-    document.body.style.setProperty('--side-h',(sideSticky()?deckSideEl.offsetHeight:0)+'px')
+    const v=(sideSticky()?deckSideEl.offsetHeight:0)+'px';
+    if(v!==deckSideH){deckSideH=v;document.body.style.setProperty('--side-h',v)}
   }
   if('ResizeObserver' in window)new ResizeObserver(deckMeasure).observe(deckSideEl);
   window.addEventListener('resize',deckMeasure);
@@ -14632,6 +14656,49 @@ applyPerf();
     renderExprUI();
     renderAssetSlots()
   })();
+
+  // ---- 0.11.15：同じブラウザで開いている別のページ（全部入り・obs.html・rec.html）との設定のそろえ
+  // 以前は、ページごとに読み込んだときの設定を持ち続け、どこかのページで保存が起きると、そのページの古い設定で丸ごと上書きしていた。
+  // そのため、全部入りでマスコットの位置・大きさを直しても、開いたままの obs.html などで何か操作すると、元に戻ってしまっていた。
+  // いまは、別のページが保存したら（storage の知らせ）、こちらもその設定に入れ替えて、画面を描き直す。
+  // こちらにまだ書いていない変更があるときは、こちらを優先する（まもなく書くので、相手がそれを受け取る）。
+  // 収録中は、映像の大きさなどが途中で変わらないよう、終わってから取り込む
+  let adoptLater=null;
+  function adoptSaved(raw){
+    let saved=null;try{saved=JSON.parse(raw)}catch(_){return}
+    if(!saved||typeof saved!=='object'||Array.isArray(saved))return;
+    if(saveTm)return;
+    if(studioCapturing||(typeof captureStarting!=='undefined'&&captureStarting)){adoptLater=raw;return}
+    let clean;try{clean=sanitize({...defaults,...migrateState(saved)})}catch(_){return}
+    const old=state,oldAsp=state.aspect;
+    stateAdopting=true;
+    try{
+      state=clean;
+      if(state.aspect!==oldAsp)applyAspect();
+      applyPerf();
+      setMotion(state.motion);
+      ensureProfiles();
+      activateChar(state.charId,true);
+      for(const f of [renderMotionOut,renderMascotUI,renderExprUI,renderValues,renderSceneForm,renderScene,renderAssetSlots,
+        typeof renderEffectOptions==='function'&&renderEffectOptions,typeof seasonLoad==='function'&&seasonLoad,
+        typeof renderDecoImgs==='function'&&renderDecoImgs,typeof renderManpuOpts==='function'&&renderManpuOpts,
+        typeof renderBgList==='function'&&renderBgList,typeof renderCharUI==='function'&&renderCharUI,
+        typeof renderSongs==='function'&&renderSongs,typeof renderDeckSet==='function'&&renderDeckSet,
+        typeof renderTelop==='function'&&renderTelop,typeof renderTopics==='function'&&renderTopics,
+        typeof renderPlays==='function'&&renderPlays,typeof renderKk==='function'&&renderKk])
+        if(typeof f==='function')try{f()}catch(_){}
+    }finally{stateAdopting=false}
+    // 別のページで増えたマスコット・キャラクターの画像を読み込む
+    (async()=>{
+      for(const m of state.mascots||[])if(!images['msc-'+m.id])try{const b=await getAsset(ASSET+'msc-'+m.id);if(b)await installAsset('msc-'+m.id,b,state.assetNames['msc-'+m.id],false)}catch(_){}
+      let more=false;
+      for(const cid of Object.keys(state.chars||{}))if(!old.chars?.[cid]){more=true;try{await loadChar(cid)}catch(_){}}
+      if(more){applyCharImages();renderMascotUI()}
+    })()
+  }
+  window.addEventListener('storage',e=>{if(e.key===KEY_S&&e.newValue&&e.storageArea===localStorage)adoptSaved(e.newValue)});
+  // 収録が終わったら、待たせていた分を取り込む
+  setInterval(()=>{if(adoptLater&&!studioCapturing&&!(typeof captureStarting!=='undefined'&&captureStarting)){const r=adoptLater;adoptLater=null;adoptSaved(r)}},2000);
 
 function audClear(){}
 function audEvent(){}

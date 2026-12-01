@@ -38,7 +38,7 @@
 
   function renderValues(){
     renderEffectOptions();
-for(const [id,k]of Object.entries(bindings)){
+    for(const [id,k]of Object.entries(bindings)){
       const el=E(id);
       if(el.type==='checkbox')el.checked=state[k];else el.value=state[k]
     }

@@ -620,7 +620,10 @@ function persistNow(){
   saveBadge();
   return !persist.failed
 }
+// 別のページで保存された音側の設定を取り込んでいる最中は、書き戻さない（13-minibar.js の cfgAdopt）
+let cfgAdopting=false;
 function persist(){
+  if(cfgAdopting)return;
   const now=Date.now();
   if(!persistFirst)persistFirst=now;
   clearTimeout(persistTm);

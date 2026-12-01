@@ -104,7 +104,7 @@
     motionIyaSpeed:100,
     fxSeason:null,
     fxPresets:null,
-fps:30,
+    fps:30,
     light:false,
     motion:'still',
     vidFormat:'mp4',
@@ -219,7 +219,10 @@ fps:30,
     saveBadge?.();
     return saveSt==='saved'
   }
+  // 別のページで保存された設定を取り込んでいる最中は、書き戻さない（90-startup.js の adoptSaved。書き戻すと、ページどうしで書き合いが続くため）
+  let stateAdopting=false;
   function save(){
+    if(stateAdopting)return;
     try{syncChar()}catch(_){}
     const now=Date.now();
     if(!saveFirst)saveFirst=now;

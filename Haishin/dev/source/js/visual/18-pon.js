@@ -56,7 +56,8 @@
     return false
   }
   let ponSig='',ponNodes=[];
-  const PON_GROUPS=[['💬 セリフ帳',['serif']],['🎲 くじ・サイコロ',['slot','wheel','dice']],['📌 お題帳',['topic']],['📄 アプリ',['app']]];
+  // 0.11.15：くじ（スロット・ルーレット・サイコロ）を先頭に。いつも同じ数だけあるので、セトリのすぐ下で位置が動かない
+  const PON_GROUPS=[['🎲 くじ・サイコロ',['slot','wheel','dice']],['💬 セリフ帳',['serif']],['📌 お題帳',['topic']],['📄 アプリ',['app']]];
   function renderPon(){
     const c=ponCfg(),all=ponItems(),sv=c.serif||'all';
     // シチュエーションは、ドロップダウンで選んだもの（すべて／1つ／使わない）。ほかはチェックボックス
@@ -72,7 +73,7 @@
         b.onclick=()=>ponRun(it);
         return {it,b}
       });
-      // 種類ごとにまとめて並べる（0.10.5）。並べる順は、セリフ帳・くじ・お題帳・アプリ
+      // 種類ごとにまとめて並べる（0.10.5）。並べる順は、くじ・セリフ帳・お題帳・アプリ（0.11.15）
       E('ponGrid').replaceChildren(...PON_GROUPS.map(([name,kinds])=>{
         const ns=ponNodes.filter(n=>kinds.includes(n.it.kind));
         if(!ns.length)return null;

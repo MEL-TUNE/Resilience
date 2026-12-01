@@ -199,7 +199,7 @@
     if(['cafe','transparent','green','blue','black','image'].includes(s.bg))state.bg=s.bg;
     if(typeof s.sceneFont==='string'&&s.sceneFont in SCENE_FONTS)state.sceneFont=s.sceneFont;
     syncSceneFontUI();
-for(const q of particles)q.beh='';
+    for(const q of particles)q.beh='';
     state.charId='';
     activateChar(p.cur,true);
     switchAt=performance.now();
