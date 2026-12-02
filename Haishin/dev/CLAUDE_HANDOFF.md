@@ -548,3 +548,14 @@
 - 本番の企画タブ：index.html の並びを deckSet → ponBar → kkLive → topicHand → pon-opts に。18-pon.js PON_GROUPS はくじ（slot・wheel・dice）を先頭に。deck.css .deck-setlist に max-height:min(44vh,440px)＋overflow-y:auto、11-songbook.js renderDeckSet で li.now を欄の中で見える位置へ。
 - 整理：audio 09-board.js の save() を saveBoard() に改名（visual の save と同名だった）。86-deck.js sideSticky の matchMedia を使い回し、--side-h は値が変わったときだけ書く（ResizeObserver で毎秒数回走っていた）。字下げ5か所。未使用の関数・CSS は静的な洗い出しでは見つからず（spread で使われているものを誤検出しやすいので注意）。
 - テスト：t0128（キャラ×向きの保持、別ページを開いたままの上書き）、t0129（企画タブの並び・長いセトリ・ルーレット）。t0105 はくじの組が先頭になった期待値に。
+
+## 2026-12-02 追記（STUDIO 0.11.16）
+
+- 作者の依頼：MediaRecorder の動画は長さが欠けていたり WebM だったりで、X に上げると3秒ほどで途切れる。ffmpeg.wasm で、録り終えたら必ず X 互換の MP4（libx264・AAC・yuv420p・-movflags +faststart）にしてからダウンロードさせる。
+- 62x-xmp4.js（新規、obs は除外）：@ffmpeg/core 0.12.10（1スレッド・UMD）を jsDelivr→unpkg の順で、自前の classic Worker（Blob URL）から importScripts。createFFmpegCore({mainScriptUrlOrBlob: coreURL#btoa({wasmURL})})（@ffmpeg/ffmpeg 0.12 の worker と同じ渡し方）。入力は WORKERFS で mount（使えない版なら FileReaderSync で writeFile）。exec → ret → reset → readFile('/out.mp4')。
+- 指示：fps=<収録fps>,scale（横長1920×1200・縦長1200×1900に収める・偶数・out_range=tv）,setsar=1／libx264 veryfast（速さ優先は ultrafast）crf21 maxrate10M high 4.1 yuv420p color_range tv g=fps*2／aac 160k 2ch 48k／+faststart。
+- 進み具合は log の Duration と time= から（入力に長さがないときは目録の dur か rt＝収録の経過ミリ秒。61-capture.js capT0）。
+- 収録の直後（addVideoRow・addVideoParts）は xmAuto(v) が真なら元の自動ダウンロードをしない。終わったら xmSave（_X.mp4）。失敗・読み込めないときは元の動画を vidDownload。収録が始まったら Worker を terminate して pause、終わったら最初から。キューが空になったら Worker を捨てる（wasm のメモリを返す）。
+- state.vidX（veryfast／ultrafast／off、初期値 veryfast）、#vidX。v.x（X用 Blob、メモリだけ）、v.xs（wait／load／run／pause／fail）。
+- テスト：t0130。ffmpeg.wasm は CDN にあるため、このサンドボックスからは取れない（npm・CDN とも届かない）。テストは同じ API 形のまね（xm/fakecore.js）を route で差し替え、中身は本物の ffmpeg を同じ引数で動かす（xm/server.js、8792）。本物の ffmpeg.wasm での読み込み・速度・メモリは未確認。
+- 参考：Playwright の Chromium（Linux）のブラウザ標準 MP4 は、VP9＋Opus の fragmented MP4（moof あり）だった。

@@ -3,6 +3,8 @@
    長い収録でもメモリにためこまず、画面が閉じても途中までを次の起動で取り戻せる。置き場所の決まりは 62-videos.js */
 
   // ---- 途中保存：1回の収録ぶんの控え
+  // 収録を始めた時刻（X用MP4への変換の進み具合を出すため。0.11.16）
+  let capT0=0;
   const cap={id:'',seq:0,parts:[],q:Promise.resolve(),warned:false,lock:null};
   function capBegin(mime){
     cap.id=Math.random().toString(36).slice(2,10);
@@ -131,14 +133,14 @@
         cleanupCapture();
         if(!size){toast('動画データを取得できませんでした',5000);vidDropParts(id);return}
         try{
-          const dur=rec.durMs?Math.round(rec.durMs):0;
-          if(vidPersistent()&&parts.every(p=>p.key))await addVideoParts({id,name,size,type:mime,parts:parts.length,at:new Date().toISOString(),...(dur?{dur}:{})});
+          const dur=rec.durMs?Math.round(rec.durMs):0,rt=capT0?Math.round(performance.now()-capT0):0;
+          if(vidPersistent()&&parts.every(p=>p.key))await addVideoParts({id,name,size,type:mime,parts:parts.length,at:new Date().toISOString(),...(dur?{dur}:{}),...(rt?{rt}:{})});
           else{
             // 途中保存できなかった分がある：手元の分と合わせて1本にまとめる
             const list=[];
             for(const p of parts){const b=p.mem||await getAsset(p.key).catch(()=>null);if(b)list.push(b)}
             let one=new Blob(list,{type:mime});if(dur&&typeof vcPatchDur==='function')one=await vcPatchDur(one,dur);
-            const res=await addVideoRow(one,name);
+            const res=await addVideoRow(one,name,rt?{rt}:null);
             if(res==='stored')vidDropParts(id)
           }
         }catch(e){toast('動画の保存処理でエラーが起きました：'+(e?.message||'不明')+'。「収録・接続」の一覧をご確認ください',9000)}
@@ -146,7 +148,7 @@
       let stopWatch=0;
       rec.onstop=finish;
       rec.__finishSoon=()=>{stopWatch=setTimeout(finish,6000)};
-      mediaRecorder.start(2000);
+      mediaRecorder.start(2000);capT0=performance.now();
       captureStarting=false;
       {const pb=progBgm();if(curProgram()?.autoBgm&&pb&&!bgmPlaying&&!bgmLoadingId)playBgm(pb,{restart:true})}
       E('studioAspect').disabled=true;
