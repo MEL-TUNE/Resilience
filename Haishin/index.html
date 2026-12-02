@@ -1114,7 +1114,6 @@ ol.deck-setlist>li>.sb-sing{grid-area:sing}
 #studioCanvasLite{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 body[data-light] #studioCanvas{opacity:0}
 body[data-light] #studioCanvasLite{display:block}
-.studio-take .vxm{font-size:12px;color:var(--muted);align-self:center;font-variant-numeric:tabular-nums}
 
 </style>
 <style>
@@ -1491,7 +1490,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.16 / 収録した動画を X 向けの MP4 に</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.17 / X にそのまま載せられる MP4 で収録</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1569,7 +1568,7 @@ lookPaint(look);
 <details class="scene-details" id="quickTune"><summary>見た目をその場で調整（開いているあいだも、ドラッグで動かせます）</summary><div id="quickTuneBody" class="qt-grid"></div><p class="studio-note">この欄を閉じると位置はロックされ、プレビューに触れても動きません。ここで変えた値は「設定」の同じ項目と同じもので、キャラクターごと（演出は季節・プリセットごと）に保存されます。</p></details>
 </section>
 <section class="studio-card deck-panel" data-panel="tools" aria-label="収録・接続">
-<div class="rec-panel" aria-label="映像の収録" data-modes="video"><h3>動画の収録</h3><div class="rec-extra"><button id="studioRetake" type="button" disabled title="今の収録を消して、同じBGMを頭から流して録り直します">↺ 録り直し</button><button id="studioDiscard" class="discard" type="button" disabled title="収録を止めて、保存せずに捨てます">✕ 停止して破棄</button></div><h3 class="vid-h">収録した動画</h3><p class="rec-note">止めた動画はこのブラウザの中に残ります。収録中も数秒ごとに書き足しているので、途中で画面が閉じても、次に開いたときに取り戻します。</p><div id="studioVideos" class="studio-tray" aria-label="収録した動画"></div><p class="rec-note" id="studioVideoInfo"></p><h3 class="vid-h">収録の設定</h3><div class="rec-sub"><label class="rec-opt">番組<select id="vidProg" aria-label="番組（初期BGM）"></select></label><label class="rec-opt">形式<select id="vidFormat"><option value="mp4">MP4（写真アプリ向け）</option><option value="webm">WebM</option></select></label><label class="rec-opt">収録のしかた<select id="vidEngine"><option value="auto">自動（Android は崩れにくい方法）</option><option value="webcodecs">崩れにくい方法（1コマずつ圧縮・WebM）</option><option value="mediarecorder">ブラウザ標準（MP4 も選べる）</option></select></label><label class="rec-opt">X（旧Twitter）向け<select id="vidX"><option value="veryfast">録り終えたら X 向け MP4 に変換する</option><option value="ultrafast">変換する（速さ優先・低スペック向け）</option><option value="off">変換しない（元の動画のまま）</option></select></label><label class="rec-opt">画質<select id="vidQuality"><option value="8">高画質</option><option value="16">最高画質（容量大）</option><option value="4.5">標準</option><option value="2.5">軽い（容量小・低スペック向け）</option></select></label></div><p class="rec-note" id="vidProgNote"></p><p class="rec-note">X 向け MP4：録り終えたあと、映像 H.264・音 AAC の MP4（目次を先頭に）に作り直してからダウンロードします。元の動画はブラウザ内にそのまま残ります。変換の道具（ffmpeg.wasm・約30MB）は初めて変換するときにインターネットから読み込みます。変換にかかる時間は端末の速さと動画の長さしだいで、古い端末や長い動画では収録より長くかかることがあります。収録を始めると変換はいったん止まり、録り終えてから最初からやり直します。</p></div>
+<div class="rec-panel" aria-label="映像の収録" data-modes="video"><h3>動画の収録</h3><div class="rec-extra"><button id="studioRetake" type="button" disabled title="今の収録を消して、同じBGMを頭から流して録り直します">↺ 録り直し</button><button id="studioDiscard" class="discard" type="button" disabled title="収録を止めて、保存せずに捨てます">✕ 停止して破棄</button></div><h3 class="vid-h">収録した動画</h3><p class="rec-note">止めた動画はこのブラウザの中に残ります。収録中も数秒ごとに書き足しているので、途中で画面が閉じても、次に開いたときに取り戻します。</p><div id="studioVideos" class="studio-tray" aria-label="収録した動画"></div><p class="rec-note" id="studioVideoInfo"></p><h3 class="vid-h">収録の設定</h3><div class="rec-sub"><label class="rec-opt">番組<select id="vidProg" aria-label="番組（初期BGM）"></select></label><label class="rec-opt">形式<select id="vidFormat"><option value="mp4">MP4（写真アプリ向け）</option><option value="webm">WebM</option></select></label><label class="rec-opt">収録のしかた<select id="vidEngine"><option value="auto">自動（おすすめ）</option><option value="xmp4">X 向け MP4（H.264・AAC／端末の部品も使う）</option><option value="webcodecs">崩れにくい方法（1コマずつ圧縮・WebM）</option><option value="mediarecorder">ブラウザ標準（MP4 も選べる）</option></select></label><label class="rec-opt">画質<select id="vidQuality"><option value="8">高画質</option><option value="16">最高画質（容量大）</option><option value="4.5">標準</option><option value="2.5">軽い（容量小・低スペック向け）</option></select></label></div><p class="rec-note" id="vidProgNote"></p><p class="rec-note">「自動」は、X（旧Twitter）にそのまま載せられる MP4（映像 H.264・音 AAC・目次が先頭）で録れるときはそれで録ります。Android では絵が崩れないよう、端末の圧縮の部品を使わずに録れるときだけです。録れないとき（デスクトップの Linux や Firefox など）は、Android は崩れにくい方法（WebM）、ほかはブラウザ標準で録ります。</p></div>
 <div class="live-console" id="liveConsole"><h3>場面</h3><div class="onair-head"><span class="onair-lamp" aria-hidden="true"></span><strong id="studioSceneState" role="status">配信中</strong></div><div id="sceneSlotPanel"><div class="scene-switch" role="group" aria-label="配信の状態"><button type="button" data-scene="live" class="selected" aria-pressed="true">配信中</button><button type="button" data-scene="standby" aria-pressed="false">準備中</button><button type="button" data-scene="away" aria-pressed="false">離席中</button><button type="button" data-scene="end" aria-pressed="false">配信終了</button></div></div></div>
 <div class="tools-box"><h3>マイク・映像の窓</h3>
 <div class="studio-row stage-tools"><button id="studioMic" class="accent">マイクを接続</button><button id="studioTest">口パクを試す</button><button id="studioOutput">映像だけ別窓</button><button id="studioFullscreen">全画面</button><span id="studioState" class="studio-state">マイク未接続</span></div>
@@ -8057,7 +8056,6 @@ window.addEventListener('storage',e=>{
     vidFormat:'mp4',
     vidQuality:8,
     vidEngine:'auto',
-    vidX:'veryfast',
     imageMotion:'flutter',
     karaChannels:null,
     karaOpen:'popup',
@@ -8347,8 +8345,7 @@ function sanitize(v){
     out.light=v.light===true;
     out.motion=['still','sing','hop','shake','wander','iya'].includes(v.motion)?v.motion:'still';
     out.vidFormat=v.vidFormat==='webm'?'webm':'mp4';
-    out.vidX=['veryfast','ultrafast','off'].includes(v.vidX)?v.vidX:'veryfast';
-    out.vidEngine=['auto','webcodecs','mediarecorder'].includes(v.vidEngine)?v.vidEngine:'auto';
+    out.vidEngine=['auto','xmp4','webcodecs','mediarecorder'].includes(v.vidEngine)?v.vidEngine:'auto';
     out.vidQuality=[2.5,4.5,8,16].includes(Number(v.vidQuality))?Number(v.vidQuality):8;
     // 0.11.2：マスコットの位置・大きさ・傾きを、PNGTuber のキャラクターごと・映像の向きごとに覚える（pc＝{キャラID:{向き:{x,y,size,tilt}}}）
     function mscPcClean(pc){
@@ -15961,8 +15958,6 @@ let frameToken=0,
   };
 
 // ---- 途中保存：1回の収録ぶんの控え
-  // 収録を始めた時刻（X用MP4への変換の進み具合を出すため。0.11.16）
-  let capT0=0;
   const cap={id:'',seq:0,parts:[],q:Promise.resolve(),warned:false,lock:null};
   function capBegin(mime){
     cap.id=Math.random().toString(36).slice(2,10);
@@ -16043,13 +16038,22 @@ let frameToken=0,
       const want=state.vidFormat==='webm'?[...WEBM,...MP4]:[...MP4,...WEBM];
       // 0.11.14：Android（または設定で選んだとき）は、1コマずつ圧縮する収録（61v-webcodecs.js）にする。
       // Android の Chrome の MediaRecorder は、描いた絵を動画にすると画質の設定を上げても崩れることがあるため
-      const useVc=vcWant();
-      let type=useVc?'video/webm':want.find(t=>MediaRecorder.isTypeSupported(t));
+      // 0.11.17：使えるときは、X にそのまま載せられる MP4（H.264・AAC）で録る（61w-mp4.js）。
+      // 「自動」の Android は、端末の圧縮の部品を避け、ソフトウェアで圧縮できるときだけ
+      const eng=state.vidEngine||'auto',fps=state.fps||30,vbr=Math.round((state.vidQuality||8)*1e6);
+      const m4=eng==='auto'||eng==='xmp4'?await m4Probe(canvas.width,canvas.height,vbr,fps,eng==='xmp4'||!vcIsAndroid()):null;
+      if(eng==='xmp4'&&!m4)toast('このブラウザでは X 向け MP4（H.264・AAC）で録れないため、ほかの方法で収録します（デスクトップの Linux や Firefox では AAC で圧縮できません）',8000);
+      const useVc=!m4&&vcWant();
+      let type=m4?'video/mp4':useVc?'video/webm':want.find(t=>MediaRecorder.isTypeSupported(t));
       if(!type)throw Error('利用できる動画形式がありません');
-      if(!useVc&&state.vidFormat==='mp4'&&!type.startsWith('video/mp4'))toast('このブラウザはMP4で収録できないため、WebMで収録します',5000);
+      if(!m4&&!useVc&&state.vidFormat==='mp4'&&!type.startsWith('video/mp4'))toast('このブラウザはMP4で収録できないため、WebMで収録します',5000);
       videoDest=ctx.createMediaStreamDestination();
       limOut.connect(videoDest);
-      if(useVc){
+      if(m4){
+        videoStream=new MediaStream(videoDest.stream.getAudioTracks());
+        mediaRecorder=new Mp4Recorder({canvas,fps,bitrate:vbr,audioTrack:videoDest.stream.getAudioTracks()[0]||null},m4);
+        toast('X にそのまま載せられる MP4（H.264・AAC）で収録します',4500)
+      }else if(useVc){
         videoStream=new MediaStream(videoDest.stream.getAudioTracks());
         mediaRecorder=new VcRecorder({canvas,fps:state.fps||30,bitrate:Math.round((state.vidQuality||8)*1e6),abitrate:192000,audioTrack:videoDest.stream.getAudioTracks()[0]||null});
         toast('絵が崩れにくい方法（1コマずつ圧縮・WebM）で収録します',4500)
@@ -16091,14 +16095,14 @@ let frameToken=0,
         cleanupCapture();
         if(!size){toast('動画データを取得できませんでした',5000);vidDropParts(id);return}
         try{
-          const dur=rec.durMs?Math.round(rec.durMs):0,rt=capT0?Math.round(performance.now()-capT0):0;
-          if(vidPersistent()&&parts.every(p=>p.key))await addVideoParts({id,name,size,type:mime,parts:parts.length,at:new Date().toISOString(),...(dur?{dur}:{}),...(rt?{rt}:{})});
+          const dur=rec.durMs?Math.round(rec.durMs):0;
+          if(vidPersistent()&&parts.every(p=>p.key))await addVideoParts({id,name,size,type:mime,parts:parts.length,at:new Date().toISOString(),...(dur?{dur}:{})});
           else{
             // 途中保存できなかった分がある：手元の分と合わせて1本にまとめる
             const list=[];
             for(const p of parts){const b=p.mem||await getAsset(p.key).catch(()=>null);if(b)list.push(b)}
-            let one=new Blob(list,{type:mime});if(dur&&typeof vcPatchDur==='function')one=await vcPatchDur(one,dur);
-            const res=await addVideoRow(one,name,rt?{rt}:null);
+            let one=new Blob(list,{type:mime});if(mime==='video/mp4'&&typeof mp4Faststart==='function')one=await mp4Faststart(one);else if(dur&&typeof vcPatchDur==='function')one=await vcPatchDur(one,dur);
+            const res=await addVideoRow(one,name);
             if(res==='stored')vidDropParts(id)
           }
         }catch(e){toast('動画の保存処理でエラーが起きました：'+(e?.message||'不明')+'。「収録・接続」の一覧をご確認ください',9000)}
@@ -16106,7 +16110,7 @@ let frameToken=0,
       let stopWatch=0;
       rec.onstop=finish;
       rec.__finishSoon=()=>{stopWatch=setTimeout(finish,6000)};
-      mediaRecorder.start(2000);capT0=performance.now();
+      mediaRecorder.start(2000);
       captureStarting=false;
       {const pb=progBgm();if(curProgram()?.autoBgm&&pb&&!bgmPlaying&&!bgmLoadingId)playBgm(pb,{restart:true})}
       E('studioAspect').disabled=true;
@@ -16201,7 +16205,7 @@ let frameToken=0,
   function vcWant(){
     const e=state.vidEngine||'auto';
     if(!vcSupported())return false;
-    return e==='webcodecs'||(e==='auto'&&vcIsAndroid())
+    return e==='webcodecs'||((e==='auto'||e==='xmp4')&&vcIsAndroid())
   }
 
   // ---- EBML（WebM の入れ物）を書くための小さな道具
@@ -16449,6 +16453,252 @@ let frameToken=0,
   var vcActive=null;
   function vcFrame(now){if(vcActive)vcActive.frame(now)}
 
+// ---- 小さな道具（MP4 の箱）
+  function m4u32(n){const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n>>>0);return b}
+  function m4u16(n){const b=new Uint8Array(2);new DataView(b.buffer).setUint16(0,n&65535);return b}
+  function m4u64(n){const b=new Uint8Array(8),v=new DataView(b.buffer);v.setUint32(0,Math.floor(n/4294967296));v.setUint32(4,n>>>0);return b}
+  function m4str(s){return new TextEncoder().encode(s)}
+  function m4box(type,...parts){
+    const body=vcCat(parts.flat().map(p=>p instanceof Uint8Array?p:new Uint8Array(p)));
+    return vcCat([m4u32(body.length+8),m4str(type),body])
+  }
+  function m4full(type,ver,flags,...parts){return m4box(type,new Uint8Array([ver,(flags>>16)&255,(flags>>8)&255,flags&255]),...parts)}
+  function m4matrix(){return vcCat([0x00010000,0,0,0,0x00010000,0,0,0,0x40000000].map(m4u32))}
+  function m4ftyp(brands){return m4box('ftyp',m4str('isom'),m4u32(512),...brands.map(m4str))}
+  function m4mvhd(dur,nextId){return m4full('mvhd',0,0,m4u32(0),m4u32(0),m4u32(1000),m4u32(dur),m4u32(0x00010000),m4u16(0x0100),new Uint8Array(10),m4matrix(),new Uint8Array(24),m4u32(nextId))}
+  function m4tkhd(id,dur,w,h,audio){return m4full('tkhd',0,3,m4u32(0),m4u32(0),m4u32(id),m4u32(0),m4u32(dur),new Uint8Array(8),m4u16(0),m4u16(0),m4u16(audio?0x0100:0),m4u16(0),m4matrix(),m4u32(w*65536),m4u32(h*65536))}
+  function m4mdhd(scale,dur){return m4full('mdhd',0,0,m4u32(0),m4u32(0),m4u32(scale),m4u32(dur),m4u16(0x55c4),m4u16(0))}
+  function m4hdlr(audio){return m4full('hdlr',0,0,m4u32(0),m4str(audio?'soun':'vide'),new Uint8Array(12),m4str(audio?'SoundHandler':'VideoHandler'),new Uint8Array(1))}
+  function m4dinf(){return m4box('dinf',m4full('dref',0,0,m4u32(1),m4full('url ',0,1)))}
+  function m4avc1(w,h,avcC){
+    const name=new Uint8Array(32);
+    return m4box('avc1',new Uint8Array(6),m4u16(1),new Uint8Array(16),m4u16(w),m4u16(h),m4u32(0x00480000),m4u32(0x00480000),m4u32(0),m4u16(1),name,m4u16(0x0018),m4u16(0xffff),
+      m4box('avcC',avcC),m4box('pasp',m4u32(1),m4u32(1)))
+  }
+  function m4desc(tag,body){return vcCat([new Uint8Array([tag,body.length]),body])}
+  function m4mp4a(rate,ch,asc,br){
+    const dsi=m4desc(5,asc);
+    const dcd=m4desc(4,vcCat([new Uint8Array([0x40,0x15,0,0,0]),m4u32(br),m4u32(br),dsi]));
+    const es=m4desc(3,vcCat([m4u16(2),new Uint8Array([0]),dcd,m4desc(6,new Uint8Array([2]))]));
+    return m4box('mp4a',new Uint8Array(6),m4u16(1),new Uint8Array(8),m4u16(ch),m4u16(16),m4u16(0),m4u16(0),m4u32(rate*65536),m4full('esds',0,0,es))
+  }
+  // AAC の設定（AudioSpecificConfig）：エンコーダーがくれないときに作る（AAC LC）
+  function m4asc(rate,ch){
+    const fi=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000].indexOf(rate);
+    const f=fi<0?3:fi;
+    return new Uint8Array([(2<<3)|(f>>1),((f&1)<<7)|(ch<<3)])
+  }
+  function m4stbl(stsd,{stts=[],stss=null,stsc=[],stsz=[],stco=[]}={}){
+    const big=stco.some(o=>o>=4294967296);
+    return m4box('stbl',m4full('stsd',0,0,m4u32(1),stsd),
+      m4full('stts',0,0,m4u32(stts.length),...stts.flatMap(([n,d])=>[m4u32(n),m4u32(d)])),
+      ...(stss?[m4full('stss',0,0,m4u32(stss.length),...stss.map(m4u32))]:[]),
+      m4full('stsc',0,0,m4u32(stsc.length),...stsc.flatMap(([f,n])=>[m4u32(f),m4u32(n),m4u32(1)])),
+      m4full('stsz',0,0,m4u32(0),m4u32(stsz.length),...stsz.map(m4u32)),
+      big?m4full('co64',0,0,m4u32(stco.length),...stco.map(m4u64)):m4full('stco',0,0,m4u32(stco.length),...stco.map(m4u32)))
+  }
+  function m4trak(t,tables,dur,mvDur){
+    const audio=t.audio;
+    return m4box('trak',m4tkhd(t.id,mvDur,audio?0:t.w,audio?0:t.h,audio),
+      m4box('mdia',m4mdhd(t.scale,dur),m4hdlr(audio),
+        m4box('minf',audio?m4full('smhd',0,0,m4u16(0),m4u16(0)):m4full('vmhd',0,1,new Uint8Array(8)),m4dinf(),m4stbl(t.stsd,tables))))
+  }
+
+  // ---- 使えるか（収録を始めるときに調べる）。返すのは、使う映像の設定と音の設定、使えなければ null
+  async function m4Probe(w,h,bitrate,fps,allowHw){
+    if(typeof VideoEncoder!=='function'||typeof AudioEncoder!=='function'||typeof VideoFrame!=='function'||typeof MediaStreamTrackProcessor!=='function')return null;
+    if(w%2||h%2)return null;
+    let acfg=null;
+    for(const rate of [48000,44100]){
+      const c={codec:'mp4a.40.2',sampleRate:rate,numberOfChannels:2,bitrate:160000};
+      try{if((await AudioEncoder.isConfigSupported(c)).supported){acfg=c;break}}catch(_){}
+    }
+    if(!acfg)return null;
+    const hws=allowHw?(vcIsAndroid()?['prefer-software','no-preference']:['no-preference','prefer-software']):['prefer-software'];
+    for(const codec of ['avc1.640028','avc1.4d0028','avc1.42e028','avc1.640032']){
+      for(const hw of hws){
+        for(const c of [{codec,width:w,height:h,bitrate,framerate:fps,bitrateMode:'variable',latencyMode:'quality',avc:{format:'avc'},hardwareAcceleration:hw},
+                        {codec,width:w,height:h,bitrate,framerate:fps,avc:{format:'avc'},hardwareAcceleration:hw}]){
+          try{if((await VideoEncoder.isConfigSupported(c)).supported)return {vcfg:c,acfg}}catch(_){}
+        }
+      }
+    }
+    return null
+  }
+
+  // ---- 収録の本体（VcRecorder と同じ形で 61-capture.js から使う）
+  function Mp4Recorder(opt,probe){
+    VcRecorder.call(this,opt);
+    this.mimeType='video/mp4';
+    this.probe=probe;
+    this.avcC=null;this.asc=null;this.seq=0;this.aDecode=0
+  }
+  Mp4Recorder.prototype=Object.create(VcRecorder.prototype);
+  Mp4Recorder.prototype.constructor=Mp4Recorder;
+  Mp4Recorder.prototype.init=async function(){
+    const o=this.o,{vcfg,acfg}=this.probe;
+    this.w=vcfg.width;this.h=vcfg.height;
+    this.ve=new VideoEncoder({output:(chunk,meta)=>this.onVideo(chunk,meta),error:e=>this.fail('映像の圧縮でエラー：'+(e?.message||e))});
+    this.ve.configure(vcfg);
+    if(o.audioTrack){
+      this.audioRate=acfg.sampleRate;this.audioCh=2;this.audioCfgRate=acfg.sampleRate;this.abr=acfg.bitrate;
+      this.ae=new AudioEncoder({output:(chunk,meta)=>this.onAudio(chunk,meta),error:e=>this.fail('音の圧縮でエラー：'+(e?.message||e))});
+      this.ae.configure(acfg);
+      const proc=new MediaStreamTrackProcessor({track:o.audioTrack});
+      this.areader=proc.readable.getReader();
+      this.pumpAudio()
+    }
+    this.ready=true
+  };
+  function m4bytes(desc){return desc?new Uint8Array(desc instanceof ArrayBuffer?desc.slice(0):desc.buffer.slice(desc.byteOffset,desc.byteOffset+desc.byteLength)):null}
+  Mp4Recorder.prototype.onVideo=function(chunk,meta){
+    if(!this.avcC){const d=m4bytes(meta?.decoderConfig?.description);if(d&&d.length)this.avcC=d}
+    const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);
+    const us=chunk.timestamp,ms=Math.round(us/1000),key=chunk.type==='key';
+    if(key)this.bounds.push(ms);
+    this.pend.push({t:1,ms,us,key,d});
+    this.lastTs.v=ms;
+    this.flush(false)
+  };
+  Mp4Recorder.prototype.onAudio=function(chunk,meta){
+    if(!this.asc){const d=m4bytes(meta?.decoderConfig?.description);if(d&&d.length)this.asc=d}
+    const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);
+    const ms=Math.round(chunk.timestamp/1000);
+    // AAC は1つが1024サンプル。届いた長さがあればそれを使う
+    const n=chunk.duration?Math.round(chunk.duration*this.audioCfgRate/1e6):1024;
+    this.pend.push({t:2,ms,us:chunk.timestamp,key:true,d,n:n>0?n:1024});
+    this.lastTs.a=ms;
+    this.flush(false)
+  };
+  // 最初の区切り：目次の元（moov＋mvex）。目印の 'otnh' を入れておき、書き出すときに並べ直す対象だと分かるようにする
+  Mp4Recorder.prototype.header=function(){
+    const tracks=[{id:1,scale:90000,w:this.w,h:this.h,stsd:m4avc1(this.w,this.h,this.avcC)}];
+    if(this.ae)tracks.push({id:2,audio:true,scale:this.audioCfgRate,stsd:m4mp4a(this.audioCfgRate,this.audioCh,this.asc||m4asc(this.audioCfgRate,this.audioCh),this.abr||160000)});
+    const moov=m4box('moov',m4mvhd(0,tracks.length+1),...tracks.map(t=>m4trak(t,{},0,0)),
+      m4box('mvex',...tracks.map(t=>m4full('trex',0,0,m4u32(t.id),m4u32(1),m4u32(0),m4u32(0),m4u32(0)))));
+    return vcCat([m4ftyp(['isom','iso6','avc1','mp41','otnh']),moov])
+  };
+  Mp4Recorder.prototype.fragment=function(take,nextVus,lastGapUs){
+    const v=take.filter(c=>c.t===1).sort((a,b)=>a.us-b.us),a=take.filter(c=>c.t===2).sort((x,y)=>x.us-y.us);
+    const q=us=>Math.round(us*0.09);
+    const vs=v.map((c,i)=>{const nx=i+1<v.length?v[i+1].us:(nextVus!=null?nextVus:c.us+lastGapUs);return {size:c.d.length,dur:Math.max(1,q(nx)-q(c.us)),flags:c.key?0x02000000:0x01010000}});
+    const as=a.map(c=>({size:c.d.length,dur:c.n,flags:0x02000000}));
+    const traf=(id,base,ver,list,off)=>m4box('traf',m4full('tfhd',0,0x020000,m4u32(id)),m4full('tfdt',1,0,m4u64(base)),
+      m4full('trun',0,0x000701,m4u32(list.length),m4u32(off),...list.flatMap(s=>[m4u32(s.dur),m4u32(s.size),m4u32(s.flags)])));
+    const vBase=v.length?q(v[0].us):0,aBase=this.aDecode;
+    const build=(offV,offA)=>m4box('moof',m4full('mfhd',0,0,m4u32(++this.seq)),...(v.length?[traf(1,vBase,1,vs,offV)]:[]),...(a.length&&this.ae?[traf(2,aBase,1,as,offA)]:[]));
+    const probe=build(0,0);this.seq--;
+    const vBytes=vs.reduce((n,s)=>n+s.size,0),aBytes=as.reduce((n,s)=>n+s.size,0);
+    const moof=build(probe.length+8,probe.length+8+vBytes);
+    this.aDecode+=as.reduce((n,s)=>n+s.dur,0);
+    return [moof,m4u32(vBytes+aBytes+8),m4str('mdat'),...v.map(c=>c.d),...a.map(c=>c.d)]
+  };
+  Mp4Recorder.prototype.flush=function(all){
+    const out=[];
+    const gapUs=Math.round(1e6/(this.o.fps||30));
+    const emit=(end)=>{
+      const take=[],keep=[];
+      for(const c of this.pend)(c.ms<end?take:keep).push(c);
+      this.pend=keep;
+      if(!take.length)return;
+      const nv=keep.filter(c=>c.t===1).reduce((m,c)=>m==null||c.us<m?c.us:m,null);
+      out.push(...this.fragment(take,nv,gapUs))
+    };
+    if(!this.headerDone){
+      if(!all&&!(this.avcC&&this.bounds.length>=2&&(!this.ae||this.asc||this.lastTs.a>0)))return;
+      if(!this.avcC){if(all)this.fail('映像の設定（avcC）を受け取れませんでした');return}
+      out.push(this.header());this.headerDone=true
+    }
+    while(this.bounds.length>=2){
+      const next=this.bounds[1],slow=this.ae?Math.min(this.lastTs.v,this.lastTs.a):this.lastTs.v;
+      if(!all&&slow<next+250)break;
+      emit(next);this.clusterAt=next;this.bounds.shift()
+    }
+    if(all){while(this.pend.length){const end=this.clusterAt+30000;emit(end);this.clusterAt=end}}
+    if(out.length&&this.ondataavailable)try{this.ondataavailable({data:new Blob(out,{type:'video/mp4'})})}catch(_){}
+  };
+
+  // ---- 書き出すとき：細切れの MP4（このファイルで作ったもの）を、目次が先頭の MP4 に並べ直す。ほかのものはそのまま返す
+  async function mp4Faststart(blob){
+    try{
+      if(!blob||blob.size<16)return blob;
+      const rd=async(o,n)=>new DataView(await blob.slice(o,o+n).arrayBuffer());
+      const kids=(buf,o,end)=>{const out=[];const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);while(o+8<=end){const n=dv.getUint32(o),t=String.fromCharCode(buf[o+4],buf[o+5],buf[o+6],buf[o+7]);if(n<8||o+n>end)break;out.push({t,o,n});o+=n}return out};
+      // 先頭の箱を順に見る
+      const top=[];let o=0;
+      while(o+8<=blob.size){
+        const h=await rd(o,16);if(h.byteLength<8)break;
+        let n=h.getUint32(0);const t=String.fromCharCode(h.getUint8(4),h.getUint8(5),h.getUint8(6),h.getUint8(7));let hl=8;
+        if(n===1){if(h.byteLength<16)break;n=h.getUint32(8)*4294967296+h.getUint32(12);hl=16}
+        if(n<8||o+n>blob.size)break;
+        top.push({t,o,n,hl});o+=n
+      }
+      const ftyp=top[0];
+      if(!ftyp||ftyp.t!=='ftyp')return blob;
+      const fb=new Uint8Array(await blob.slice(0,ftyp.n).arrayBuffer());
+      if(!new TextDecoder().decode(fb).includes('otnh'))return blob;
+      const mv=top.find(b=>b.t==='moov');if(!mv)return blob;
+      const mb=new Uint8Array(await blob.slice(mv.o,mv.o+mv.n).arrayBuffer());
+      // 目次の元から、トラックごとの設定（stsd）・時間の単位・大きさを取り出す
+      const tracks={};
+      for(const tk of kids(mb,8,mb.length).filter(b=>b.t==='trak')){
+        const tkb=mb.subarray(tk.o,tk.o+tk.n),tv=new DataView(tkb.buffer,tkb.byteOffset,tkb.byteLength);
+        const kk=kids(tkb,8,tkb.length),tkhd=kk.find(b=>b.t==='tkhd'),mdia=kk.find(b=>b.t==='mdia');if(!tkhd||!mdia)continue;
+        const id=tv.getUint32(tkhd.o+20),w=tv.getUint32(tkhd.o+tkhd.n-8)/65536,h=tv.getUint32(tkhd.o+tkhd.n-4)/65536;
+        const mk=kids(tkb,mdia.o+8,mdia.o+mdia.n),mdhd=mk.find(b=>b.t==='mdhd'),hdlr=mk.find(b=>b.t==='hdlr'),minf=mk.find(b=>b.t==='minf');
+        const scale=tv.getUint32(mdhd.o+20),audio=String.fromCharCode(...tkb.subarray(hdlr.o+16,hdlr.o+20))==='soun';
+        const stbl=kids(tkb,minf.o+8,minf.o+minf.n).find(b=>b.t==='stbl');
+        const stsd=kids(tkb,stbl.o+8,stbl.o+stbl.n).find(b=>b.t==='stsd');
+        tracks[id]={id,w,h,scale,audio,stsd:tkb.slice(stsd.o+16,stsd.o+stsd.n),samples:[],chunks:[]}
+      }
+      // 区切り（moof）ごとに、どのデータがどこにあるかを集める
+      const ranges=[];let total=0;
+      for(let i=0;i<top.length;i++){
+        const b=top[i];if(b.t!=='moof')continue;
+        const md=top[i+1];if(!md||md.t!=='mdat')break;
+        const fbuf=new Uint8Array(await blob.slice(b.o,b.o+b.n).arrayBuffer()),fv=new DataView(fbuf.buffer);
+        const dataStart=md.o+md.hl,dataEnd=md.o+md.n;
+        ranges.push({from:dataStart,to:dataEnd,at:total});
+        const map=x=>ranges[ranges.length-1].at+(x-dataStart);
+        for(const tf of kids(fbuf,8,fbuf.length).filter(k=>k.t==='traf')){
+          const ks=kids(fbuf,tf.o+8,tf.o+tf.n),tfhd=ks.find(k=>k.t==='tfhd'),trun=ks.find(k=>k.t==='trun');if(!tfhd||!trun)continue;
+          const tr=tracks[fv.getUint32(tfhd.o+12)];if(!tr)continue;
+          const flags=fv.getUint32(trun.o+8)&0xffffff,cnt=fv.getUint32(trun.o+12);let p=trun.o+16,off=0;
+          if(flags&1){off=fv.getInt32(p);p+=4}if(flags&4)p+=4;
+          let pos=b.o+off;const startPos=pos,first=tr.samples.length;
+          for(let s=0;s<cnt;s++){
+            const dur=flags&0x100?fv.getUint32(p):0;if(flags&0x100)p+=4;
+            const size=flags&0x200?fv.getUint32(p):0;if(flags&0x200)p+=4;
+            const sf=flags&0x400?fv.getUint32(p):0x02000000;if(flags&0x400)p+=4;if(flags&0x800)p+=4;
+            if(pos+size>dataEnd)break;
+            tr.samples.push({dur,size,key:!(sf&0x00010000)});pos+=size
+          }
+          if(tr.samples.length>first)tr.chunks.push({at:map(startPos),n:tr.samples.length-first})
+        }
+        total+=dataEnd-dataStart
+      }
+      const list=Object.values(tracks).filter(t=>t.samples.length);
+      if(!list.length)return blob;
+      const durOf=t=>t.samples.reduce((n,s)=>n+s.dur,0);
+      const mvDur=Math.max(...list.map(t=>Math.round(durOf(t)*1000/t.scale)));
+      const tablesOf=(t,base)=>{
+        const stts=[];for(const s of t.samples){const l=stts[stts.length-1];if(l&&l[1]===s.dur)l[0]++;else stts.push([1,s.dur])}
+        const stsc=[];t.chunks.forEach((c,i)=>{const l=stsc[stsc.length-1];if(!l||l[1]!==c.n)stsc.push([i+1,c.n])});
+        return {stts,stss:t.audio?null:t.samples.map((s,i)=>s.key?i+1:0).filter(Boolean),stsc,stsz:t.samples.map(s=>s.size),stco:t.chunks.map(c=>base+c.at)}
+      };
+      const ft=m4ftyp(['isom','iso2','avc1','mp41']);
+      const make=base=>m4box('moov',m4mvhd(mvDur,list.length+1),...list.map(t=>m4trak(t,tablesOf(t,base),durOf(t),mvDur)));
+      const big=total+8>4294967295;
+      let moov=make(0);
+      const mdatHead=big?vcCat([m4u32(1),m4str('mdat'),m4u64(total+16)]):vcCat([m4u32(total+8),m4str('mdat')]);
+      const base=ft.length+moov.length+mdatHead.length;
+      moov=make(base);
+      // stco と co64 で大きさが変わったときのために、もう一度
+      if(ft.length+moov.length+mdatHead.length!==base)moov=make(ft.length+moov.length+mdatHead.length);
+      return new Blob([ft,moov,mdatHead,...ranges.map(r=>blob.slice(r.from,r.to))],{type:'video/mp4'})
+    }catch(_){return blob}
+  }
+
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const VID_MAX=30,VMETA='vmeta:',VBLOB='video:',VPART='vpart:',VREC='vrec:';
   const partKey=(id,seq)=>VPART+id+':'+String(seq).padStart(6,'0');
@@ -16459,7 +16709,7 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
   function vidQueue(fn){const run=vidQ.then(()=>fn());vidQ=run.catch(()=>{});return run}
   const vidRange=p=>IDBKeyRange.bound(p,p+'\uffff');
   const vidPersistent=()=>!!(ready&&db&&!db.memory);
-  const vidMetaOf=m=>({id:m.id,name:String(m.name||'otonoha.mp4').slice(0,120),size:Math.max(0,Number(m.size)||0),type:String(m.type||'').slice(0,40),at:m.at||new Date().toISOString(),v:1,...(m.parts?{parts:Math.max(1,m.parts|0)}:{}),...(m.rec?{rec:true}:{}),...(Number(m.dur)>0?{dur:Math.round(Number(m.dur))}:{}),...(Number(m.rt)>0?{rt:Math.round(Number(m.rt))}:{})});
+  const vidMetaOf=m=>({id:m.id,name:String(m.name||'otonoha.mp4').slice(0,120),size:Math.max(0,Number(m.size)||0),type:String(m.type||'').slice(0,40),at:m.at||new Date().toISOString(),v:1,...(m.parts?{parts:Math.max(1,m.parts|0)}:{}),...(m.rec?{rec:true}:{}),...(Number(m.dur)>0?{dur:Math.round(Number(m.dur))}:{})});
   const VST={saving:'保存処理中…',stored:'ブラウザ内に保存',recovered:'途中で終わった収録を取り戻しました（終わりの数秒が欠けていることがあります）',temp:'一時保持のみ（この画面を閉じると消えます）',failed:'保存失敗・一時保持（この画面を閉じると消えます）',missing:'実体なし（この端末に動画データがありません）',orphan:'一覧から外れていた動画データ',unknown:'保存状態を確認できません'};
   function vidTx(work,mode='readwrite'){
     return new Promise((resolve,reject)=>{
@@ -16512,6 +16762,8 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
     const list=await vidParts(v.m.id);
     if(!list.length)throw Error('この動画のデータが見つかりません');
     const all=new Blob(list,{type:v.m.type||list[0].type||'video/mp4'});
+    // 0.11.17：X 向け MP4 で録ったものは、目次を先頭にした細切れでない MP4 に並べ直す（61w-mp4.js）
+    if(all.type==='video/mp4'&&typeof mp4Faststart==='function')return mp4Faststart(all);
     // 0.11.14：1コマずつ圧縮した WebM は、止めたときの長さをここで書き込む（61v-webcodecs.js）
     return v.m.dur&&typeof vcPatchDur==='function'?vcPatchDur(all,v.m.dur):all
   }
@@ -16545,7 +16797,7 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
       // 「押した操作から開いた」と見なさずに断る（NotAllowedError）。そこで1回目に押したときに動画を用意し、
       // 2回目に押したときは待たずに共有の画面を開く
       if(navigator.canShare){
-        const label=(isIOS?'写真に保存（共有）':'共有')+(v.x?'（X用MP4）':'');
+        const label=isIOS?'写真に保存（共有）':'共有';
         const sb=vidButton(v.shareFile?label:(isIOS?'写真に保存の準備':'共有の準備'),'primary','共有の画面で「ビデオを保存」を選ぶと、写真アプリに入ります',async()=>{
           if(v.shareFile){
             const file=v.shareFile;
@@ -16559,7 +16811,7 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
             return
           }
           sb.disabled=true;sb.textContent='用意しています…';
-          try{const b=v.x||await videoBlob(v);v.shareFile=new File([b],v.x?xmName(v.m.name):v.m.name,{type:b.type||v.m.type});sb.textContent=label;toast('用意できました。もう一度「'+label+'」を押すと、共有の画面が開きます',6000)}
+          try{const b=await videoBlob(v);v.shareFile=new File([b],v.m.name,{type:b.type||v.m.type});sb.textContent=label;toast('用意できました。もう一度「'+label+'」を押すと、共有の画面が開きます',6000)}
           catch(e){sb.textContent=isIOS?'写真に保存の準備':'共有の準備';toast(e.message||'動画を用意できませんでした',5000)}
           finally{sb.disabled=false}
         });
@@ -16568,9 +16820,7 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
       kids.push(vidButton('ファイルに保存','vsave','',async()=>{
         try{await vidDownload(v);toast('ファイルのダウンロードを開始しました。完了はブラウザのダウンロード表示でご確認ください',5000)}
         catch(e){toast(e.message||'書き出せませんでした',5000)}
-      }));
-      // 0.11.16：X（旧Twitter）向けの MP4（62x-xmp4.js）
-      if(typeof xmRowKids==='function')kids.push(...xmRowKids(v))
+      }))
     }
     if((v.status==='temp'||v.status==='failed')&&v.mem&&vidPersistent())kids.push(vidButton('ブラウザ内に保存を再試行','','',()=>vidCommit(v,true)));
     if(v.status==='orphan')kids.push(vidButton('一覧に戻す','','この動画データを一覧に登録し直します（データは変わりません）',()=>vidRestore(v)));
@@ -16589,7 +16839,7 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
     if((state.legacyVideos||[]).some(x=>x.id===v.m.id)){state.legacyVideos=state.legacyVideos.filter(x=>x.id!==v.m.id);saveNow()}
     vidDrop(v)
   }
-  function vidDrop(v){if(typeof xmCancel==='function'&&(v.xs||v.x))xmCancel(v);v.x=null;v.shareFile=null;const i=vids.indexOf(v);if(i>=0)vids.splice(i,1);v.el?.remove();renderVideoInfo()}
+  function vidDrop(v){v.shareFile=null;const i=vids.indexOf(v);if(i>=0)vids.splice(i,1);v.el?.remove();renderVideoInfo()}
   async function vidRemove(v){
     try{await vidDelete(v.m.id)}
     catch(e){toast('削除できませんでした。動画は残っています。もう一度お試しください',6000);return}
@@ -16636,20 +16886,19 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
   // 収録が終わったあとの知らせ。保存できたことを、一覧の行と文の両方で伝える
   function vidAnnounce(res,dl){
     window.__otonohaDeck?.show('tools',E('studioVideos'));
-    const tail=dl==='x'?'X用のMP4に変換しています（進み具合は一覧の行に出ます）。'+(isIOS?'できたら「写真に保存（共有）」で書き出せます':'できあがるとダウンロードします'):isIOS?'「写真に保存（共有）」→「ビデオを保存」で写真アプリに入ります':dl?'ファイルのダウンロードを開始しました（完了はブラウザの表示でご確認ください）':'「ファイルに保存」で書き出せます';
+    const tail=isIOS?'「写真に保存（共有）」→「ビデオを保存」で写真アプリに入ります':dl?'ファイルのダウンロードを開始しました（完了はブラウザの表示でご確認ください）':'「ファイルに保存」で書き出せます';
     if(res==='stored')toast('収録できました。ブラウザ内に保存し、'+tail,7000);
     else if(res==='full')toast('ブラウザ内の動画が'+VID_MAX+'本あるため、今回の動画は一時保持です（古い動画は自動では消しません）。古い動画を削除すると「ブラウザ内に保存を再試行」で保存できます。'+tail,11000);
     else if(res==='temp')toast('この画面ではブラウザ内に保存できないため、一時保持です。'+tail,9000);
     else toast('ブラウザ内に保存できませんでした（空き容量をご確認ください）。一時保持のまま残しています。'+tail,10000)
   }
   // 1本にまとまった動画（途中保存を使えなかったとき）
-  async function addVideoRow(blob,name,extra){
-    const v={m:{id:Math.random().toString(36).slice(2,10),name,size:blob.size,type:blob.type,at:new Date().toISOString(),...(extra||{})},mem:blob,status:'saving'};
+  async function addVideoRow(blob,name){
+    const v={m:{id:Math.random().toString(36).slice(2,10),name,size:blob.size,type:blob.type,at:new Date().toISOString()},mem:blob,status:'saving'};
     vids.unshift(v);
     E('studioVideos').prepend(vidPaint(v));
     let dl=false;
-    if(typeof xmAuto==='function'&&xmAuto(v))dl='x';
-    else if(!isIOS)try{dl=await vidDownload(v)}catch(_){}
+    if(!isIOS)try{dl=await vidDownload(v)}catch(_){}
     const res=await vidCommit(v,false);
     vidAnnounce(res,dl);
     return res
@@ -16668,8 +16917,7 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
     }
     vidPaint(v);renderVideoInfo();
     let dl=false;
-    if(typeof xmAuto==='function'&&xmAuto(v))dl='x';
-    else if(!isIOS)try{dl=await vidDownload(v)}catch(_){}
+    if(!isIOS)try{dl=await vidDownload(v)}catch(_){}
     vidAnnounce(res,dl);
     return res
   }
@@ -16757,164 +17005,7 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
   E('vidFormat').value=state.vidFormat;E('vidQuality').value=String(state.vidQuality);
   E('vidFormat').onchange=e=>{state.vidFormat=e.target.value==='webm'?'webm':'mp4';save()};
   E('vidQuality').onchange=e=>{state.vidQuality=Number(e.target.value)||8;save()};
-  {const v=E('vidEngine');if(v){v.value=state.vidEngine||'auto';v.onchange=e=>{state.vidEngine=['auto','webcodecs','mediarecorder'].includes(e.target.value)?e.target.value:'auto';save()};if(!vcSupported()){const o=v.querySelector('option[value="webcodecs"]');if(o){o.disabled=true;o.textContent+='（このブラウザでは使えません）'}}}}
-
-function xmBases(){
-    const v='0.12.10';
-    return ['https://cdn.jsdelivr.net/npm/@ffmpeg/core@'+v+'/dist/umd/','https://unpkg.com/@ffmpeg/core@'+v+'/dist/umd/']
-  }
-  function xmAvailable(){return typeof Worker==='function'&&typeof WebAssembly==='object'&&typeof Blob==='function'}
-  // 'veryfast'＝変換する（ふつう）／'ultrafast'＝変換する（速さ優先）／'off'＝変換しない
-  function xmMode(){const m=state.vidX;return m==='off'||m==='ultrafast'?m:'veryfast'}
-  function xmName(name){return String(name||'otonoha').replace(/\.(mp4|webm|mkv|mov)$/i,'')+'_X.mp4'}
-  // FFmpeg に渡す指示。X の条件：H.264・AAC LC・yuv420p・60fps 以下・画素の縦横比 1:1・目次は先頭。
-  // 色の範囲は動画ふつうの「制限付き（tv）」に直す（canvas の収録は「フル（pc）」で、そのままだと yuvj420p になる）。
-  // 大きさは X の上限（横長 1920×1200・縦長 1200×1900）に収まるように縮める（小さいものは広げない）。コマ数は収録の設定（一定にする）
-  function xmArgs(fps,preset){
-    const r=[10,15,30].includes(Number(fps))?Number(fps):30;
-    const vf='fps='+r+",scale='min(iw,if(gte(iw,ih),1920,1200))':'min(ih,if(gte(iw,ih),1200,1900))':force_original_aspect_ratio=decrease:force_divisible_by=2:out_range=tv,setsar=1";
-    return ['-hide_banner','-nostdin','-y','-i','/in/src','-map','0:v:0','-map','0:a:0?','-vf',vf,
-      '-c:v','libx264','-preset',preset==='ultrafast'?'ultrafast':'veryfast','-crf','21','-maxrate','10M','-bufsize','20M',
-      '-profile:v','high','-level:v','4.1','-pix_fmt','yuv420p','-color_range','tv','-g',String(r*2),
-      '-c:a','aac','-b:a','160k','-ac','2','-ar','48000',
-      '-movflags','+faststart','-f','mp4','/out.mp4']
-  }
-  // Worker の中身（文字列から作る。CDN の道具は importScripts で読む）
-  function xmWorkerSrc(){
-    return `let core=null;
-const say=(m,t)=>self.postMessage(m,t||[]);
-async function load(bases){
-  let err=null;
-  for(const b of bases){
-    try{
-      importScripts(b+'ffmpeg-core.js');
-      const c=await self.createFFmpegCore({mainScriptUrlOrBlob:b+'ffmpeg-core.js#'+btoa(JSON.stringify({wasmURL:b+'ffmpeg-core.wasm'}))});
-      c.setLogger(l=>say({t:'log',m:String(l&&l.message!=null?l.message:l)}));
-      c.setProgress(p=>say({t:'prog',p:p&&p.progress}));
-      say({t:'loaded',b});return c
-    }catch(e){err=e}
-  }
-  throw err||new Error('load')
-}
-self.onmessage=async e=>{
-  const d=e.data;
-  try{
-    if(!core){say({t:'loading'});core=await load(d.bases)}
-    try{core.FS.mkdir('/in')}catch(_){}
-    // 元の動画は WORKERFS で、読み込まずにそのまま読ませる（メモリを使わない）。使えない版なら、作業場の中に書き写す
-    let mounted=false;
-    try{core.FS.mount(core.FS.filesystems.WORKERFS,{blobs:[{name:'src',data:d.blob}]},'/in');mounted=true}
-    catch(_){core.FS.writeFile('/in/src',new Uint8Array(new FileReaderSync().readAsArrayBuffer(d.blob)))}
-    let ret;
-    try{if(core.setTimeout)core.setTimeout(-1);core.exec(...d.args);ret=core.ret;core.reset()}
-    finally{try{if(mounted)core.FS.unmount('/in');else core.FS.unlink('/in/src')}catch(_){}}
-    if(ret!==0)throw new Error('ffmpeg の終了コード '+ret);
-    const out=core.FS.readFile('/out.mp4');
-    try{core.FS.unlink('/out.mp4')}catch(_){}
-    say({t:'done',buf:out.buffer},[out.buffer])
-  }catch(x){say({t:'err',m:String(x&&x.message||x)})}
-};`
-  }
-
-  // ---- 順番待ち。1本ずつ変換する
-  let xmQ=[],xmCur=null,xmW=null,xmWurl='';
-  function xmWorker(){
-    if(xmW)return xmW;
-    if(!xmWurl)xmWurl=URL.createObjectURL(new Blob([xmWorkerSrc()],{type:'text/javascript'}));
-    return xmW=new Worker(xmWurl)
-  }
-  function xmKill(){if(xmW){try{xmW.terminate()}catch(_){}xmW=null}}
-  function xmBusy(){return !!(studioCapturing||(typeof captureStarting!=='undefined'&&captureStarting))}
-  // 変換を頼む。auto＝収録の直後（終わったら自動でダウンロードする）
-  function xmEnqueue(v,auto){
-    if(!xmAvailable()||v.x||xmQ.includes(v)||xmCur?.v===v)return false;
-    v.xs='wait';v.xp=0;v.xe='';v.xauto=!!auto;
-    xmQ.push(v);vidPaint(v);xmPump();
-    return true
-  }
-  // 収録の直後に呼ぶ。変換するなら true（このときは元の動画の自動ダウンロードはしない）
-  function xmAuto(v){return xmMode()!=='off'&&xmEnqueue(v,true)}
-  function xmCancel(v){
-    const i=xmQ.indexOf(v);if(i>=0)xmQ.splice(i,1);
-    if(xmCur?.v===v){xmCur.cancel();xmCur=null;xmKill()}
-    v.xs='';v.xp=0;
-    if(v.el)vidPaint(v);
-    setTimeout(xmPump,0)
-  }
-  function xmText(v){
-    if(v.xs==='wait')return 'X用MP4：順番待ち';
-    if(v.xs==='pause')return 'X用MP4：収録中は止めています（終わったら最初から）';
-    if(v.xs==='load')return 'X用MP4：変換の道具を読み込み中…（初回は約30MB）';
-    if(v.xs==='run')return 'X用MP4に変換中… '+(v.xp>0?Math.min(99,Math.floor(v.xp*100))+'%':'')+(v.xt?'（'+Math.round(v.xt)+'秒）':'');
-    return ''
-  }
-  function xmShow(v){if(v.xEl){const t=xmText(v);if(v.xEl.textContent!==t)v.xEl.textContent=t}}
-  async function xmPump(){
-    if(xmCur||xmBusy())return;
-    const v=xmQ.shift();
-    if(!v){xmKill();return}
-    let blob;
-    try{blob=await videoBlob(v)}catch(e){xmFail(v,e.message||'動画のデータを読めませんでした');setTimeout(xmPump,0);return}
-    if(xmBusy()){v.xs='pause';xmQ.unshift(v);vidPaint(v);return}
-    const w=xmWorker(),t0=performance.now();
-    let total=(v.m.dur||v.m.rt||0)/1000,done=false,loadTm=0;
-    v.xs=xmW&&xmW.__ready?'run':'load';v.xp=0;v.xt=0;vidPaint(v);
-    const cur=xmCur={v,cancel:()=>{done=true;clearTimeout(loadTm);w.onmessage=w.onerror=null}};
-    const finish=()=>{done=true;clearTimeout(loadTm);w.onmessage=w.onerror=null;if(xmCur===cur)xmCur=null};
-    loadTm=setTimeout(()=>{if(done||w.__ready)return;finish();xmKill();xmFail(v,'変換の道具を5分たっても読み込めませんでした（インターネット接続をご確認ください）');xmPump()},300000);
-    w.onerror=e=>{if(done)return;e.preventDefault?.();finish();xmKill();xmFail(v,'変換の途中で止まりました（端末のメモリが足りない可能性があります。「速さ優先」や短い収録でお試しください）');xmPump()};
-    w.onmessage=e=>{
-      if(done)return;
-      const d=e.data||{};
-      if(d.t==='loaded'){w.__ready=true;clearTimeout(loadTm);v.xs='run';vidPaint(v)}
-      else if(d.t==='log'){
-        const m=d.m||'';
-        const du=m.match(/Duration:\s*(\d+):(\d+):([\d.]+)/);if(du){const s=du[1]*3600+du[2]*60+Number(du[3]);if(s>0)total=s}
-        const tm=m.match(/time=\s*(\d+):(\d+):([\d.]+)/);
-        if(tm&&total>0){v.xp=Math.max(v.xp,(tm[1]*3600+tm[2]*60+Number(tm[3]))/total);v.xt=(performance.now()-t0)/1000;xmShow(v)}
-      }
-      else if(d.t==='prog'){const p=Number(d.p);if(p>0&&p<=1&&!(total>0)){v.xp=Math.max(v.xp,p);xmShow(v)}}
-      else if(d.t==='done'){
-        finish();
-        v.x=new Blob([d.buf],{type:'video/mp4'});v.xs='';v.shareFile=null;vidPaint(v);
-        const sec=Math.round((performance.now()-t0)/1000);
-        if(v.xauto&&!isIOS){xmSave(v);toast('X用のMP4ができました（'+sec+'秒）。ダウンロードを開始しました',7000)}
-        else toast('X用のMP4ができました（'+sec+'秒）。「X用MP4を保存」で書き出せます',7000);
-        xmPump()
-      }
-      else if(d.t==='err'){finish();xmKill();xmFail(v,/load|importScripts|NetworkError|Failed to fetch|failed to load/i.test(d.m||'')?'変換の道具（ffmpeg.wasm）を読み込めませんでした（インターネット接続をご確認ください）':'変換できませんでした（'+String(d.m||'').slice(0,120)+'）');xmPump()}
-    };
-    w.postMessage({bases:xmBases(),blob,args:xmArgs(state.fps,xmMode()==='off'?'veryfast':xmMode())})
-  }
-  function xmFail(v,msg){
-    v.xs='fail';v.xe=msg;vidPaint(v);
-    // 収録の直後なら、元の動画をそのままダウンロードする（何も手元に来ない、をなくす）
-    if(v.xauto&&!isIOS){vidDownload(v).then(()=>toast(msg+'。元の動画をダウンロードしました（元の動画はブラウザ内にも残っています）',10000),()=>toast(msg,9000))}
-    else toast(msg,9000);
-    v.xauto=false
-  }
-  function xmSave(v){
-    if(!v.x)return;
-    const u=URL.createObjectURL(v.x),a=document.createElement('a');
-    a.href=u;a.download=xmName(v.m.name);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)
-  }
-  // 一覧の行に付けるもの（62-videos.js の vidPaint から）
-  function xmRowKids(v){
-    if(!xmAvailable())return [];
-    if(v.x)return [vidButton('X用MP4を保存','primary','X（旧Twitter）に載せられる形（H.264・AAC・先頭に目次）の MP4 です。画面を閉じると消えます（元の動画から、いつでも作り直せます）',()=>{xmSave(v);toast('X用MP4のダウンロードを開始しました',5000)})];
-    if(v.xs&&v.xs!=='fail'){
-      const s=document.createElement('span');s.className='vxm';s.textContent=xmText(v);v.xEl=s;
-      return [s,vidButton('変換を中止','','',()=>{xmCancel(v);toast('変換を中止しました（元の動画はそのままです）',4000)})]
-    }
-    return [vidButton(v.xs==='fail'?'X用MP4に変換（やり直す）':'X用MP4に変換','','X（旧Twitter）に載せると数秒で途切れるときに。H.264・AAC の MP4 に作り直します。元の動画はそのまま残ります',()=>xmEnqueue(v,false))]
-  }
-  // 収録が始まったら止め、終わったら再開する
-  setInterval(()=>{
-    if(xmBusy()){
-      if(xmCur){const v=xmCur.v;xmCur.cancel();xmCur=null;xmKill();v.xs='pause';v.xp=0;xmQ.unshift(v);vidPaint(v)}
-    }else if(xmQ.length&&!xmCur)xmPump()
-  },1000);
-  {const s=E('vidX');if(s){s.value=xmMode();s.onchange=e=>{state.vidX=['off','ultrafast'].includes(e.target.value)?e.target.value:'veryfast';save()};if(!xmAvailable()){s.value='off';s.disabled=true}}}
+  {const v=E('vidEngine');if(v){v.value=state.vidEngine||'auto';v.onchange=e=>{state.vidEngine=['auto','xmp4','webcodecs','mediarecorder'].includes(e.target.value)?e.target.value:'auto';save()};if(!vcSupported()){const o=v.querySelector('option[value="webcodecs"]');if(o){o.disabled=true;o.textContent+='（このブラウザでは使えません）'}}}}
 
 function studioAssetId(id){return ['png0','png1','png2','png3',...PARTICLE_IDS,'background'].includes(id)||/^ch-[a-z0-9]{1,24}-(?:[0-3]|bg|[xy][a-z0-9]{1,8})$/.test(id)||/^fxp-[a-z0-9]{1,24}-[0-5]$/.test(id)||/^scene-(?:standby|away|end)$/.test(id)||/^msc-[a-z0-9]{1,12}$/.test(id)||/^bgi-[a-z0-9]{1,16}$/.test(id)}
   async function studioValidate(decoded){
