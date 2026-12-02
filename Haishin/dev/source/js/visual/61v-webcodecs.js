@@ -15,7 +15,7 @@
   function vcWant(){
     const e=state.vidEngine||'auto';
     if(!vcSupported())return false;
-    return e==='webcodecs'||(e==='auto'&&vcIsAndroid())
+    return e==='webcodecs'||((e==='auto'||e==='xmp4')&&vcIsAndroid())
   }
 
   // ---- EBML（WebM の入れ物）を書くための小さな道具

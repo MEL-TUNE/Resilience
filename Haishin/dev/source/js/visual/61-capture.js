@@ -3,8 +3,6 @@
    長い収録でもメモリにためこまず、画面が閉じても途中までを次の起動で取り戻せる。置き場所の決まりは 62-videos.js */
 
   // ---- 途中保存：1回の収録ぶんの控え
-  // 収録を始めた時刻（X用MP4への変換の進み具合を出すため。0.11.16）
-  let capT0=0;
   const cap={id:'',seq:0,parts:[],q:Promise.resolve(),warned:false,lock:null};
   function capBegin(mime){
     cap.id=Math.random().toString(36).slice(2,10);
@@ -85,13 +83,22 @@
       const want=state.vidFormat==='webm'?[...WEBM,...MP4]:[...MP4,...WEBM];
       // 0.11.14：Android（または設定で選んだとき）は、1コマずつ圧縮する収録（61v-webcodecs.js）にする。
       // Android の Chrome の MediaRecorder は、描いた絵を動画にすると画質の設定を上げても崩れることがあるため
-      const useVc=vcWant();
-      let type=useVc?'video/webm':want.find(t=>MediaRecorder.isTypeSupported(t));
+      // 0.11.17：使えるときは、X にそのまま載せられる MP4（H.264・AAC）で録る（61w-mp4.js）。
+      // 「自動」の Android は、端末の圧縮の部品を避け、ソフトウェアで圧縮できるときだけ
+      const eng=state.vidEngine||'auto',fps=state.fps||30,vbr=Math.round((state.vidQuality||8)*1e6);
+      const m4=eng==='auto'||eng==='xmp4'?await m4Probe(canvas.width,canvas.height,vbr,fps,eng==='xmp4'||!vcIsAndroid()):null;
+      if(eng==='xmp4'&&!m4)toast('このブラウザでは X 向け MP4（H.264・AAC）で録れないため、ほかの方法で収録します（デスクトップの Linux や Firefox では AAC で圧縮できません）',8000);
+      const useVc=!m4&&vcWant();
+      let type=m4?'video/mp4':useVc?'video/webm':want.find(t=>MediaRecorder.isTypeSupported(t));
       if(!type)throw Error('利用できる動画形式がありません');
-      if(!useVc&&state.vidFormat==='mp4'&&!type.startsWith('video/mp4'))toast('このブラウザはMP4で収録できないため、WebMで収録します',5000);
+      if(!m4&&!useVc&&state.vidFormat==='mp4'&&!type.startsWith('video/mp4'))toast('このブラウザはMP4で収録できないため、WebMで収録します',5000);
       videoDest=ctx.createMediaStreamDestination();
       limOut.connect(videoDest);
-      if(useVc){
+      if(m4){
+        videoStream=new MediaStream(videoDest.stream.getAudioTracks());
+        mediaRecorder=new Mp4Recorder({canvas,fps,bitrate:vbr,audioTrack:videoDest.stream.getAudioTracks()[0]||null},m4);
+        toast('X にそのまま載せられる MP4（H.264・AAC）で収録します',4500)
+      }else if(useVc){
         videoStream=new MediaStream(videoDest.stream.getAudioTracks());
         mediaRecorder=new VcRecorder({canvas,fps:state.fps||30,bitrate:Math.round((state.vidQuality||8)*1e6),abitrate:192000,audioTrack:videoDest.stream.getAudioTracks()[0]||null});
         toast('絵が崩れにくい方法（1コマずつ圧縮・WebM）で収録します',4500)
@@ -133,14 +140,14 @@
         cleanupCapture();
         if(!size){toast('動画データを取得できませんでした',5000);vidDropParts(id);return}
         try{
-          const dur=rec.durMs?Math.round(rec.durMs):0,rt=capT0?Math.round(performance.now()-capT0):0;
-          if(vidPersistent()&&parts.every(p=>p.key))await addVideoParts({id,name,size,type:mime,parts:parts.length,at:new Date().toISOString(),...(dur?{dur}:{}),...(rt?{rt}:{})});
+          const dur=rec.durMs?Math.round(rec.durMs):0;
+          if(vidPersistent()&&parts.every(p=>p.key))await addVideoParts({id,name,size,type:mime,parts:parts.length,at:new Date().toISOString(),...(dur?{dur}:{})});
           else{
             // 途中保存できなかった分がある：手元の分と合わせて1本にまとめる
             const list=[];
             for(const p of parts){const b=p.mem||await getAsset(p.key).catch(()=>null);if(b)list.push(b)}
-            let one=new Blob(list,{type:mime});if(dur&&typeof vcPatchDur==='function')one=await vcPatchDur(one,dur);
-            const res=await addVideoRow(one,name,rt?{rt}:null);
+            let one=new Blob(list,{type:mime});if(mime==='video/mp4'&&typeof mp4Faststart==='function')one=await mp4Faststart(one);else if(dur&&typeof vcPatchDur==='function')one=await vcPatchDur(one,dur);
+            const res=await addVideoRow(one,name);
             if(res==='stored')vidDropParts(id)
           }
         }catch(e){toast('動画の保存処理でエラーが起きました：'+(e?.message||'不明')+'。「収録・接続」の一覧をご確認ください',9000)}
@@ -148,7 +155,7 @@
       let stopWatch=0;
       rec.onstop=finish;
       rec.__finishSoon=()=>{stopWatch=setTimeout(finish,6000)};
-      mediaRecorder.start(2000);capT0=performance.now();
+      mediaRecorder.start(2000);
       captureStarting=false;
       {const pb=progBgm();if(curProgram()?.autoBgm&&pb&&!bgmPlaying&&!bgmLoadingId)playBgm(pb,{restart:true})}
       E('studioAspect').disabled=true;

@@ -15,7 +15,7 @@
   function vidQueue(fn){const run=vidQ.then(()=>fn());vidQ=run.catch(()=>{});return run}
   const vidRange=p=>IDBKeyRange.bound(p,p+'\uffff');
   const vidPersistent=()=>!!(ready&&db&&!db.memory);
-  const vidMetaOf=m=>({id:m.id,name:String(m.name||'otonoha.mp4').slice(0,120),size:Math.max(0,Number(m.size)||0),type:String(m.type||'').slice(0,40),at:m.at||new Date().toISOString(),v:1,...(m.parts?{parts:Math.max(1,m.parts|0)}:{}),...(m.rec?{rec:true}:{}),...(Number(m.dur)>0?{dur:Math.round(Number(m.dur))}:{}),...(Number(m.rt)>0?{rt:Math.round(Number(m.rt))}:{})});
+  const vidMetaOf=m=>({id:m.id,name:String(m.name||'otonoha.mp4').slice(0,120),size:Math.max(0,Number(m.size)||0),type:String(m.type||'').slice(0,40),at:m.at||new Date().toISOString(),v:1,...(m.parts?{parts:Math.max(1,m.parts|0)}:{}),...(m.rec?{rec:true}:{}),...(Number(m.dur)>0?{dur:Math.round(Number(m.dur))}:{})});
   const VST={saving:'保存処理中…',stored:'ブラウザ内に保存',recovered:'途中で終わった収録を取り戻しました（終わりの数秒が欠けていることがあります）',temp:'一時保持のみ（この画面を閉じると消えます）',failed:'保存失敗・一時保持（この画面を閉じると消えます）',missing:'実体なし（この端末に動画データがありません）',orphan:'一覧から外れていた動画データ',unknown:'保存状態を確認できません'};
   function vidTx(work,mode='readwrite'){
     return new Promise((resolve,reject)=>{
@@ -68,6 +68,8 @@
     const list=await vidParts(v.m.id);
     if(!list.length)throw Error('この動画のデータが見つかりません');
     const all=new Blob(list,{type:v.m.type||list[0].type||'video/mp4'});
+    // 0.11.17：X 向け MP4 で録ったものは、目次を先頭にした細切れでない MP4 に並べ直す（61w-mp4.js）
+    if(all.type==='video/mp4'&&typeof mp4Faststart==='function')return mp4Faststart(all);
     // 0.11.14：1コマずつ圧縮した WebM は、止めたときの長さをここで書き込む（61v-webcodecs.js）
     return v.m.dur&&typeof vcPatchDur==='function'?vcPatchDur(all,v.m.dur):all
   }
@@ -101,7 +103,7 @@
       // 「押した操作から開いた」と見なさずに断る（NotAllowedError）。そこで1回目に押したときに動画を用意し、
       // 2回目に押したときは待たずに共有の画面を開く
       if(navigator.canShare){
-        const label=(isIOS?'写真に保存（共有）':'共有')+(v.x?'（X用MP4）':'');
+        const label=isIOS?'写真に保存（共有）':'共有';
         const sb=vidButton(v.shareFile?label:(isIOS?'写真に保存の準備':'共有の準備'),'primary','共有の画面で「ビデオを保存」を選ぶと、写真アプリに入ります',async()=>{
           if(v.shareFile){
             const file=v.shareFile;
@@ -115,7 +117,7 @@
             return
           }
           sb.disabled=true;sb.textContent='用意しています…';
-          try{const b=v.x||await videoBlob(v);v.shareFile=new File([b],v.x?xmName(v.m.name):v.m.name,{type:b.type||v.m.type});sb.textContent=label;toast('用意できました。もう一度「'+label+'」を押すと、共有の画面が開きます',6000)}
+          try{const b=await videoBlob(v);v.shareFile=new File([b],v.m.name,{type:b.type||v.m.type});sb.textContent=label;toast('用意できました。もう一度「'+label+'」を押すと、共有の画面が開きます',6000)}
           catch(e){sb.textContent=isIOS?'写真に保存の準備':'共有の準備';toast(e.message||'動画を用意できませんでした',5000)}
           finally{sb.disabled=false}
         });
@@ -124,9 +126,7 @@
       kids.push(vidButton('ファイルに保存','vsave','',async()=>{
         try{await vidDownload(v);toast('ファイルのダウンロードを開始しました。完了はブラウザのダウンロード表示でご確認ください',5000)}
         catch(e){toast(e.message||'書き出せませんでした',5000)}
-      }));
-      // 0.11.16：X（旧Twitter）向けの MP4（62x-xmp4.js）
-      if(typeof xmRowKids==='function')kids.push(...xmRowKids(v))
+      }))
     }
     if((v.status==='temp'||v.status==='failed')&&v.mem&&vidPersistent())kids.push(vidButton('ブラウザ内に保存を再試行','','',()=>vidCommit(v,true)));
     if(v.status==='orphan')kids.push(vidButton('一覧に戻す','','この動画データを一覧に登録し直します（データは変わりません）',()=>vidRestore(v)));
@@ -145,7 +145,7 @@
     if((state.legacyVideos||[]).some(x=>x.id===v.m.id)){state.legacyVideos=state.legacyVideos.filter(x=>x.id!==v.m.id);saveNow()}
     vidDrop(v)
   }
-  function vidDrop(v){if(typeof xmCancel==='function'&&(v.xs||v.x))xmCancel(v);v.x=null;v.shareFile=null;const i=vids.indexOf(v);if(i>=0)vids.splice(i,1);v.el?.remove();renderVideoInfo()}
+  function vidDrop(v){v.shareFile=null;const i=vids.indexOf(v);if(i>=0)vids.splice(i,1);v.el?.remove();renderVideoInfo()}
   async function vidRemove(v){
     try{await vidDelete(v.m.id)}
     catch(e){toast('削除できませんでした。動画は残っています。もう一度お試しください',6000);return}
@@ -192,20 +192,19 @@
   // 収録が終わったあとの知らせ。保存できたことを、一覧の行と文の両方で伝える
   function vidAnnounce(res,dl){
     window.__otonohaDeck?.show('tools',E('studioVideos'));
-    const tail=dl==='x'?'X用のMP4に変換しています（進み具合は一覧の行に出ます）。'+(isIOS?'できたら「写真に保存（共有）」で書き出せます':'できあがるとダウンロードします'):isIOS?'「写真に保存（共有）」→「ビデオを保存」で写真アプリに入ります':dl?'ファイルのダウンロードを開始しました（完了はブラウザの表示でご確認ください）':'「ファイルに保存」で書き出せます';
+    const tail=isIOS?'「写真に保存（共有）」→「ビデオを保存」で写真アプリに入ります':dl?'ファイルのダウンロードを開始しました（完了はブラウザの表示でご確認ください）':'「ファイルに保存」で書き出せます';
     if(res==='stored')toast('収録できました。ブラウザ内に保存し、'+tail,7000);
     else if(res==='full')toast('ブラウザ内の動画が'+VID_MAX+'本あるため、今回の動画は一時保持です（古い動画は自動では消しません）。古い動画を削除すると「ブラウザ内に保存を再試行」で保存できます。'+tail,11000);
     else if(res==='temp')toast('この画面ではブラウザ内に保存できないため、一時保持です。'+tail,9000);
     else toast('ブラウザ内に保存できませんでした（空き容量をご確認ください）。一時保持のまま残しています。'+tail,10000)
   }
   // 1本にまとまった動画（途中保存を使えなかったとき）
-  async function addVideoRow(blob,name,extra){
-    const v={m:{id:Math.random().toString(36).slice(2,10),name,size:blob.size,type:blob.type,at:new Date().toISOString(),...(extra||{})},mem:blob,status:'saving'};
+  async function addVideoRow(blob,name){
+    const v={m:{id:Math.random().toString(36).slice(2,10),name,size:blob.size,type:blob.type,at:new Date().toISOString()},mem:blob,status:'saving'};
     vids.unshift(v);
     E('studioVideos').prepend(vidPaint(v));
     let dl=false;
-    if(typeof xmAuto==='function'&&xmAuto(v))dl='x';
-    else if(!isIOS)try{dl=await vidDownload(v)}catch(_){}
+    if(!isIOS)try{dl=await vidDownload(v)}catch(_){}
     const res=await vidCommit(v,false);
     vidAnnounce(res,dl);
     return res
@@ -224,8 +223,7 @@
     }
     vidPaint(v);renderVideoInfo();
     let dl=false;
-    if(typeof xmAuto==='function'&&xmAuto(v))dl='x';
-    else if(!isIOS)try{dl=await vidDownload(v)}catch(_){}
+    if(!isIOS)try{dl=await vidDownload(v)}catch(_){}
     vidAnnounce(res,dl);
     return res
   }
@@ -313,4 +311,4 @@
   E('vidFormat').value=state.vidFormat;E('vidQuality').value=String(state.vidQuality);
   E('vidFormat').onchange=e=>{state.vidFormat=e.target.value==='webm'?'webm':'mp4';save()};
   E('vidQuality').onchange=e=>{state.vidQuality=Number(e.target.value)||8;save()};
-  {const v=E('vidEngine');if(v){v.value=state.vidEngine||'auto';v.onchange=e=>{state.vidEngine=['auto','webcodecs','mediarecorder'].includes(e.target.value)?e.target.value:'auto';save()};if(!vcSupported()){const o=v.querySelector('option[value="webcodecs"]');if(o){o.disabled=true;o.textContent+='（このブラウザでは使えません）'}}}}
+  {const v=E('vidEngine');if(v){v.value=state.vidEngine||'auto';v.onchange=e=>{state.vidEngine=['auto','xmp4','webcodecs','mediarecorder'].includes(e.target.value)?e.target.value:'auto';save()};if(!vcSupported()){const o=v.querySelector('option[value="webcodecs"]');if(o){o.disabled=true;o.textContent+='（このブラウザでは使えません）'}}}}

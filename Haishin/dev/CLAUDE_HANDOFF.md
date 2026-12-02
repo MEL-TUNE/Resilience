@@ -559,3 +559,12 @@
 - state.vidX（veryfast／ultrafast／off、初期値 veryfast）、#vidX。v.x（X用 Blob、メモリだけ）、v.xs（wait／load／run／pause／fail）。
 - テスト：t0130。ffmpeg.wasm は CDN にあるため、このサンドボックスからは取れない（npm・CDN とも届かない）。テストは同じ API 形のまね（xm/fakecore.js）を route で差し替え、中身は本物の ffmpeg を同じ引数で動かす（xm/server.js、8792）。本物の ffmpeg.wasm での読み込み・速度・メモリは未確認。
 - 参考：Playwright の Chromium（Linux）のブラウザ標準 MP4 は、VP9＋Opus の fragmented MP4（moof あり）だった。
+
+## 2026-12-03 追記（STUDIO 0.11.17）
+
+- 作者の判断：配布時に揉めたくないので ffmpeg.wasm（GPL の libx264 を含む）はやめる（案B）。62x-xmp4.js・#vidX・state.vidX・行の X用MP4ボタン・capT0／rt を削除。t0130 と xm/ も削除。
+- 61w-mp4.js（新規、obs は除外）：Mp4Recorder（VcRecorder を継承。frame・pumpAudio・stop を借りる）。VideoEncoder H.264（avc1.640028→4d0028→42e028→640032、avc:{format:'avc'}）＋AudioEncoder AAC（mp4a.40.2、48k→44.1k、2ch、160kbps）。収録中は fragmented MP4（ftyp に目印 'otnh'＋moov/mvex、キーフレームごとに moof＋mdat、tfdt v1・trun 0x701、映像 90kHz・音はサンプル数）を ondataavailable に出す＝途中保存がそのまま使える。
+- mp4Faststart(blob)：目印のある MP4 だけ、moof を読んで stts/stss/stsc/stsz/stco（4GB 超は co64）を作り、ftyp＋moov＋mdat＋元 Blob の slice を並べる（データは読み込まない）。62-videos.js videoBlob と 61-capture.js の非永続の経路で使う。
+- m4Probe(w,h,bitrate,fps,allowHw)：AAC と H.264 の isConfigSupported。61-capture.js で vidEngine が auto／xmp4 のとき収録開始時に await。auto の Android は prefer-software だけ。使えなければ従来（Android は VP9 WebM、ほかは MediaRecorder）。xmp4 で使えないときは理由を toast。
+- テスト t0131：デスクトップ Linux の Chromium に AAC の圧縮部品がないため、本物の ffmpeg で作った AAC（LC・48k・2ch）のコマを出す AudioEncoder のまね（m4/fakeaac.js・m4/aac.json）を入れ、映像は本物の H.264。ffprobe／ffmpeg で h264・aac LC・長さ・ftyp,moov,mdat（moof なし）・最後まで読めることを確認。取り戻し、AAC なし、obs も。
+- 未確認：実機（Windows・Mac・Android の Chrome、Safari 26+）の AAC・H.264 部品での収録。Galaxy でソフトウェアの H.264 が使えるか。出力の色の範囲が full（ffprobe で yuvj420p）になる件は、この環境の H.264 部品のふるまいで、X での扱いは未確認。

@@ -110,7 +110,6 @@
     vidFormat:'mp4',
     vidQuality:8,
     vidEngine:'auto',
-    vidX:'veryfast',
     imageMotion:'flutter',
     karaChannels:null,
     karaOpen:'popup',

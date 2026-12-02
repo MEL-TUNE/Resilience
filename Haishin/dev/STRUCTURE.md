@@ -96,8 +96,8 @@
 | 60-frame.js | 毎フレームの描画の順番、重いときの知らせ |
 | 61-capture.js | 動画の収録（収録中のデータを数秒ごとにブラウザ内へ書き足す途中保存） |
 | 61v-webcodecs.js | 動画の収録（0.11.14）：1コマずつ WebCodecs で圧縮して WebM にまとめる VcRecorder（MediaRecorder と同じ形で使う）。Android では自動でこちら。EBML を自分で書く。止めたときの長さは vcPatchDur で書き出すときに書き込む。obs.html には入れない |
+| 61w-mp4.js | 動画の収録（0.11.17）：X にそのまま載せられる MP4（H.264・AAC）で録る Mp4Recorder（VcRecorder を継承、収録中は細切れの MP4 で途中保存）と、書き出すときに目次を先頭へ並べ直す mp4Faststart。obs.html には入れない |
 | 62-videos.js | 収録した動画の一覧と保存、途中で終わった収録の取り戻し |
-| 62x-xmp4.js | 収録した動画を X（旧Twitter）向けの MP4 に作り直す（ffmpeg.wasm を CDN から読み込み、Worker で変換。obs.html には入れない） |
 | 63-studio-files.js | .live の映像側（立ち絵・背景・アプリの HTML など）の受け渡し |
 | 70-effects-perf.js | 季節の演出・画像のプリセット、なめらかさ・軽量モード、プレビュー |
 | 80-expressions.js | 表情差分 |
