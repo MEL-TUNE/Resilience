@@ -26,7 +26,8 @@ TARGETS = {
     'index.html': None,
     'obs.html': {
         'exclude': ['js/audio/06-takes.js', 'js/visual/15-audience.js', 'js/visual/16-voicerec.js',
-                    'js/visual/61-capture.js', 'js/visual/61v-webcodecs.js', 'js/visual/62-videos.js'],
+                    'js/visual/61-capture.js', 'js/visual/61v-webcodecs.js', 'js/visual/62-videos.js',
+                    'js/visual/62x-xmp4.js'],
         'stub_audio': 'async function loadTakes(){return []}\nasync function renderTakes(){}',
         'stub_visual': NOOP(['audClear', 'audEvent', 'audShow', 'drawAudience', 'renderAud', 'renderVoiceRec', 'renderStoredVideos']) + '\nconst audOn=[];',
     },
