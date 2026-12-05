@@ -179,7 +179,7 @@
       mscShow:Array.isArray(p.mscShow)?p.mscShow.filter(x=>typeof x==='string'&&/^[a-z0-9]{1,12}$/.test(x)).slice(0,4):null,
       ...(()=>{const n=(x,lo,hi,df)=>{const k=Number(x);return Number.isFinite(k)?Math.max(lo,Math.min(hi,Math.round(k))):df},bgs={},bgSel={};
         for(const a of ['landscape','portrait','x34']){
-          bgs[a]=(Array.isArray(p.bgs?.[a])?p.bgs[a]:[]).filter(b=>b&&typeof b.id==='string'&&/^[a-z0-9]{1,16}$/.test(b.id)).slice(0,10).map(b=>({id:b.id,name:String(b.name||'背景').slice(0,40),x:n(b.x,0,100,50),y:n(b.y,0,100,50),z:n(b.z,100,300,100)}));
+          bgs[a]=(Array.isArray(p.bgs?.[a])?p.bgs[a]:[]).filter(b=>b&&typeof b.id==='string'&&/^[a-z0-9]{1,16}$/.test(b.id)).slice(0,20).map(b=>({id:b.id,name:String(b.name||'背景').slice(0,40),x:n(b.x,0,100,50),y:n(b.y,0,100,50),z:n(b.z,100,300,100)}));
           const s=p.bgSel?.[a];bgSel[a]=typeof s==='string'&&bgs[a].some(b=>b.id===s)?s:''}
         return {bgs,bgSel}})()
     }));

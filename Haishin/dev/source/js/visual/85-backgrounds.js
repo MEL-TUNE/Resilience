@@ -1,6 +1,6 @@
-/* 背景画像：名義ごと・映像の向き（横 16:9／縦 9:16／3:4）ごとに10枚まで。位置と拡大は画像ごとに保存する */
+/* 背景画像：名義ごと・映像の向き（横 16:9／縦 9:16／3:4）ごとに20枚まで（0.11.21で10枚から）。位置と拡大は画像ごとに保存する */
 
-  const BG_MAX=10,BG_ASPECTS={landscape:'横 16:9',portrait:'縦 9:16',x34:'3:4'};
+  const BG_MAX=20,BG_ASPECTS={landscape:'横 16:9',portrait:'縦 9:16',x34:'3:4'};
   const bgLoading=new Set(),bgThumbs=new Map(),bgMiss=new Map();
   function bgProf(){const p=curProfile();if(!p)return null;if(!p.bgs||typeof p.bgs!=='object')p.bgs={};if(!p.bgSel||typeof p.bgSel!=='object')p.bgSel={};return p}
   function bgList(p=bgProf(),asp=state.aspect){if(!p)return [];if(!Array.isArray(p.bgs[asp]))p.bgs[asp]=[];return p.bgs[asp]}
