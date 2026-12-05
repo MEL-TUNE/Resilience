@@ -70,12 +70,13 @@
 
   // ---- 読み込み
   // 画面を作り直さずに、シートを読み直す
-  async function sxFetch(){
+  // raw＝読むだけ（曲リストへは写さない）。曲リストで直した直後に、シートの古い値で上書きしないため（0.11.20）
+  async function sxFetch(raw){
     let j;
     try{j=await sxCall('sheet')}catch(e){if(/知らない操作/.test(e.message))e.message='Apps Script が古い版です。下の「歌枠管理シートとつなぐ」の「コードをコピー」で新しい版に入れ替えて、デプロイを「新バージョン」にしてください';throw e}
     if(!(j.version>=3))throw Error('Apps Script が古い版です（版'+(j.version||'?')+'）。下の「歌枠管理シートとつなぐ」の「コードをコピー」で新しい版に入れ替えて、デプロイを「新バージョン」にしてください');
     SX.data=j;SX.at=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
-    sheetLinkInfo(j);sheetCacheSet(j);provAlign();renderSheetBar();
+    sheetLinkInfo(j);if(!raw){sheetCacheSet(j);provAlign()}renderSheetBar();
     return j
   }
   // 起動のあとに一度だけ（つないでいるときだけ）：シートの提供者・ラベルの控えを取り直す。控えが6時間より新しければ何もしない。
@@ -596,21 +597,39 @@
       if(all&&s.w&&rec.w&&s.w!==rec.w)items.push({kind:'song',label:'作品名がちがう',text:s.title+'：シート「'+rec.w+'」→ 曲リスト「'+s.w+'」にする',s,rec,f:{w:s.w},on:false})
     }
     const sk=(f=>f?f.t+'／'+f.a:sk0)(items.find(x=>x.kind==='song'&&x.f.t)?.f);
-    const bsrcs=before&&!all?(before.srcs||[]):[];
+    const bsrcs=before&&!all?(before.srcs||[]):[],stale=[];
     (s.srcs||[]).forEach((x,i)=>{
       if(!x.u&&!x.n)return;
-      const prev=bsrcs.find(y=>(y.n&&y.n===x.n)||(y.u&&y.u===x.u))||(before&&!all?bsrcs[i]:null);
+      // 0.11.20：前の音源は、名前か URL が同じものだけ（並び順だけで同じと見なすと、外した購入音源の行を YouTube に書き換え、種類・音源ファイルが残っていた）
+      const prev=bsrcs.find(y=>(y.n&&y.n===x.n)||(y.u&&y.u===x.u));
       const hit=rec?(sxSheetSrcOf(songSk(rec),x)||(prev&&sxSheetSrcOf(songSk(rec),prev))):null;
-      if(!hit){items.push({kind:'src',label:'音源を足す',text:s.title+'：'+(x.n||x.by||x.u),s,x,sk,rec:null,on:true});return}
+      if(!hit){
+        // 0.11.20：編集の前からあった、シートから来た音源（印・種類・音源ファイルのあるもの）がシートにない＝シートで消された。足し直さず、曲リストからも外す
+        if(prev&&(prev.sh||prev.kind||prev.f)&&rec){stale.push(x);return}
+        items.push({kind:'src',label:'音源を足す',text:s.title+'：'+(x.n||x.by||x.u),s,x,sk,rec:null,on:true});return
+      }
       if(before&&!all&&prev){
         const f={};
         if(x.u&&prev.u!==x.u&&sxVid(hit.u)!==sxVid(x.u))f.u=okeNorm(x.u)||'';
         if((prev.by||'')!==(x.by||'')&&(hit.by||'')!==provCanon(x.by))f.by=provCanon(x.by);
         if((prev.kk||'原曲キー')!==(x.kk||'原曲キー')&&(hit.kk||'原曲キー')!==(x.kk||'原曲キー')&&sxHas('音源','kk'))f.kk=x.kk||'原曲キー';
         if((prev.n||'')!==(x.n||'')&&x.n&&hit.n!==x.n)f.n=x.n;
-        if(Object.keys(f).length)items.push({kind:'srcset',label:'音源を直す',text:hit.n+'：'+Object.keys(f).map(k=>SX_NAMES['音源'][k]+'「'+f[k]+'」').join('、'),s,x,rec:hit,f,on:true})
+        // 0.11.20：曲リストで音源ファイルの場所（📁）を外したら、シートからも外す
+        if(prev.f&&!x.f&&hit.f&&sxHas('音源','f'))f.f='';
+        if(Object.keys(f).length)items.push({kind:'srcset',label:'音源を直す',text:hit.n+'：'+Object.keys(f).map(k=>SX_NAMES['音源'][k]+'「'+(f[k]||'空欄')+'」').join('、'),s,x,rec:hit,f,on:true})
       }
     });
+    if(stale.length){s.srcs=s.srcs.filter(x=>!stale.includes(x));if(s.useSrc&&!s.srcs.some(y=>y.n===s.useSrc||y.u===s.useSrc))delete s.useSrc;saveNow();renderRep()}
+    // 0.11.20：曲リストで「この音源を外す」をした音源は、シートの「音源」タブの行も消す（Apps Script 版6から）
+    if(before&&!all&&rec){
+      const now=s.srcs||[],can=(sheetLink()?.ver||0)>=6;
+      for(const y of bsrcs){
+        if(now.some(x=>(y.n&&x.n===y.n)||(y.u&&x.u===y.u)))continue;
+        const hit=sxSheetSrcOf(songSk(rec),y);
+        if(!hit)continue;
+        items.push({kind:'srcdel',label:'音源を消す',text:s.title+'：'+hit.n+(can?'':'（Apps Script を版6に入れ替えると消せます。それまでは、シートの「音源」タブでこの行を消してください）'),s,rec:hit,on:can})
+      }
+    }
     return items
   }
   // 足すラベル・提供者（ラベル一覧・提供者タブにない名前）
@@ -628,7 +647,7 @@
   }
   async function sxRun(items,prog,stop){
     const done={ok:0,ng:[]};let i=0;
-    const order=['labels','prov','song','src','srcset'];
+    const order=['labels','prov','song','src','srcset','srcdel'];
     items=items.filter(x=>x.on).sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind));
     for(const it of items){
       if(stop&&stop.v)break;
@@ -650,6 +669,13 @@
           if(sxSheetSrcOf(sk,it.x)){done.ok++;continue}
           await sxSave('音源',null,sxSrcFields(sk,song.t,it.x))
         }else if(it.kind==='srcset')await sxSave('音源',it.rec,it.f);
+        else if(it.kind==='srcdel'){
+          const R=it.rec;
+          try{await sxCall('del',{tab:'音源',r:R.r,before:{s:R.s||'',n:R.n||'',u:R.u||''}})}
+          catch(e){if(/変わっている|見つかりません/.test(e.message))e.conflict=true;if(/知らない操作/.test(e.message))e.message='Apps Script が版6より前のため、シートの行は消せませんでした。シートの「音源」タブで「'+R.n+'」の行を消してください';throw e}
+          const A=SX.data.srcs,ix=A.indexOf(R);if(ix>=0)A.splice(ix,1);
+          for(const x of A)if(x.r>R.r)x.r--
+        }
         done.ok++
       }catch(e){if(e.conflict)done.conflict=true;done.ng.push(it.text+'：'+e.message)}
     }
@@ -663,12 +689,16 @@
     sxQ=sxQ.then(async()=>{
       try{
         // ほかの端末やシートで直したあとかもしれないので、書く前にシートを読み直す
-        await sxFetch();
+        await sxFetch(true);
         let items=sxPlanSong(s,before,false);
         if(!items.length)return;
         items=[...sxPlanExtras(items),...items];
+        const off=items.filter(x=>x.kind==='srcdel'&&!x.on);
+        if(off.length)toast('外した音源のうち '+off.length+'件は、シートの「音源」タブに行が残っています（Apps Script を版6に入れ替えると、オトノハから消せます）：'+off.map(x=>x.rec.n).join('、'),12000);
+        if(!items.some(x=>x.on))return;
         let r=await sxRun(items);
-        if(r.conflict){await sxFetch();items=sxPlanSong(s,before,false);items=[...sxPlanExtras(items),...items];const r2=await sxRun(items);r={ok:r.ok+r2.ok,ng:r2.ng}}
+        if(r.conflict){await sxFetch(true);items=sxPlanSong(s,before,false);items=[...sxPlanExtras(items),...items];const r2=await sxRun(items);r={ok:r.ok+r2.ok,ng:r2.ng}}
+        try{sheetCacheSet(SX.data)}catch(_){}
         if(r.ng.length)toast('曲リストは保存しました。シートへの書き込みで、うまくいかなかったところがあります：'+r.ng[0]+(r.ng.length>1?'　ほか'+(r.ng.length-1)+'件':''),9000);
         else toast('シートにも書き込みました（'+r.ok+'件）',2500);
         if(SX.box.open&&SX.view!=='sync')sxRender()

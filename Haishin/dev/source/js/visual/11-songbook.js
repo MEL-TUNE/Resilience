@@ -89,8 +89,13 @@
     for(const v of [...new Set([...KK_OPTS,x.kk||'原曲キー'])])ik.append(Object.assign(document.createElement('option'),{value:v,textContent:v}));
     ik.value=x.kk||'原曲キー';lk.append('キーの区分',ik);
     const parts=[lu,lb,ln,lk];
-    if(x.f)parts.push(rowBtn('📁 音源ファイルの場所を開く','',()=>window.open(x.f,'_blank','noopener')));
     const o={x,inn,ib,iu,ik,el:r};
+    // 0.11.20：音源ファイルの場所（📁）を外せるように。保存すると、歌枠管理シートの「音源ファイルの保存場所」も空にする
+    if(x.f){
+      const open=rowBtn('📁 音源ファイルの場所を開く','',()=>window.open(x.f,'_blank','noopener'));
+      const drop=rowBtn('📁 を外す','',()=>{o.noF=true;open.remove();drop.replaceWith(Object.assign(document.createElement('span'),{className:'studio-mini',textContent:'音源ファイルの場所を外します（保存で決まります）'}))},'この音源から、音源ファイルの場所を外します（ファイル自体は消しません）。保存すると、歌枠管理シートからも外します');
+      parts.push(open,drop)
+    }
     r.append(...parts,rowBtn('この音源を外す','',()=>{r.remove();onDel(o)}));
     return o
   }
@@ -103,6 +108,7 @@
       const n=o.inn.value.trim().slice(0,200),by=provCanon(o.ib.value.trim()).slice(0,120);
       if(!u&&!n&&!by)continue;
       const y={...o.x,u,n,by};
+      if(o.noF)y.f='';
       if(o.ik.value&&o.ik.value!=='原曲キー'||o.x.kk)y.kk=o.ik.value;
       srcs.push(y)
     }
