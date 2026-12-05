@@ -584,3 +584,11 @@
 - 11g-songdest.js：setlistSrcPick（useSrc→配信先で使える YouTube→使える音源→1つだけ）、chanUrl（provUrl→karaList）、setlistSrcParts、setlistSrcCopy('all'|'chan'|'url')。index.html のセトリの下に #songSrcCopy・#songChanCopy・#songUrlCopy・#songSrcInfo。'all' は state.desc（srcHead・pm・sm・sama）の書き方で、チャンネル URL は purl に関わらず付ける。
 - 11-songbook.js descParts：種類が「自作」で始まる音源は使用音源に載せない（シートの音源タブの説明に合わせた）。
 - テスト：t0133（10件）。
+
+## 2026-12-05 追記（STUDIO 0.11.20・Apps Script 版6）
+
+- 作者の報告：オトノハから何度消しても、購入音源の 📁 がなくならない。シートの「編集の記録」で原因を確かめた：17:49 にオトノハが歌っちゃ王の購入音源7行を「足した」（シートで消したものを曲リストの編集・保存で足し直し）、18:06 に紅蓮華の購入音源の行を URL・名前だけ YouTube に「直した」（種類・f が残る）。
+- 19s-sheet-edit.js sxPlanSong：prev を並び順（bsrcs[i]）で決めない。外した音源は srcdel（版6のときだけ on。版5は toast で知らせる）。編集前からあったシート由来の音源がシートにないときは足さず曲リストから外す（stale）。曲リストで f を外したら srcset で f=''。sxRun に srcdel（sxCall('del')、SX.data.srcs から外し r を詰める）。sxAutoPush は sxFetch(true)（曲リストへ写さない）→ 書いたあと sheetCacheSet(SX.data)。
+- 11-songbook.js srcRowUI：「📁 を外す」（o.noF → f=''）。
+- otonoha-sheet.gs 版6：del_（「音源」タブだけ。曲・音源名・URL が読んだときと同じ行だけ消す。編集の記録に「消した」）。19-sheet.js の SHEET_GAS を差し替え、SHEET_NOW=6。
+- テスト：t0134（gas/mock6.js、8793。リポジトリの otonoha-sheet.gs をそのまま動かす）。

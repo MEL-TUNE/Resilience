@@ -1,5 +1,5 @@
 /**
- * 配信処オトノハ ⇄ 歌枠管理シート（Apps Script・版5）
+ * 配信処オトノハ ⇄ 歌枠管理シート（Apps Script・版6）
  * @OnlyCurrentDoc  … このスクリプトが触れられるのは、このスプレッドシートだけです（ドライブのほかのファイルには触れません）
  *
  * 1. 下の OTONOHA_KEY を、自分だけの合言葉に書き換えます（英数字で12文字以上がおすすめ）。
@@ -15,10 +15,12 @@
  *   オープニング・エンディング・トーク・企画の行も送る、同じ配信IDを送り直す（その配信IDの配信ログの行を入れ替える）。
  * 版5で足したこと：「提供者」タブの「略称」列（セトリなどで長いチャンネル名の代わりに出す名前）を読み書きする。
  *   列がないときは、ラベルの準備（setup）で「提供者」タブのいちばん右に足します。
- * 曲・音源・提供者の行を消す働きはありません（消すときは、シートで行を選んで消します）。
+ * 版6で足したこと：オトノハの曲リストで「この音源を外す」をして保存したとき、「音源」タブのその行を消す（del）。
+ *   消せるのは「音源」タブの行だけで、オトノハが読んだときと中身（曲・音源名・URL）が同じ行に限ります。消した行の中身は「編集の記録」に残します。
+ *   曲・提供者の行を消す働きはありません（消すときは、シートで行を選んで消します）。
  */
 const OTONOHA_KEY = 'ここに合言葉';
-const GAS_VERSION = 5;
+const GAS_VERSION = 6;
 
 function doGet(e) { return out_(handle_((e && e.parameter) || {})); }
 function doPost(e) {
@@ -37,7 +39,7 @@ function handle_(p) {
     if (p.op === 'read') return read_(ss);
     if (p.op === 'sheet') return sheet_(ss);
     if (p.op === 'history') return history_(ss, p);
-    const writers = { log: log_, save: save_, labels: labels_, setup: setup_, backup: backup_ };
+    const writers = { log: log_, save: save_, del: del_, labels: labels_, setup: setup_, backup: backup_ };
     if (writers[p.op]) {
       const lock = LockService.getDocumentLock();
       lock.waitLock(20000);
@@ -354,6 +356,27 @@ function save_(ss, p) {
   hist_(ss, log);
   next.r = row;
   return { ok: true, added: added, r: row, rec: next, wrote: keys, moved: moved, at: now };
+}
+
+// p = {tab:'音源', r, before:{s, n, u}}。オトノハが読んだときと同じ行（曲・音源名・URL が同じ）だけを消す（版6）
+function del_(ss, p) {
+  const tab = String(p.tab || '');
+  if (tab !== '音源') return { ok: false, error: '消せるのは「音源」タブの行だけです' };
+  const T = tab_(ss, tab), m = cols_(T, tab), before = p.before || {};
+  const want = function (k) { return String(before[k] == null ? '' : before[k]).trim(); };
+  if (!want('n')) return { ok: false, error: '消す音源の名前がありません' };
+  const keys = ['s', 'n', 'u'].filter(function (k) { return k in m; });
+  const same = function (r) { return keys.every(function (k) { return cell_(r, m[k]) === want(k); }); };
+  let row = Number(p.r) || 0, i = row - 2;
+  if (!(T.body[i] && same(T.body[i]))) { i = T.body.findIndex(same); row = i + 2; }
+  if (i < 0) return { ok: false, conflict: true, error: 'シートのほうで、この音源の行が変わっているか見つかりません。読み直してから消してください' };
+  const cur = rowObj_(T.body[i], m);
+  T.sh.deleteRow(row);
+  const now = stamp_(ss);
+  hist_(ss, Object.keys(cur).filter(function (k) { return cur[k] !== ''; }).map(function (k) {
+    return [now, tab, cur.n, T.head[m[k]] || FIELDS_[tab][k], cur[k], '', '消した', k];
+  }));
+  return { ok: true, r: row, at: now };
 }
 
 // 「ラベル一覧」タブと、「曲」タブの「ラベル」列を作る（ないときだけ）
