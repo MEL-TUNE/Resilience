@@ -592,3 +592,7 @@
 - 11-songbook.js srcRowUI：「📁 を外す」（o.noF → f=''）。
 - otonoha-sheet.gs 版6：del_（「音源」タブだけ。曲・音源名・URL が読んだときと同じ行だけ消す。編集の記録に「消した」）。19-sheet.js の SHEET_GAS を差し替え、SHEET_NOW=6。
 - テスト：t0134（gas/mock6.js、8793。リポジトリの otonoha-sheet.gs をそのまま動かす）。
+
+## 2026-12-05 追記（STUDIO 0.11.21）
+
+- 作者の依頼：登録できる背景画像を各名義20枚までに。85-backgrounds.js BG_MAX=20、01-sanitize.js の bgs の slice(0,20)、index.html の見出し。名義×向きごとの数え方は変えていない。テスト t0135。

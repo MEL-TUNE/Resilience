@@ -1490,7 +1490,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.20 / 外した音源と📁がシートに戻らない</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.21 / 背景画像を20枚まで</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1994,7 +1994,7 @@ lookPaint(look);
 </details>
 <div class="studio-inline"><label class="studio-field">量<input id="studioCount" type="range" min="5" max="100" value="35"></label><label class="studio-field">速さ<input id="studioSpeed" type="range" min="10" max="150" value="40"></label></div>
 <div class="studio-inline"><label class="studio-field">演出の大きさ<input id="studioFxSize" type="range" min="35" max="200" value="100"></label><label class="studio-field">演出の濃さ<input id="studioFxOpacity" type="range" min="10" max="100" value="72"></label></div><p class="studio-note">透ける花弁・虹彩の泡・葉脈の紅葉・銀の結晶。人物の手前と奥で舞い方を変え、顔まわりは淡く描きます。</p><label class="studio-field">背景<select id="studioBg"><option value="cafe">喫茶のグラデーション</option><option value="transparent">透過（別窓の表示用）</option><option value="green">クロマキー / 緑</option><option value="blue">クロマキー / 青</option><option value="black">黒</option><option value="image">登録した背景画像</option></select></label>
-<div class="studio-field bg-box"><strong>背景画像（名義ごと・映像の向きごとに10枚まで）</strong>
+<div class="studio-field bg-box"><strong>背景画像（名義ごと・映像の向きごとに20枚まで）</strong>
 <p class="studio-mini" id="bgWhere"></p>
 <div class="bg-list" id="bgList" role="group" aria-label="背景画像"></div>
 <div class="studio-row"><button type="button" id="bgAdd">＋ 背景画像を足す（いまの向き）</button><input type="file" id="bgFile" accept="image/png,image/webp,image/jpeg" multiple hidden></div>
@@ -8369,7 +8369,7 @@ function sanitize(v){
       mscShow:Array.isArray(p.mscShow)?p.mscShow.filter(x=>typeof x==='string'&&/^[a-z0-9]{1,12}$/.test(x)).slice(0,4):null,
       ...(()=>{const n=(x,lo,hi,df)=>{const k=Number(x);return Number.isFinite(k)?Math.max(lo,Math.min(hi,Math.round(k))):df},bgs={},bgSel={};
         for(const a of ['landscape','portrait','x34']){
-          bgs[a]=(Array.isArray(p.bgs?.[a])?p.bgs[a]:[]).filter(b=>b&&typeof b.id==='string'&&/^[a-z0-9]{1,16}$/.test(b.id)).slice(0,10).map(b=>({id:b.id,name:String(b.name||'背景').slice(0,40),x:n(b.x,0,100,50),y:n(b.y,0,100,50),z:n(b.z,100,300,100)}));
+          bgs[a]=(Array.isArray(p.bgs?.[a])?p.bgs[a]:[]).filter(b=>b&&typeof b.id==='string'&&/^[a-z0-9]{1,16}$/.test(b.id)).slice(0,20).map(b=>({id:b.id,name:String(b.name||'背景').slice(0,40),x:n(b.x,0,100,50),y:n(b.y,0,100,50),z:n(b.z,100,300,100)}));
           const s=p.bgSel?.[a];bgSel[a]=typeof s==='string'&&bgs[a].some(b=>b.id===s)?s:''}
         return {bgs,bgSel}})()
     }));
@@ -17956,7 +17956,7 @@ E('gotoFilm').onclick=()=>{E('navSettings').click();setTimeout(()=>E('filmTitle'
 
   E('pvToggle').onclick=()=>{const on=!document.body.hasAttribute('data-pv-on');document.body.toggleAttribute('data-pv-on',on);E('pvToggle').textContent=on?'プレビューを隠す':'プレビューも表示する'};
 
-const BG_MAX=10,BG_ASPECTS={landscape:'横 16:9',portrait:'縦 9:16',x34:'3:4'};
+const BG_MAX=20,BG_ASPECTS={landscape:'横 16:9',portrait:'縦 9:16',x34:'3:4'};
   const bgLoading=new Set(),bgThumbs=new Map(),bgMiss=new Map();
   function bgProf(){const p=curProfile();if(!p)return null;if(!p.bgs||typeof p.bgs!=='object')p.bgs={};if(!p.bgSel||typeof p.bgSel!=='object')p.bgSel={};return p}
   function bgList(p=bgProf(),asp=state.aspect){if(!p)return [];if(!Array.isArray(p.bgs[asp]))p.bgs[asp]=[];return p.bgs[asp]}
