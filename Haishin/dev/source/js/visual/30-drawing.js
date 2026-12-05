@@ -122,7 +122,8 @@
       S=Math.max(H*.2,Math.min(geo.h,H*1.15)),
       q=S/600;
 
-    const dtp=poseLast?Math.min(.1,Math.max(0,(now-poseLast)/1000)):0;
+    // 0.11.22：10fps より遅いときも動きが遅れないよう、上限を0.1秒から0.25秒に
+    const dtp=poseLast?Math.min(.25,Math.max(0,(now-poseLast)/1000)):0;
     poseLast=now;
 
     const ease=(v,to,tc)=>v+(to-v)*(1-Math.exp(-dtp/tc));
@@ -209,7 +210,7 @@
     // いやいや：足もとを軸に、上半身を左右へ振る。左右の端で少しためてから戻る（規則的に見えないよう、速さと大きさをゆっくりずらす）
     if(mw.iya>.001){
       const kI=mk.iya*mw.iya;
-      iyaPh+=dtp*TAU*2.1*ms.iya*(1+.15*vnoise(t*1.3,.23));
+      iyaPh+=dtp*TAU*hzCap(2.1)*ms.iya*(1+.15*vnoise(t*1.3,.23));
       const env=.82+.18*vnoise(t*.9,.91),
         s=(Math.sin(iyaPh)+.16*Math.sin(3*iyaPh))/1.03;
       rot+=s*.042*env*kI;
@@ -234,10 +235,10 @@
       if(c.mode==='single'){
         const a=Math.max(envS,popS*.5);
 
-        if(c.talk==='hop')dy-=a*10*q*k+(Math.sin(t*TAU*2.3)*.5+.5)*a*6*q*k;
+        if(c.talk==='hop')dy-=a*10*q*k+(Math.sin(t*TAU*hzCap(2.3))*.5+.5)*a*6*q*k;
    else if(c.talk==='sway'){
-          rot+=Math.sin(t*TAU*1.25)*a*9*q/arm*k;
-          dx+=Math.sin(t*TAU*1.25-.4)*a*5*q*k
+          rot+=Math.sin(t*TAU*hzCap(1.25))*a*9*q/arm*k;
+          dx+=Math.sin(t*TAU*hzCap(1.25)-.4)*a*5*q*k
         }
       }
     }

@@ -163,18 +163,18 @@
     for(const p of manpuParts){
       const e=now-p.at;if(e<0)continue;
       const {hu,cx0,cy0}=lay[p.kind];
-      const t=e/p.life,fade=p.up?1:Math.min(1,(p.life-e)/280);
-      g.save();g.globalAlpha=Math.min(1,e/120,fade);
+      const t=e/p.life,fade=p.up?1:Math.min(1,(p.life-e)/animMs(280));
+      g.save();g.globalAlpha=Math.min(1,e/animMs(120),fade);
       let lx,ly,rot=0;
       if(p.up){lx=cx0+p.hx*hu+Math.sin(e/300+p.ph)*hu*.07;ly=cy0-hu*.15-t*heartRun}
       else{
         // 頭の中心から、顔の外（頭の大きさの 0.75 倍くらい）へ。出るときに少し外へ動く
-        const r=hu*(.12+.62*(p.r+(p.out||0)*easeOut(Math.min(1,t*1.5))+.06*easeOut(Math.min(1,e/220))));
+        const r=hu*(.12+.62*(p.r+(p.out||0)*easeOut(Math.min(1,t*1.5))+.06*easeOut(Math.min(1,e/animMs(220)))));
         lx=cx0+Math.cos(p.a)*r;ly=cy0+Math.sin(p.a)*r;
         rot=p.a-Math.PI/2   // しずくの先（絵の上）を、頭の中心へ向ける
       }
       const c=at(lx,ly);
-      const size=Math.max(8,p.sz*hu)*(e<200?.4+.6*backOut(e/200):1)*(p.kind==='spark'?.88+.12*Math.sin(e/90+p.tw):1);
+      const size=Math.max(8,p.sz*hu)*(e<animMs(200)?.4+.6*backOut(e/animMs(200)):1)*(p.kind==='spark'?.88+.12*Math.sin(e/90+p.tw):1);
       g.translate(c.x,c.y);g.rotate(avHead.rot);
       {
         g.rotate(p.kind==='sweat'?rot:(p.rot||0));

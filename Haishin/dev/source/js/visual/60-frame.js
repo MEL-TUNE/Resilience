@@ -71,10 +71,18 @@
 
   let previous=0,
     uiTick=0;
+  // ---- 低いフレームレートでも滑らかに見せるための物差し（0.11.22）
+  // fpsNow：いま実際に描けているコマ数（設定の fps と、描くのが追いつかないときの実際の速さの、低いほう）
+  let fpsNow=30;
+  // 現れる・消えるなどの短い動きは、少なくとも4コマぶんの長さにする（10fps で 120ms の動きは1コマで終わってしまい、ぱっと切り替わって見えるため）
+  function animMs(ms){return Math.max(ms,4000/fpsNow)}
+  // 揺れ・跳ねの速さは、1回の揺れに4コマ以上使える速さまでにする（速すぎる揺れは、低いコマ数ではがたついて見えるため）
+  function hzCap(hz){return Math.min(hz,Math.max(1.5,fpsNow/4))}
   const uiLast={};
   function flapLen(){
     const lo=state.flapMin,hi=Math.max(lo,state.flapMax);
-    return lo+Math.random()*(hi-lo)
+    // 口の開け閉めが1コマより短いと、開いた（閉じた）絵が一度も出ずに飛ぶ。少なくとも約1.5コマぶん続ける
+    return Math.max(lo+Math.random()*(hi-lo),1500/fpsNow)
   }
   function frame(){
     const now=performance.now();
@@ -83,7 +91,9 @@
       scheduleFrame();
       return
     }
-    const dt=Math.min(.08,(now-previous)/1000||.016);
+    // 0.11.22：10fps（1コマ0.1秒）でも演出の進み方が遅れないよう、上限を0.08秒から0.25秒に（止まっていたあとの大きな飛びだけを防ぐ）
+    const dt=Math.min(.25,(now-previous)/1000||.016);
+    if(previous&&now-previous<500)fpsNow+=(Math.min(state.fps||30,1000/(now-previous))-fpsNow)*.1;
     previous=now;
     {
       const out=!!(outputWindow&&!outputWindow.closed);
@@ -113,7 +123,8 @@
     else if(talking&&now>=flapNext){flapOpen=!flapOpen;flapNext=now+flapLen()}
     mouth=talking&&(state.mouthMode!=='flap'||flapOpen);
     if(now>nextBlink){
-      blinkUntil=now+130;
+      // まばたきも、低いコマ数で抜け落ちないよう、少なくとも約1.2コマ
+      blinkUntil=now+Math.max(130,1200/fpsNow);
       nextBlink=now+3000+Math.random()*3000
     }
     const blink=(state.blink&&now<blinkUntil)||(testing&&Math.sin(now/370)>.9);

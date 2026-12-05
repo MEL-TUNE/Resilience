@@ -114,7 +114,7 @@ eventsには配信の出来事（歌い始めた曲、ルーレットの結果�
     let y=H-40*k;
     g.save();g.textBaseline='top';g.textAlign='left';
     for(let i=audOn.length-1;i>=0;i--){
-      const m=audOn[i],age=now-m.at,al=Math.min(1,age/250,(life-age)/600);
+      const m=audOn[i],age=now-m.at,al=Math.min(1,age/animMs(250),(life-age)/animMs(600));
       g.font=sceneFontCss(fs,m.text);
       const lines=wrapLines(m.text,w-pad*2,3),h=pad*1.6+fs*.9+lines.length*lh;
       y-=h+8*k;
