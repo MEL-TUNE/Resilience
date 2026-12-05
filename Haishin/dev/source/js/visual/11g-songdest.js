@@ -101,6 +101,43 @@
     }
     return out
   }
+  // ---- 配信の前に：セトリの曲で使う音源の動画URLと、提供者（チャンネル）を、概要欄の「使用音源」と同じ書き方でコピーする（0.11.19）
+  // 使う音源：▶ で選んだ音源（配信先で使えるもの）→ 配信先で使える YouTube の音源 → 配信先で使える音源 → 音源が1つだけならそれ。
+  // 自作の音源（種類が「自作」で始まる）は載せない。チャンネルの URL は（概要欄の設定に関わらず）いつも付ける。URL は、歌枠管理シートの提供者タブ（なければ「カラオケ音源を探す」の登録）から
+  function setlistSrcPick(r){
+    const ss=r?.srcs||[],d=state.okeDest,okd=x=>!d||srcAvail(r,x,d).ok!==false;
+    const yt=x=>x.u&&/youtube\.com|youtu\.be/i.test(x.u);
+    return ss.find(x=>r.useSrc&&(x.n===r.useSrc||x.u===r.useSrc)&&okd(x))||ss.find(x=>yt(x)&&okd(x))||ss.find(okd)||(ss.length===1?ss[0]:null)
+  }
+  function chanUrl(by){
+    if(!by)return '';
+    const u=provUrl(by);if(u)return u;
+    try{if(typeof karaList==='function')return karaList().find(x=>provCanon(x.name)===by)?.url||''}catch(_){}
+    return ''
+  }
+  function setlistSrcParts(){
+    const D=state.desc,prov=[],src=[],urls=[],chans=[],miss=[],self=[],seenP=new Set(),seenS=new Set();
+    for(const s of state.songs){
+      const r=repFind(s.title,s.artist),y=setlistSrcPick(r);
+      if(!y){miss.push(s.title);continue}
+      if(/^自作/.test(y.kind||'')){self.push(s.title);continue}
+      const by=provCanon(y.by),name=y.n||(s.title+(by?' / '+by:''));
+      if(by&&!seenP.has(by)){seenP.add(by);const u=chanUrl(by);prov.push(D.pm+by+(D.sama?'様':'')+(u?' '+u:''));chans.push(by+(u?' '+u:''))}
+      const k=y.u||name;
+      if(!seenS.has(k)){seenS.add(k);src.push((D.sm+name+(y.u?' '+y.u:'')).trim());if(y.u)urls.push(y.u)}
+    }
+    return {prov,src,urls,chans,miss,self}
+  }
+  async function setlistSrcCopy(what){
+    if(!state.songs.length){toast('セトリは空です',4000);return}
+    const p=setlistSrcParts();
+    const text=what==='chan'?p.chans.join('\n'):what==='url'?p.urls.join('\n'):(p.prov.length||p.src.length?[state.desc.srcHead.trim(),...p.prov,...p.src].filter(Boolean).join('\n'):'');
+    const info=E('songSrcInfo');
+    const note=(p.miss.length?'音源が決まっていない曲（載りません）：'+p.miss.join('、')+'。':'')+(p.self.length?'自作の音源の曲（載せません）：'+p.self.join('、')+'。':'');
+    if(!text){if(info)info.textContent=note||'コピーできるものがありません';toast(what==='chan'?'セトリの曲に、提供者の分かる音源がありません':what==='url'?'セトリの曲に、URLのある音源がありません':'セトリの曲に、使う音源がありません',5000);return}
+    await copy(text);
+    if(info)info.textContent=(what==='chan'?'チャンネル '+p.chans.length+'件':what==='url'?'動画URL '+p.urls.length+'件':'チャンネル '+p.prov.length+'件・音源 '+p.src.length+'件')+'をコピーしました。'+note
+  }
   function openAllSetlist(){
     const list=setlistUrls(),box=E('songOpenAll');
     if(!list.length){toast(state.songs.length?'セトリの曲に、開けるYouTubeの音源がありません':'セトリは空です',4000);return}
@@ -345,6 +382,9 @@
     const sel=E('okeDest');
     if(sel)sel.onchange=()=>{state.okeDest=sel.value;save();renderSet();renderRep();renderGacha()};
     const b=E('songOpenAllBtn');if(b)b.onclick=openAllSetlist;
+    {const c=E('songSrcCopy');if(c)c.onclick=()=>setlistSrcCopy('all')}
+    {const c=E('songChanCopy');if(c)c.onclick=()=>setlistSrcCopy('chan')}
+    {const c=E('songUrlCopy');if(c)c.onclick=()=>setlistSrcCopy('url')}
     const g=E('sbGacha');if(g)g.addEventListener('toggle',()=>renderGacha());
     renderOkeDest();karaMergeProvs()
   }

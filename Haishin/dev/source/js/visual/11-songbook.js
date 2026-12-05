@@ -535,6 +535,8 @@
       if(r.kind!=='song')continue;
       const y=usedSrc(r.x);
       if(!y){miss.push(r.x.title);continue}
+      // 自作の音源（種類が「自作」で始まる）は、使用音源に載せない（歌枠管理シートの説明のとおり。0.11.19）
+      if(/^自作/.test(y.kind||''))continue;
       const by=provCanon(y.by),name=y.n||(r.x.title+(by?' / '+by:''));
       if(by&&!seenP.has(by)){seenP.add(by);const u=D.purl?provUrl(by):'';prov.push(D.pm+by+(D.sama?'様':'')+(u?' '+u:''))}
       const k=y.u||name;

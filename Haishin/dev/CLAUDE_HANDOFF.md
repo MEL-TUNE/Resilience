@@ -577,3 +577,10 @@
 - 19-sheet.js：sheetImport(songs,srcs,sync)。「シートから読み込む」（op=read）は sync。貼り付けの読み込みは従来どおり足すだけ。
 - 01-sanitize.js：音源の sh:1 を残す。
 - テスト：t0132（11件）。
+
+## 2026-12-05 追記（STUDIO 0.11.19）
+
+- 作者の依頼：配信前に、セトリに登録している動画URLや使用チャンネルをコピーしたい（使う前に概要欄に貼っておく必要があるチャンネルがある）。
+- 11g-songdest.js：setlistSrcPick（useSrc→配信先で使える YouTube→使える音源→1つだけ）、chanUrl（provUrl→karaList）、setlistSrcParts、setlistSrcCopy('all'|'chan'|'url')。index.html のセトリの下に #songSrcCopy・#songChanCopy・#songUrlCopy・#songSrcInfo。'all' は state.desc（srcHead・pm・sm・sama）の書き方で、チャンネル URL は purl に関わらず付ける。
+- 11-songbook.js descParts：種類が「自作」で始まる音源は使用音源に載せない（シートの音源タブの説明に合わせた）。
+- テスト：t0133（10件）。
