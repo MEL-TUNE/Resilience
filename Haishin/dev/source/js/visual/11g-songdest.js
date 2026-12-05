@@ -141,10 +141,60 @@
       if(Object.keys(pv).length)y.pv=pv;else delete y.pv;
       if(JSON.stringify(y.pv||{})!==was)n++;
       const ly=String(x.lyr||'').trim();if(ly&&y.ly!==ly){y.ly=ly.slice(0,10);n++}
-      const f=http(x.f);if(f&&y.f!==f){y.f=f;n++}
+      const f=http(x.f);if((y.f||'')!==f){if(f)y.f=f;else delete y.f;n++}
+      y.sh=1
     }
-    if(n){saveNow();renderRep();renderSet()}
-    return n
+    // 0.11.18：シートから消えた音源を、曲リストからも外す
+    const gone=sheetSrcSync(j.songs,j.srcs);
+    if(gone)toast('歌枠管理シートから消えた音源 '+gone+'件を、曲リストからも外しました',6000);
+    if(n||gone){saveNow();renderRep();renderSet()}
+    return n+gone
+  }
+
+  // ---- シートにある音源の中身を、シートに合わせる（同じ音源＝同じURLか同じ音源名）。合わせたら true
+  function sheetSrcUpdate(r,src){
+    if(!r||!Array.isArray(r.srcs))return false;
+    const y=r.srcs.find(x=>(src.u&&x.u===src.u)||(src.n&&x.n&&sbNorm(x.n)===sbNorm(src.n)));
+    if(!y)return false;
+    for(const k of ['u','n','by','k','kind','f','kk','ly']){
+      const v=String(src[k]||'');
+      if(v)y[k]=v;else if(k!=='u'&&k!=='n')delete y[k]
+    }
+    if(!y.u)y.u='';
+    y.sh=1;
+    return true
+  }
+  // ---- シートから消えた音源を外す（0.11.18）。シートを正とする。
+  // 外すのは、シートにある曲の音源のうち、シートから来たもの（sh の印、または シートにしかない「種類」「音源ファイル」の項目がある）で、
+  // いまのシートの音源タブにないもの。曲リストで手で足しただけの音源（シートに送っていないもの）は残す。
+  // 読めた音源が1件もないとき（読み違い・空のシート）は何もしない。外した数を返す
+  function sheetSrcSync(songs,srcs){
+    if(!Array.isArray(srcs)||!srcs.length)return 0;
+    const bySk=new Map();for(const r of repList())if(r.sk)bySk.set(r.sk,r);
+    const find=key=>{key=String(key||'').trim();if(!key)return null;if(bySk.has(key))return bySk.get(key);const i=key.lastIndexOf('／');return i>0?repFind(key.slice(0,i),key.slice(i+1)):repFind(key,'')};
+    const have=new Map(),sheetSongs=new Set();
+    for(const x of Array.isArray(songs)?songs:[]){const r=(x.k&&bySk.get(String(x.k)))||repFind(String(x.t||''),String(x.a||''));if(r)sheetSongs.add(r)}
+    for(const x of srcs){
+      const r=find(x.s);if(!r)continue;
+      sheetSongs.add(r);
+      if(!have.has(r))have.set(r,[]);
+      have.get(r).push({u:x.u?okeNorm(String(x.u))||'':'',n:sbNorm(String(x.n||''))})
+    }
+    let gone=0;
+    for(const r of sheetSongs){
+      if(!Array.isArray(r.srcs)||!r.srcs.length)continue;
+      const list=have.get(r)||[];
+      const keep=r.srcs.filter(y=>{
+        if(list.some(z=>(z.u&&y.u&&z.u===y.u)||(z.n&&y.n&&z.n===sbNorm(y.n)))){y.sh=1;return true}
+        if(y.sh||y.kind||y.f){gone++;return false}
+        return true
+      });
+      if(keep.length!==r.srcs.length){
+        r.srcs=keep;
+        if(r.useSrc&&!keep.some(y=>y.n===r.useSrc||y.u===r.useSrc))delete r.useSrc
+      }
+    }
+    return gone
   }
 
   // ---- 「カラオケ音源を探す」：シートの提供者タブにあって、まだ登録していないチャンネルを足す

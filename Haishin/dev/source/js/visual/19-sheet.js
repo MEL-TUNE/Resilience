@@ -24,8 +24,9 @@
 
   // ---- 読み込み（貼り付け・Apps Script 共通）
   // songs:[{t,a,w,k,g}]（g＝ラベル。シートに「ラベル」で始まる見出しの列があるときだけ）  srcs:[{s,n,kind,key,u,by,f}]
-  function sheetImport(songs,srcs){
-    const n={songs:0,srcs:0,newSongs:0,skip:0};
+  // sync＝Apps Script でシート全体を読んだとき：シートを正として、シートにある音源は中身を合わせ、シートから消えた音源は外す（0.11.18）
+  function sheetImport(songs,srcs,sync){
+    const n={songs:0,srcs:0,newSongs:0,skip:0,gone:0};
     const byKey=new Map();
     for(const r of repList())byKey.set(r.sk||r.title+'／'+r.artist,r);
     for(const x of songs||[]){
@@ -44,8 +45,11 @@
       if(!r&&key){const i=key.lastIndexOf('／');const t=i>0?key.slice(0,i):key,a=i>0?key.slice(i+1):'';const had=repFind(t,a);r=repAdd(t,a);if(r){if(!had)n.newSongs++;r.sk=key.slice(0,420);byKey.set(key,r)}}
       if(!r){n.skip++;continue}
       const u=x.u?okeNorm(x.u):'',f=/^https?:\/\//i.test(x.f||'')?String(x.f).slice(0,500):'';
-      if(srcAdd(r,{u:u||'',n:String(x.n||''),by:String(x.by||''),k:String(x.key||''),kind:String(x.kind||''),f,kk:String(x.kk||''),ly:String(x.ly||'')}))n.srcs++
+      const src={u:u||'',n:String(x.n||''),by:String(x.by||''),k:String(x.key||''),kind:String(x.kind||''),f,kk:String(x.kk||''),ly:String(x.ly||'')};
+      if(sync&&sheetSrcUpdate(r,src))continue;
+      if(srcAdd(r,src)){n.srcs++;if(sync)r.srcs[r.srcs.length-1].sh=1}
     }
+    if(sync)n.gone=sheetSrcSync(songs,srcs);
     saveNow();renderRep();renderSet();
     return n
   }
@@ -79,7 +83,7 @@
     throw Error('「曲」タブか「音源」タブの見出し（表示用曲名／音源名）が見つかりません。見出しの行からコピーしてください')
   }
   const sheetSay=(id,t)=>{const el=E(id);if(el)el.textContent=t};
-  const importText=n=>'曲 '+n.songs+'曲（新しく '+n.newSongs+'曲）・音源 '+n.srcs+'件を読み込みました'+(n.skip?'（読めなかった行 '+n.skip+'）':'');
+  const importText=n=>'曲 '+n.songs+'曲（新しく '+n.newSongs+'曲）・音源 '+n.srcs+'件を読み込みました'+(n.gone?'。シートから消えた音源 '+n.gone+'件を外しました':'')+(n.skip?'（読めなかった行 '+n.skip+'）':'');
   E('sheetPasteGo').onclick=()=>{
     try{
       const r=sheetPasteRead(E('sheetPaste').value),n=sheetImport(r.songs,r.srcs);
@@ -130,7 +134,7 @@
   };
   E('sheetRead').onclick=async()=>{
     sheetSay('sheetInfo','読み込んでいます…');
-    try{const j=await sheetCall('read');const n=sheetImport(j.songs,j.srcs);sheetSay('sheetInfo',importText(n));toast(importText(n),5000);if(typeof sheetWarm==='function')sheetWarm(true)}
+    try{const j=await sheetCall('read');const n=sheetImport(j.songs,j.srcs,true);sheetSay('sheetInfo',importText(n));toast(importText(n),5000);if(typeof sheetWarm==='function')sheetWarm(true)}
     catch(e){sheetSay('sheetInfo',e.message)}
   };
   E('sheetForget').onclick=e=>armed(e.currentTarget,'もう一度押すと、このブラウザからつなぎ先を消す',()=>{sheetLinkSet(null);renderSheet()});

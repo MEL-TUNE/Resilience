@@ -1491,7 +1491,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.17 / X にそのまま載せられる MP4 で収録</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.18 / シートから消した音源が残らない</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -7983,7 +7983,7 @@ function sanitize(v){
     {const S=(x,n)=>String(x??'').slice(0,n),iso=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT/.test(x)?x.slice(0,30):'';
      if(Array.isArray(v.repertoire))out.repertoire=v.repertoire.filter(x=>x&&typeof x.title==='string'&&x.title).slice(0,3000).map(x=>({id:S(x.id,16)||Math.random().toString(36).slice(2,10),title:S(x.title,200),artist:S(x.artist,200),memo:S(x.memo,200),count:Math.max(0,Math.floor(Number(x.count)||0)),last:iso(x.last),...(()=>{const o={};
        const http=u=>{const t=S(u,500);return /^https?:\/\//i.test(t)?t:''};
-       if(Array.isArray(x.srcs))o.srcs=x.srcs.filter(y=>y&&typeof y==='object').slice(0,8).map(y=>({u:http(y.u),n:S(y.n,200),by:S(y.by,120),k:S(y.k,20),kind:S(y.kind,30),f:http(y.f),...(y.kk?{kk:S(y.kk,20)}:{}),...(y.ly?{ly:S(y.ly,10)}:{}),...(()=>{const p={};if(y.pv&&typeof y.pv==='object')for(const k of ['yt','mon','oth'])if(y.pv[k])p[k]=S(y.pv[k],10);return Object.keys(p).length?{pv:p}:{}})()})).filter(y=>y.u||y.n);
+       if(Array.isArray(x.srcs))o.srcs=x.srcs.filter(y=>y&&typeof y==='object').slice(0,8).map(y=>({u:http(y.u),n:S(y.n,200),by:S(y.by,120),k:S(y.k,20),kind:S(y.kind,30),f:http(y.f),...(y.sh===1?{sh:1}:{}),...(y.kk?{kk:S(y.kk,20)}:{}),...(y.ly?{ly:S(y.ly,10)}:{}),...(()=>{const p={};if(y.pv&&typeof y.pv==='object')for(const k of ['yt','mon','oth'])if(y.pv[k])p[k]=S(y.pv[k],10);return Object.keys(p).length?{pv:p}:{}})()})).filter(y=>y.u||y.n);
        if(x.useSrc)o.useSrc=S(x.useSrc,500);if(x.sk)o.sk=S(x.sk,420);if(x.w)o.w=S(x.w,200);if(x.tag)o.tag=S(x.tag,200);if(x.org)o.org=S(x.org,40);if(x.lu){const u=http(x.lu);if(u)o.lu=u}return o})()}));
      if(Array.isArray(v.singLog))out.singLog=v.singLog.filter(x=>x&&typeof x.title==='string'&&iso(x.t)).map(x=>{const o={id:S(x.id,16)||Math.random().toString(36).slice(2,10),t:iso(x.t),title:S(x.title,200),artist:S(x.artist,200),sess:S(x.sess,16),start:iso(x.start)||iso(x.t),off:Math.max(0,Math.floor(Number(x.off)||0)),prof:S(x.prof,40)};if(Number.isFinite(Number(x.off0)))o.off0=Math.max(0,Math.floor(Number(x.off0)));if(x.ts!==null&&x.ts!==undefined&&Number.isFinite(Number(x.ts)))o.ts=Math.max(0,Math.floor(Number(x.ts)));if(x.src)o.src=S(x.src,500);return o});
      if(Array.isArray(v.legacyVideos))out.legacyVideos=v.legacyVideos.filter(x=>x&&typeof x.id==='string'&&/^[a-z0-9]{1,16}$/.test(x.id)).slice(0,60).map(x=>({id:x.id,name:S(x.name,120)||'otonoha.mp4',size:Math.max(0,Number(x.size)||0),type:S(x.type,40),at:iso(x.at),missing:x.missing===true}));
@@ -9753,10 +9753,60 @@ const SB={
       if(Object.keys(pv).length)y.pv=pv;else delete y.pv;
       if(JSON.stringify(y.pv||{})!==was)n++;
       const ly=String(x.lyr||'').trim();if(ly&&y.ly!==ly){y.ly=ly.slice(0,10);n++}
-      const f=http(x.f);if(f&&y.f!==f){y.f=f;n++}
+      const f=http(x.f);if((y.f||'')!==f){if(f)y.f=f;else delete y.f;n++}
+      y.sh=1
     }
-    if(n){saveNow();renderRep();renderSet()}
-    return n
+    // 0.11.18：シートから消えた音源を、曲リストからも外す
+    const gone=sheetSrcSync(j.songs,j.srcs);
+    if(gone)toast('歌枠管理シートから消えた音源 '+gone+'件を、曲リストからも外しました',6000);
+    if(n||gone){saveNow();renderRep();renderSet()}
+    return n+gone
+  }
+
+  // ---- シートにある音源の中身を、シートに合わせる（同じ音源＝同じURLか同じ音源名）。合わせたら true
+  function sheetSrcUpdate(r,src){
+    if(!r||!Array.isArray(r.srcs))return false;
+    const y=r.srcs.find(x=>(src.u&&x.u===src.u)||(src.n&&x.n&&sbNorm(x.n)===sbNorm(src.n)));
+    if(!y)return false;
+    for(const k of ['u','n','by','k','kind','f','kk','ly']){
+      const v=String(src[k]||'');
+      if(v)y[k]=v;else if(k!=='u'&&k!=='n')delete y[k]
+    }
+    if(!y.u)y.u='';
+    y.sh=1;
+    return true
+  }
+  // ---- シートから消えた音源を外す（0.11.18）。シートを正とする。
+  // 外すのは、シートにある曲の音源のうち、シートから来たもの（sh の印、または シートにしかない「種類」「音源ファイル」の項目がある）で、
+  // いまのシートの音源タブにないもの。曲リストで手で足しただけの音源（シートに送っていないもの）は残す。
+  // 読めた音源が1件もないとき（読み違い・空のシート）は何もしない。外した数を返す
+  function sheetSrcSync(songs,srcs){
+    if(!Array.isArray(srcs)||!srcs.length)return 0;
+    const bySk=new Map();for(const r of repList())if(r.sk)bySk.set(r.sk,r);
+    const find=key=>{key=String(key||'').trim();if(!key)return null;if(bySk.has(key))return bySk.get(key);const i=key.lastIndexOf('／');return i>0?repFind(key.slice(0,i),key.slice(i+1)):repFind(key,'')};
+    const have=new Map(),sheetSongs=new Set();
+    for(const x of Array.isArray(songs)?songs:[]){const r=(x.k&&bySk.get(String(x.k)))||repFind(String(x.t||''),String(x.a||''));if(r)sheetSongs.add(r)}
+    for(const x of srcs){
+      const r=find(x.s);if(!r)continue;
+      sheetSongs.add(r);
+      if(!have.has(r))have.set(r,[]);
+      have.get(r).push({u:x.u?okeNorm(String(x.u))||'':'',n:sbNorm(String(x.n||''))})
+    }
+    let gone=0;
+    for(const r of sheetSongs){
+      if(!Array.isArray(r.srcs)||!r.srcs.length)continue;
+      const list=have.get(r)||[];
+      const keep=r.srcs.filter(y=>{
+        if(list.some(z=>(z.u&&y.u&&z.u===y.u)||(z.n&&y.n&&z.n===sbNorm(y.n)))){y.sh=1;return true}
+        if(y.sh||y.kind||y.f){gone++;return false}
+        return true
+      });
+      if(keep.length!==r.srcs.length){
+        r.srcs=keep;
+        if(r.useSrc&&!keep.some(y=>y.n===r.useSrc||y.u===r.useSrc))delete r.useSrc
+      }
+    }
+    return gone
   }
 
   // ---- 「カラオケ音源を探す」：シートの提供者タブにあって、まだ登録していないチャンネルを足す
@@ -11075,8 +11125,9 @@ const SHEET_GAS="/**\n * 配信処オトノハ ⇄ 歌枠管理シート（Apps 
 
   // ---- 読み込み（貼り付け・Apps Script 共通）
   // songs:[{t,a,w,k,g}]（g＝ラベル。シートに「ラベル」で始まる見出しの列があるときだけ）  srcs:[{s,n,kind,key,u,by,f}]
-  function sheetImport(songs,srcs){
-    const n={songs:0,srcs:0,newSongs:0,skip:0};
+  // sync＝Apps Script でシート全体を読んだとき：シートを正として、シートにある音源は中身を合わせ、シートから消えた音源は外す（0.11.18）
+  function sheetImport(songs,srcs,sync){
+    const n={songs:0,srcs:0,newSongs:0,skip:0,gone:0};
     const byKey=new Map();
     for(const r of repList())byKey.set(r.sk||r.title+'／'+r.artist,r);
     for(const x of songs||[]){
@@ -11095,8 +11146,11 @@ const SHEET_GAS="/**\n * 配信処オトノハ ⇄ 歌枠管理シート（Apps 
       if(!r&&key){const i=key.lastIndexOf('／');const t=i>0?key.slice(0,i):key,a=i>0?key.slice(i+1):'';const had=repFind(t,a);r=repAdd(t,a);if(r){if(!had)n.newSongs++;r.sk=key.slice(0,420);byKey.set(key,r)}}
       if(!r){n.skip++;continue}
       const u=x.u?okeNorm(x.u):'',f=/^https?:\/\//i.test(x.f||'')?String(x.f).slice(0,500):'';
-      if(srcAdd(r,{u:u||'',n:String(x.n||''),by:String(x.by||''),k:String(x.key||''),kind:String(x.kind||''),f,kk:String(x.kk||''),ly:String(x.ly||'')}))n.srcs++
+      const src={u:u||'',n:String(x.n||''),by:String(x.by||''),k:String(x.key||''),kind:String(x.kind||''),f,kk:String(x.kk||''),ly:String(x.ly||'')};
+      if(sync&&sheetSrcUpdate(r,src))continue;
+      if(srcAdd(r,src)){n.srcs++;if(sync)r.srcs[r.srcs.length-1].sh=1}
     }
+    if(sync)n.gone=sheetSrcSync(songs,srcs);
     saveNow();renderRep();renderSet();
     return n
   }
@@ -11130,7 +11184,7 @@ const SHEET_GAS="/**\n * 配信処オトノハ ⇄ 歌枠管理シート（Apps 
     throw Error('「曲」タブか「音源」タブの見出し（表示用曲名／音源名）が見つかりません。見出しの行からコピーしてください')
   }
   const sheetSay=(id,t)=>{const el=E(id);if(el)el.textContent=t};
-  const importText=n=>'曲 '+n.songs+'曲（新しく '+n.newSongs+'曲）・音源 '+n.srcs+'件を読み込みました'+(n.skip?'（読めなかった行 '+n.skip+'）':'');
+  const importText=n=>'曲 '+n.songs+'曲（新しく '+n.newSongs+'曲）・音源 '+n.srcs+'件を読み込みました'+(n.gone?'。シートから消えた音源 '+n.gone+'件を外しました':'')+(n.skip?'（読めなかった行 '+n.skip+'）':'');
   E('sheetPasteGo').onclick=()=>{
     try{
       const r=sheetPasteRead(E('sheetPaste').value),n=sheetImport(r.songs,r.srcs);
@@ -11181,7 +11235,7 @@ const SHEET_GAS="/**\n * 配信処オトノハ ⇄ 歌枠管理シート（Apps 
   };
   E('sheetRead').onclick=async()=>{
     sheetSay('sheetInfo','読み込んでいます…');
-    try{const j=await sheetCall('read');const n=sheetImport(j.songs,j.srcs);sheetSay('sheetInfo',importText(n));toast(importText(n),5000);if(typeof sheetWarm==='function')sheetWarm(true)}
+    try{const j=await sheetCall('read');const n=sheetImport(j.songs,j.srcs,true);sheetSay('sheetInfo',importText(n));toast(importText(n),5000);if(typeof sheetWarm==='function')sheetWarm(true)}
     catch(e){sheetSay('sheetInfo',e.message)}
   };
   E('sheetForget').onclick=e=>armed(e.currentTarget,'もう一度押すと、このブラウザからつなぎ先を消す',()=>{sheetLinkSet(null);renderSheet()});
