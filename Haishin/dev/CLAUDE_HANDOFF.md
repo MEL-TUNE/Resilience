@@ -596,3 +596,11 @@
 ## 2026-12-05 追記（STUDIO 0.11.21）
 
 - 作者の依頼：登録できる背景画像を各名義20枚までに。85-backgrounds.js BG_MAX=20、01-sanitize.js の bgs の slice(0,20)、index.html の見出し。名義×向きごとの数え方は変えていない。テスト t0135。
+
+## 2026-12-05 追記（STUDIO 0.11.22）
+
+- 作者の依頼：整理（未使用のタグ・コードを削除・整形、低スペック最優先）、低いフレームレートでも滑らかに、歌枠ノートを一目で分かるUIに。
+- 削除：index.html の emojiTabsModal・bgmTabsModal・textTabsModal と editEmojiTabs・editTextTabs・editBgmTabs（hidden のまま外す処理がなかった）、09-board.js の tabEditor、base.css の category-list・category-note・category-line・tab-move・rowflash。関数・CSS クラス・state の項目の静的な洗い出しでは、ほかの未使用なし。整形（字下げの全面的な書き直し）はしていない（差分が大きくなり壊れやすいため）。esbuild での縮小も、作者が書き出した HTML を ChatGPT に見せる流れがあるため入れていない。
+- 60-frame.js：fpsNow（実際のコマ数の移動平均、設定 fps が上限）、animMs(ms)＝max(ms, 4コマ)、hzCap(hz)＝min(hz, fpsNow/4, 下限1.5)。dt の上限 .08→.25（10fps で演出が遅れていた）。flapLen は 1.5コマ以上、まばたきは 1.2コマ以上。30-drawing.js：dtp 上限 .1→.25、talk hop/sway・iya に hzCap。81-mascots.js の跳ね、25-telop・26-deco・13-plays・24-topics・15-audience の出入りに animMs。
+- 歌枠ノート：index.html に sb-flow-box（使い方を畳む）、sbJump（#sbH1〜5 へ）、songCount、sb-tools（配信の前に／セトリ）、sb-legend。11-songbook.js：セトリに .sb-no、曲数、空のときボタン無効、曲リストは REP_PAGE=40 ずつ（探す言葉・並びが変わったら40に戻す）。studio.css にまとめて。
+- テスト：t0136。

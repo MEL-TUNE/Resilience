@@ -85,12 +85,12 @@
     const k=Math.min(W,H)/720;
     for(const t of telops){
       const el=now-t.at,c=telopColor(t.color),L=telopLay(t,now,k),fs=L.fs;
-      const out=Math.max(0,Math.min(1,(t.dur-el)/400));
+      const out=Math.max(0,Math.min(1,(t.dur-el)/animMs(400)));
       g.save();g.textAlign='center';g.textBaseline='middle';g.font=L.font;
       if(t.anim==='band'){
         const lh=fs*1.4,w=L.w,h=L.lines.length*lh+28*k;
         const y=t.pos==='top'?40*k:t.pos==='center'?(H-h)/2:H-70*k-h;
-        const inP=easeOut(Math.min(1,el/320));
+        const inP=easeOut(Math.min(1,el/animMs(320)));
         g.globalAlpha=Math.min(inP,out);
         g.translate((1-inP)*-W*.25,0);
         g.fillStyle=c.bg;g.beginPath();g.roundRect((W-w)/2,y,w,h,14*k);g.fill();
@@ -111,7 +111,7 @@
           const x=Math.max(hw+10*k,Math.min(W-hw-10*k,p.x*W)),y=Math.max(hh+10*k,Math.min(H-hh-10*k,p.y*H));
           const sc=f*(e<260?.3+.7*backOut(e/260):1);
           g.save();
-          g.globalAlpha=Math.min(1,e/120,Math.max(0,Math.min(1,(t.dur-e)/400)));
+          g.globalAlpha=Math.min(1,e/animMs(120),Math.max(0,Math.min(1,(t.dur-e)/animMs(400))));
           g.translate(x,y);g.rotate(p.r);g.scale(sc,sc);
           outlined(t,L.text,0,0,fs);
           g.restore()

@@ -150,7 +150,7 @@
     const acc=(typeof look!=='undefined'&&look.accent)||'#8a5a3b';
     // 文字の大きさ（0.11.7）：設定の「文字の大きさ」で拡大。見出しの札・名前の行を大きめに
     const ts=(state.cardScale||100)/100;
-    const a=Math.min(1,(performance.now()-tp.at)/220),w=Math.min(W*.9,940*k*Math.max(1,ts*.9)),pad=30*k;
+    const a=Math.min(1,(performance.now()-tp.at)/animMs(220)),w=Math.min(W*.9,940*k*Math.max(1,ts*.9)),pad=30*k;
     const fsL=25*k*ts,fsH=36*k*ts,fsB=25*k*ts,fsW=24*k*ts;
     g.save();g.globalAlpha=a;
     g.font=sceneFontCss(fsH,head);const hl=wrapLines(head,w-pad*2,3);

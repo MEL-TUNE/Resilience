@@ -168,7 +168,7 @@
   function drawSerif(k){
     const s=play.serif;
     if(!s)return;
-    const a=Math.min(1,(performance.now()-s.at)/220);
+    const a=Math.min(1,(performance.now()-s.at)/animMs(220));
     g.save();
     g.globalAlpha=a;
     // AI観客席のコメント欄が出ているときは、その列を避けて置く

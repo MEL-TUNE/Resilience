@@ -383,6 +383,8 @@
     if(sel)sel.onchange=()=>{state.okeDest=sel.value;save();renderSet();renderRep();renderGacha()};
     const b=E('songOpenAllBtn');if(b)b.onclick=openAllSetlist;
     {const c=E('songSrcCopy');if(c)c.onclick=()=>setlistSrcCopy('all')}
+    // 0.11.22：上の場所の案内。押すと、その見出しへ移る
+    {const j=E('sbJump');if(j)j.onclick=e=>{const b=e.target.closest('[data-jump]');if(b)E(b.dataset.jump)?.scrollIntoView({block:'start'})}}
     {const c=E('songChanCopy');if(c)c.onclick=()=>setlistSrcCopy('chan')}
     {const c=E('songUrlCopy');if(c)c.onclick=()=>setlistSrcCopy('url')}
     const g=E('sbGacha');if(g)g.addEventListener('toggle',()=>renderGacha());

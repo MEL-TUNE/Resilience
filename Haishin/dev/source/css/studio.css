@@ -582,14 +582,15 @@ body[data-studio-aspect="x34"] .stage-wrap{aspect-ratio:3/4!important;height:min
 .sb-list .sb-oke{width:8.8em;max-width:8.8em;flex:0 0 auto;text-align:left}
 .sb-list .sb-icon{width:2.5em;min-width:2.5em;padding:5px 0!important;text-align:center;flex:0 0 auto}
 ol.studio-setlist,ol.deck-setlist{container-type:inline-size}
-ol.studio-setlist.sb-list>li:not(.sb-empty):not(.sb-edit){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"sing name name" "okes okes acts";column-gap:8px;row-gap:6px;align-items:center}
+ol.studio-setlist.sb-list>li:not(.sb-empty):not(.sb-edit){display:grid;grid-template-columns:1.8em auto minmax(0,1fr) auto;grid-template-areas:"no sing name name" ". okes okes acts";column-gap:8px;row-gap:6px;align-items:center}
+ol.studio-setlist.sb-list>li>.sb-no{grid-area:no;text-align:center;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
 ol.studio-setlist.sb-list>li>.sb-sing{grid-area:sing}
 ol.studio-setlist.sb-list>li>.sb-name,ol.deck-setlist>li>.sb-name{grid-area:name;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 ol.studio-setlist.sb-list>li>.sb-okes,ol.deck-setlist>li>.sb-okes{grid-area:okes;display:flex;flex-wrap:nowrap;gap:6px;min-height:30px;max-width:none;overflow-x:auto;scrollbar-width:thin;order:0}
 ol.studio-setlist.sb-list>li>.sb-okes:empty,ol.deck-setlist>li>.sb-okes:empty{display:flex}
 ol.studio-setlist.sb-list>li>.sb-acts{grid-area:acts;margin-left:0;order:0}
 @container (min-width:760px){
-  ol.studio-setlist.sb-list>li:not(.sb-empty):not(.sb-edit){grid-template-columns:auto minmax(0,1fr) 24em auto;grid-template-areas:"sing name okes acts"}
+  ol.studio-setlist.sb-list>li:not(.sb-empty):not(.sb-edit){grid-template-columns:1.8em auto minmax(0,1fr) 24em auto;grid-template-areas:"no sing name okes acts"}
 }
 ol.deck-setlist>li:not(.sb-empty){display:grid;grid-template-columns:1.6em auto minmax(0,1fr);grid-template-areas:"no sing name" ". okes okes";column-gap:6px;row-gap:5px;align-items:center}
 ol.deck-setlist>li>.deck-set-no{grid-area:no}
@@ -602,3 +603,23 @@ ol.deck-setlist>li>.sb-sing{grid-area:sing}
 #studioCanvasLite{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 body[data-light] #studioCanvas{opacity:0}
 body[data-light] #studioCanvasLite{display:block}
+
+/* 0.11.22：歌枠ノートを一目で分かるように。上に場所の案内（押すとその場所へ）、使い方は畳む、セトリの下のボタンは「配信の前に」と「セトリ」に分ける */
+.sb-flow-box{margin:8px 0;border:1px dashed var(--a-p-45);border-radius:10px;padding:6px 12px}
+.sb-flow-box>summary{cursor:pointer;font-size:13px;font-weight:700}
+.sb-flow-box .sb-flow{margin:8px 0 4px}
+.sb-jump{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.sb-jump button{border:1px solid var(--a-p-45);border-radius:999px;padding:6px 12px;background:var(--hi);color:var(--ink);font-size:13px;cursor:pointer;min-height:34px}
+.sb-jump button b{color:var(--accent);font-weight:700}
+#studioSongs h3.kara-h{scroll-margin-top:calc(var(--side-h,0px) + 12px)}
+#studioSongs h3.kara-h small{font-size:12px;color:var(--muted);font-weight:400}
+.sb-tools{display:grid;gap:8px;margin:8px 0 4px}
+.sb-tool-group{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--a-p-20);border-radius:10px}
+.sb-tool-h{font-size:12px;font-weight:700;color:var(--muted)}
+.sb-tool-group .studio-row{margin:0}
+.sb-tool-group #songClear{margin-left:auto}
+@media (max-width:520px){.sb-tool-group{grid-template-columns:1fr}.sb-tool-group #songClear{margin-left:0}}
+.sb-legend{margin:4px 0 8px}
+.sb-legend>summary{cursor:pointer;font-size:12px;color:var(--muted)}
+.sb-list li.sb-more-row{justify-content:center;border-bottom:0;padding:10px 0}
+.sb-list li.sb-more-row button{padding:8px 18px;font-size:13px}

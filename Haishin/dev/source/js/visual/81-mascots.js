@@ -105,7 +105,7 @@
       else if(m.motion==='shake'){const s=Math.floor(t*11*sp);dx=(rnd(s+seed)-.5)*10*u*a;dy=(rnd(s+seed+.31)-.5)*6*u*a;rot=(rnd(s+seed+.67)-.5)*8*deg*a}
       const on=m.kind==='mini'?(state.speaker==='self'&&m.talk):(state.speaker===m.id&&m.talk),target=on?Math.max(talkEnv,mouth?.6:0):0,e0=mscEnv[m.id]||0,e1=e0+(target-e0)*Math.min(1,dtp*(target>e0?14:5));
       mscEnv[m.id]=e1;
-      if(e1>.01){dy-=e1*(5+Math.abs(Math.sin(t*TAU*4.2))*10)*u;rot+=Math.sin(t*TAU*4.2)*e1*3*deg}
+      if(e1>.01){const hz=hzCap(4.2);dy-=e1*(5+Math.abs(Math.sin(t*TAU*hz))*10)*u;rot+=Math.sin(t*TAU*hz)*e1*3*deg}
       const spc=avSprite(im,{x:0,y:0,w:im.width,h:im.height},f);
       const pvy=m.motion==='play'||m.motion==='walk'?h/2:0;
       g.save();g.translate(x+dx,y+dy+pvy);g.rotate(rot+(m.tilt||0)*deg);if(pvy)g.translate(0,-pvy);g.imageSmoothingEnabled=true;g.imageSmoothingQuality=state.light?'medium':'high';

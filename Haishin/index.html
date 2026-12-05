@@ -147,11 +147,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .actions-right{display:flex;gap:6px}
 .move-row{display:flex;gap:7px}
 .move-row button{flex:1}
-.category-list{display:grid;gap:7px}
-.category-line.moved input{animation:rowflash .7s ease-out}
-@keyframes rowflash{0%{background:var(--a-p-20);border-color:var(--a-p-88)}100%{background:var(--hi)}}
 @media(max-width:480px){
-  .section-help,.note,.take-meta,.category-note{font-size:11.5px;line-height:1.55}
+  .section-help,.note,.take-meta{font-size:11.5px;line-height:1.55}
   .chip{font-size:11.5px;padding:5px 10px}
   .meters .meter-row{font-size:11px}
   .bgm-tabs{gap:5px}
@@ -159,12 +156,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(pointer:coarse){
   input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px!important}
 }
-.category-line{display:grid!important;grid-template-columns:minmax(0,1fr) 40px 40px}
-.category-line input{width:100%}
-.category-line .tab-move{width:40px;padding:6px 0;font-size:14px;border-radius:9px}
-.category-line{display:flex;gap:6px}
-.category-line input{min-width:0;flex:1;border:1px solid var(--d-p-75);border-radius:9px;background:var(--hi);padding:8px}
-.category-note{font-size:10px;color:var(--i-p-75);line-height:1.5}
 .emoji-head-controls{display:flex;align-items:center;gap:5px}
 .ver{color:var(--i-p-60);font-size:10px}
 .btn.armed{background:var(--rec);border-color:var(--rec);color:var(--on-accent);font-weight:700}
@@ -1094,14 +1085,15 @@ body[data-studio-aspect="x34"] .stage-wrap{aspect-ratio:3/4!important;height:min
 .sb-list .sb-oke{width:8.8em;max-width:8.8em;flex:0 0 auto;text-align:left}
 .sb-list .sb-icon{width:2.5em;min-width:2.5em;padding:5px 0!important;text-align:center;flex:0 0 auto}
 ol.studio-setlist,ol.deck-setlist{container-type:inline-size}
-ol.studio-setlist.sb-list>li:not(.sb-empty):not(.sb-edit){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"sing name name" "okes okes acts";column-gap:8px;row-gap:6px;align-items:center}
+ol.studio-setlist.sb-list>li:not(.sb-empty):not(.sb-edit){display:grid;grid-template-columns:1.8em auto minmax(0,1fr) auto;grid-template-areas:"no sing name name" ". okes okes acts";column-gap:8px;row-gap:6px;align-items:center}
+ol.studio-setlist.sb-list>li>.sb-no{grid-area:no;text-align:center;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
 ol.studio-setlist.sb-list>li>.sb-sing{grid-area:sing}
 ol.studio-setlist.sb-list>li>.sb-name,ol.deck-setlist>li>.sb-name{grid-area:name;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 ol.studio-setlist.sb-list>li>.sb-okes,ol.deck-setlist>li>.sb-okes{grid-area:okes;display:flex;flex-wrap:nowrap;gap:6px;min-height:30px;max-width:none;overflow-x:auto;scrollbar-width:thin;order:0}
 ol.studio-setlist.sb-list>li>.sb-okes:empty,ol.deck-setlist>li>.sb-okes:empty{display:flex}
 ol.studio-setlist.sb-list>li>.sb-acts{grid-area:acts;margin-left:0;order:0}
 @container (min-width:760px){
-  ol.studio-setlist.sb-list>li:not(.sb-empty):not(.sb-edit){grid-template-columns:auto minmax(0,1fr) 24em auto;grid-template-areas:"sing name okes acts"}
+  ol.studio-setlist.sb-list>li:not(.sb-empty):not(.sb-edit){grid-template-columns:1.8em auto minmax(0,1fr) 24em auto;grid-template-areas:"no sing name okes acts"}
 }
 ol.deck-setlist>li:not(.sb-empty){display:grid;grid-template-columns:1.6em auto minmax(0,1fr);grid-template-areas:"no sing name" ". okes okes";column-gap:6px;row-gap:5px;align-items:center}
 ol.deck-setlist>li>.deck-set-no{grid-area:no}
@@ -1114,6 +1106,26 @@ ol.deck-setlist>li>.sb-sing{grid-area:sing}
 #studioCanvasLite{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 body[data-light] #studioCanvas{opacity:0}
 body[data-light] #studioCanvasLite{display:block}
+
+/* 0.11.22：歌枠ノートを一目で分かるように。上に場所の案内（押すとその場所へ）、使い方は畳む、セトリの下のボタンは「配信の前に」と「セトリ」に分ける */
+.sb-flow-box{margin:8px 0;border:1px dashed var(--a-p-45);border-radius:10px;padding:6px 12px}
+.sb-flow-box>summary{cursor:pointer;font-size:13px;font-weight:700}
+.sb-flow-box .sb-flow{margin:8px 0 4px}
+.sb-jump{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.sb-jump button{border:1px solid var(--a-p-45);border-radius:999px;padding:6px 12px;background:var(--hi);color:var(--ink);font-size:13px;cursor:pointer;min-height:34px}
+.sb-jump button b{color:var(--accent);font-weight:700}
+#studioSongs h3.kara-h{scroll-margin-top:calc(var(--side-h,0px) + 12px)}
+#studioSongs h3.kara-h small{font-size:12px;color:var(--muted);font-weight:400}
+.sb-tools{display:grid;gap:8px;margin:8px 0 4px}
+.sb-tool-group{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--a-p-20);border-radius:10px}
+.sb-tool-h{font-size:12px;font-weight:700;color:var(--muted)}
+.sb-tool-group .studio-row{margin:0}
+.sb-tool-group #songClear{margin-left:auto}
+@media (max-width:520px){.sb-tool-group{grid-template-columns:1fr}.sb-tool-group #songClear{margin-left:0}}
+.sb-legend{margin:4px 0 8px}
+.sb-legend>summary{cursor:pointer;font-size:12px;color:var(--muted)}
+.sb-list li.sb-more-row{justify-content:center;border-bottom:0;padding:10px 0}
+.sb-list li.sb-more-row button{padding:8px 18px;font-size:13px}
 
 </style>
 <style>
@@ -1490,7 +1502,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.21 / 背景画像を20枚まで</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.22 / 整理・低いコマ数でも滑らかに・歌枠ノートを見やすく</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1549,13 +1561,13 @@ lookPaint(look);
 <main class="shell in-workspace" id="boardShell"><div class="content"><div class="menu-heading"><span>音のお品書き</span><label class="pad-size">ボタンの大きさ<select id="padSize"><option value="s">小</option><option value="m">中</option><option value="l">大</option></select></label></div>
 <div data-panel="se" class="se-bgmbar" id="seBgmBar"><span class="se-bgm-name"><span aria-hidden="true">♪</span><span id="seBgmName">BGM：なし</span></span><button type="button" class="btn" id="seBgmStop">▶ 初期BGM</button><button type="button" class="btn" id="seBgmLow" title="BGMを小さくする／元の音量へ">小さく</button><button type="button" class="btn" id="seBgmFade" title="BGMをフェードアウト">フェード</button></div>
 
-<section data-panel="se" class="section"><div class="section-title"><h2>絵文字の効果音</h2><div class="emoji-head-controls"><button class="btn gold" type="button" id="editEmojiTabs" hidden>分類名編集</button></div></div><div class="bgm-tabs" id="emojiTabs" hidden></div><div class="emoji-grid" id="emojiGrid"></div><div class="play-mode-row"><label for="playMode">鳴っている途中でもう一度押したら</label><select id="playMode"><option value="restart">最初から鳴らす</option><option value="overlap">重ねて鳴らす</option></select></div><p class="section-help">空欄を押して登録。最後の行まで埋まると枠が1行増えます。登録後は長押し・右クリックで編集できます。</p></section>
-<section data-panel="se" class="section sec-join"><div class="section-title"><h2>文字の効果音</h2><button class="btn gold" type="button" id="editTextTabs" hidden>分類名編集</button></div><div class="bgm-tabs" id="textTabs" hidden></div><div class="text-grid" id="textGrid"></div><p class="section-help">空欄を押して登録。再度押すとフェードして停止します。最後の行まで埋まると枠が1行増えます。</p></section>
+<section data-panel="se" class="section"><div class="section-title"><h2>絵文字の効果音</h2><div class="emoji-head-controls"></div></div><div class="bgm-tabs" id="emojiTabs" hidden></div><div class="emoji-grid" id="emojiGrid"></div><div class="play-mode-row"><label for="playMode">鳴っている途中でもう一度押したら</label><select id="playMode"><option value="restart">最初から鳴らす</option><option value="overlap">重ねて鳴らす</option></select></div><p class="section-help">空欄を押して登録。最後の行まで埋まると枠が1行増えます。登録後は長押し・右クリックで編集できます。</p></section>
+<section data-panel="se" class="section sec-join"><div class="section-title"><h2>文字の効果音</h2></div><div class="bgm-tabs" id="textTabs" hidden></div><div class="text-grid" id="textGrid"></div><p class="section-help">空欄を押して登録。再度押すとフェードして停止します。最後の行まで埋まると枠が1行増えます。</p></section>
 <section data-panel="se" class="section sec-join"><div class="section-title"><h2>ボイス</h2></div><div class="bgm-tabs voice-tabs" id="voiceTabs" role="tablist" aria-label="ボイスの名義" hidden></div><div class="voice-grid" id="voiceGrid"></div><p class="section-help">空欄を押して画像と音声を登録。押すと再生、再生中にもう一度押すと停止します。登録後は長押し・右クリックで編集できます。</p></section>
 
 
 <section data-panel="bgm" class="section"><div class="section-title"><h2>環境音</h2></div><div class="text-grid env-grid" id="envGrid"></div><p class="section-help">雨・吹雪・街のざわめきなど。押すとループ再生、もう一度押すとフェードして止まります。BGMと同時に、いくつでも重ねられます。</p></section>
-<section data-panel="bgm" class="section"><div class="section-title"><h2>BGM</h2><button class="btn gold" id="editBgmTabs" hidden>分類名編集</button></div><div class="bgm-now-row"><div class="sound-now"><span aria-hidden="true">♪</span><span id="consoleBgmName">BGM：なし</span></div><button type="button" class="stop-btn" id="consoleBgmStop" disabled>▶ 初期BGM</button></div><div class="live-prog" id="liveProgSlot" aria-label="番組"><span class="live-prog-label">番組</span></div><div class="prog-bgm" id="progBgm"></div><div class="bgm-actions"><button class="btn" type="button" id="bgmLowBtn">BGMを小さくする</button><button class="btn" type="button" id="bgmFadeBtn">BGMをフェードアウト</button><span class="bgm-low-state" id="bgmLowState">通常の音量</span></div><div class="bgm-tabs" id="bgmTabs"></div><div class="bgm-list" id="bgmList"></div><p class="section-help">空欄を押して登録。タブは「標準」と名義ごとのタブです。名義専用のタブを開いているときに名義を切り替えると、その名義のタブに移ります。最後の行まで埋まると枠が1行増えます。選んだ曲は停止か別の曲を押すまでループします。曲名の長押し・右クリックで、名前・音量・並び順を編集できます。</p></section>
+<section data-panel="bgm" class="section"><div class="section-title"><h2>BGM</h2></div><div class="bgm-now-row"><div class="sound-now"><span aria-hidden="true">♪</span><span id="consoleBgmName">BGM：なし</span></div><button type="button" class="stop-btn" id="consoleBgmStop" disabled>▶ 初期BGM</button></div><div class="live-prog" id="liveProgSlot" aria-label="番組"><span class="live-prog-label">番組</span></div><div class="prog-bgm" id="progBgm"></div><div class="bgm-actions"><button class="btn" type="button" id="bgmLowBtn">BGMを小さくする</button><button class="btn" type="button" id="bgmFadeBtn">BGMをフェードアウト</button><span class="bgm-low-state" id="bgmLowState">通常の音量</span></div><div class="bgm-tabs" id="bgmTabs"></div><div class="bgm-list" id="bgmList"></div><p class="section-help">空欄を押して登録。タブは「標準」と名義ごとのタブです。名義専用のタブを開いているときに名義を切り替えると、その名義のタブに移ります。最後の行まで埋まると枠が1行増えます。選んだ曲は停止か別の曲を押すまでループします。曲名の長押し・右クリックで、名前・音量・並び順を編集できます。</p></section>
 <section data-panel="se" class="section telop-sec" id="telopSec"><div class="section-title"><h2>テロップ</h2></div>
 <div class="telop-type"><input id="telopIn" type="text" maxlength="80" placeholder="打ち込んで Enter で、配信画面に出す" enterkeyhint="send"><button type="button" class="btn primary" id="telopShow">出す</button></div>
 <div class="telop-grid" id="telopGrid"></div>
@@ -1750,19 +1762,19 @@ lookPaint(look);
 </details>
 </section>
 <section class="studio-card mode-section deck-panel" id="studioSongs" data-panel="songs" data-not="rec"><p class="studio-kicker">SONGBOOK / FIRST NOTES</p><h2>歌枠ノート</h2><div class="studio-row"><button id="songbookPop" type="button">歌枠ノートを別のタブで開く</button></div><p class="studio-note sb-away" id="songbookAway" hidden>歌枠ノートは別のタブで開いています。<button type="button" id="songbookReturn">この画面に戻す</button></p><div id="songbookHome"><div id="songbookCore">
-<ol class="sb-flow"><li><b>セトリ</b>：今日歌う曲。歌い始めに「♪ 歌い始め」を押す</li><li><b>本番</b>：歌唱の記録を始める・取り消す</li><li><b>曲リスト</b>：曲と、カラオケ音源のURLを登録しておく（ここからセトリへ入れる）</li><li><b>配信のあと</b>：概要欄（セトリ＋使用音源）をコピー。歌枠管理シートへも送れる</li><li><b>歌枠管理シート</b>：つなぐ・シートの曲や音源を直す</li></ol>
+<details class="sb-flow-box"><summary>歌枠ノートの使い方（5つの場所）</summary><ol class="sb-flow"><li><b>セトリ</b>：今日歌う曲。歌い始めに「♪ 歌い始め」を押す</li><li><b>本番</b>：歌唱の記録を始める・取り消す</li><li><b>曲リスト</b>：曲と、カラオケ音源のURLを登録しておく（ここからセトリへ入れる）</li><li><b>配信のあと</b>：概要欄（セトリ＋使用音源）をコピー。歌枠管理シートへも送れる</li><li><b>歌枠管理シート</b>：つなぐ・シートの曲や音源を直す</li></ol></details>
 <div class="sheet-bar" id="sheetBar"></div>
-<h3 class="kara-h">① セトリ（今日歌う予定）</h3>
+<nav class="sb-jump" id="sbJump" aria-label="歌枠ノートの場所"><button type="button" data-jump="sbH1">① セトリ <b id="sbJ1"></b></button><button type="button" data-jump="sbH2">② 本番</button><button type="button" data-jump="sbH3">③ 曲リスト <b id="sbJ3"></b></button><button type="button" data-jump="sbH4">④ 配信のあと</button><button type="button" data-jump="sbH5">⑤ シート</button></nav>
+<h3 class="kara-h" id="sbH1">① セトリ（今日歌う予定） <small id="songCount"></small></h3>
 <div class="studio-inline sb-dest"><label class="studio-field">配信先（使える音源の見分け）<select id="okeDest"><option value="">選ばない（すべての音源をそのまま出す）</option><option value="yt">YouTube</option><option value="iriam">IRIAM（収益化済み・JASRAC と NexTone に提携）</option><option value="l17">17LIVE（収益化済み・JASRAC だけに提携）</option></select></label></div>
 <p class="studio-mini" id="okeDestInfo" aria-live="polite"></p>
-<ol id="songList" class="studio-setlist sb-list"></ol><div class="studio-row"><button id="songOpenAllBtn" type="button" title="セトリの曲の YouTube の音源を、1曲に1つずつ新しいタブで開きます">▶ セトリの音源をまとめて開く</button><button id="songCopy" type="button">セトリをコピー</button><button id="songClear" type="button">セトリを空にする</button></div>
+<ol id="songList" class="studio-setlist sb-list"></ol><div class="sb-tools"><div class="sb-tool-group"><span class="sb-tool-h">配信の前に</span><div class="studio-row"><button id="songOpenAllBtn" type="button" title="セトリの曲の YouTube の音源を、1曲に1つずつ新しいタブで開きます">▶ セトリの音源をまとめて開く</button><button id="songSrcCopy" type="button" class="accent" title="セトリの曲で使う音源の動画URLと提供者（チャンネル）を、概要欄の「使用音源」と同じ書き方でコピーします。配信の前に、概要欄へ貼っておくときに">📋 使う音源とチャンネルをコピー</button><button id="songChanCopy" type="button" title="提供者（チャンネル）の名前と URL だけを、1行に1つ">チャンネルだけ</button><button id="songUrlCopy" type="button" title="音源の動画 URL だけを、1行に1つ">動画URLだけ</button></div></div><div class="sb-tool-group"><span class="sb-tool-h">セトリ</span><div class="studio-row"><button id="songCopy" type="button">セトリをコピー</button><button id="songClear" type="button">セトリを空にする</button></div></div></div>
 <div id="songOpenAll" class="sb-openall" hidden></div>
-<div class="studio-row sb-precopy"><button id="songSrcCopy" type="button" class="accent" title="セトリの曲で使う音源の動画URLと提供者（チャンネル）を、概要欄の「使用音源」と同じ書き方でコピーします。配信の前に、概要欄へ貼っておくときに">📋 使う音源とチャンネルをコピー</button><button id="songChanCopy" type="button" title="提供者（チャンネル）の名前と URL だけを、1行に1つ">チャンネルだけ</button><button id="songUrlCopy" type="button" title="音源の動画 URL だけを、1行に1つ">動画URLだけ</button></div>
 <p class="studio-mini" id="songSrcInfo" aria-live="polite"></p>
-<p class="studio-mini">音源のボタンは、提供者の略称で出します（歌枠管理シートの「提供者」タブの「略称」。空欄なら自動で短くします）。📁 は音源ファイル、🗒️ は歌詞ページ（シートの「歌詞ページのURL」が入っている曲だけ）です。ブラウザがポップアップを止めると「まとめて開く」は1件だけになり、開けなかった分はリンクの一覧で出ます。</p>
+<details class="sb-legend"><summary>ボタンの印の見方</summary><p class="studio-mini">音源のボタンは、提供者の略称で出します（歌枠管理シートの「提供者」タブの「略称」。空欄なら自動で短くします）。📁 は音源ファイル、🗒️ は歌詞ページ（シートの「歌詞ページのURL」が入っている曲だけ）です。ブラウザがポップアップを止めると「まとめて開く」は1件だけになり、開けなかった分はリンクの一覧で出ます。</p></details>
 <details class="sb-add sb-gacha" id="sbGacha"><summary>🎲 歌枠ガチャ（ラベルでしぼってランダムで1曲・ラベルから選出）</summary><div id="gachaBody" class="sb-gacha-body"></div></details>
-<h3 class="kara-h">② 本番：歌唱の記録</h3><div class="sb-sess-bar"><button id="singSessBtn" class="sb-sess-btn" type="button">● 歌唱の記録を始める</button><span id="singSessState" class="studio-state"></span></div><p class="studio-mini sb-now" id="singNow"></p><div class="studio-row sb-undo-row"><button id="singUndo" type="button" hidden>直前の記録を取り消す</button></div><p class="studio-note">OBSで配信・録画を始めたときに「歌唱の記録を始める」を押し、歌い始めるたびにセトリか曲リストの「♪ 歌い始め」を押すと、記録を始めてからの経過時間つきで残ります。押し忘れても、最初の「♪ 歌い始め」で記録が始まります。「▶」で開いた音源も一緒に残ります。</p>
-<h3 class="kara-h">③ 曲リスト <small id="repCount"></small></h3>
+<h3 class="kara-h" id="sbH2">② 本番：歌唱の記録</h3><div class="sb-sess-bar"><button id="singSessBtn" class="sb-sess-btn" type="button">● 歌唱の記録を始める</button><span id="singSessState" class="studio-state"></span></div><p class="studio-mini sb-now" id="singNow"></p><div class="studio-row sb-undo-row"><button id="singUndo" type="button" hidden>直前の記録を取り消す</button></div><p class="studio-note">OBSで配信・録画を始めたときに「歌唱の記録を始める」を押し、歌い始めるたびにセトリか曲リストの「♪ 歌い始め」を押すと、記録を始めてからの経過時間つきで残ります。押し忘れても、最初の「♪ 歌い始め」で記録が始まります。「▶」で開いた音源も一緒に残ります。</p>
+<h3 class="kara-h" id="sbH3">③ 曲リスト <small id="repCount"></small></h3>
 <div class="sb-find"><input id="repFilter" class="sb-filter" type="search" placeholder="曲名・アーティスト・音源・メモで探す" aria-label="曲リストを探す"><label class="studio-field sb-sort">並び<select id="repSort"><option value="recent">最近歌った順</option><option value="name">曲名順</option><option value="count">よく歌う順</option></select></label></div>
 <details class="sb-add" id="sbAdd"><summary>＋ 曲を登録する（曲名・アーティスト・作品名・ラベル・音源）</summary>
 <div class="studio-inline"><label class="studio-field">曲名<input id="songTitle" type="text" maxlength="200"></label><label class="studio-field">アーティスト<input id="songArtist" type="text" maxlength="200"></label></div>
@@ -1775,8 +1787,8 @@ lookPaint(look);
 <datalist id="provList"></datalist>
 </details>
 <ul id="repList" class="sb-list"></ul>
-<h3 class="kara-h">④ 配信のあと：これまでの記録（回ごと）</h3><div id="singLog"></div>
-<h3 class="kara-h">⑤ 歌枠管理シート</h3>
+<h3 class="kara-h" id="sbH4">④ 配信のあと：これまでの記録（回ごと）</h3><div id="singLog"></div>
+<h3 class="kara-h" id="sbH5">⑤ 歌枠管理シート</h3>
 <details class="sx-box" id="sxBox"><summary>📝 シートを直す（曲リストとそろえる・曲と音源・提供者・ラベル・変更の記録）</summary><div id="sxBody" class="sx-body"></div></details>
 <details class="sb-opts" id="sbSheet"><summary>🔗 歌枠管理シートとつなぐ（つなぎ先・はじめての手順・貼り付けで読み込む）</summary><div id="sheetBox">
 <p class="studio-note">歌枠管理シート（Googleスプレッドシート）とつなぐと、曲リストで足した曲・音源・ラベルがシートにも入り、配信のあとに配信ログへ送れます。つなぎ先は、端末ごと（パソコン・スマホ）に一度ずつ入れます。</p>
@@ -1785,7 +1797,7 @@ lookPaint(look);
 <p class="studio-mini" id="sheetInfo" aria-live="polite"></p>
 <p class="studio-mini">URLと合言葉は、このブラウザの中だけに保存します（設定ファイルや書き出しには入りません）。URLと合言葉を知っている人は誰でもシートを読み書きできるので、人に見せないでください。シートに書き込むのは手で入力する列だけで、自動で計算する列には書きません。</p>
 <h4 class="sb-h4">はじめてつなぐ・Apps Script のコードを入れ替える</h4>
-<p class="studio-mini">いまのコードは版5です（版4に、「提供者」タブの略称の列を足したもの。版4は、配信一覧の配信先・収益化・枠タイトル、オープニング・エンディングの行、同じ配信の送り直しを足した版）。版2〜版4をお使いなら、Apps Script のコードを全部置き換えて保存し、「デプロイ」→「デプロイを管理」→ 鉛筆の印 → バージョン「新バージョン」→「デプロイ」で入れ替えます（URLと合言葉はそのままです。合言葉の行は、いまの合言葉に直してから保存します）。版3のままでも、曲・音源の読み書きと、曲の行だけの配信ログは使えます。版4のままだと「略称」の列は読み込まれず、長いチャンネル名はオトノハが自動で短くして出します（シートに書いた略称を使うには版5が要ります）。</p>
+<p class="studio-mini">いまのコードは版6です（版5に、オトノハの曲リストで外した音源の行を「音源」タブから消す働きを足したもの。版5は、版4に「提供者」タブの略称の列を足したもの。版4は、配信一覧の配信先・収益化・枠タイトル、オープニング・エンディングの行、同じ配信の送り直しを足した版）。版2〜版5をお使いなら、Apps Script のコードを全部置き換えて保存し、「デプロイ」→「デプロイを管理」→ 鉛筆の印 → バージョン「新バージョン」→「デプロイ」で入れ替えます（URLと合言葉はそのままです。合言葉の行は、いまの合言葉に直してから保存します）。版3のままでも、曲・音源の読み書きと、曲の行だけの配信ログは使えます。版4のままだと「略称」の列は読み込まれず、長いチャンネル名はオトノハが自動で短くして出します（シートに書いた略称を使うには版5が要ります）。</p>
 <ol class="studio-mini sb-steps"><li>シートを開き、メニューの「拡張機能」→「Apps Script」を開きます。</li><li>下の「コードをコピー」で写したコードを、最初からあるコードと全部置き換えて貼り付けます。</li><li>コードの中の <code>ここに合言葉</code> を、自分だけの合言葉（英数字で12文字以上がおすすめ）に書き換えて保存します。</li><li>「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」、次のユーザーとして実行「自分」、アクセスできるユーザー「全員」でデプロイし、表示される許可の画面で許可します。</li><li>出てきた「ウェブアプリ」のURL（…/exec）と合言葉を、上に入れて「保存して確かめる」を押します。</li></ol>
 <div class="studio-row"><button type="button" id="sheetGasCopy">コードをコピー</button><button type="button" id="sheetGasSave">コードをファイルに保存</button></div>
 <h4 class="sb-h4">つながずに、貼り付けで読み込む</h4>
@@ -2125,9 +2137,6 @@ lookPaint(look);
 <input type="file" id="progCoverFile" accept="image/*" hidden>
 <div class="modal-back" id="soundModal"><form class="modal" id="soundForm"><h2 id="soundHeading">効果音の編集</h2><input type="hidden" id="soundId"><input type="hidden" id="soundType"><div class="field"><label for="labelInput" id="labelCaption">ボタン名</label><input id="labelInput" required><small id="labelHelp"></small></div><div class="field" id="voiceOwnerField" hidden><label for="voiceOwnerSel">入れる名義のタブ</label><select id="voiceOwnerSel"></select></div><div class="field" id="imageField" hidden><label for="imageFile">ボタンの画像</label><div class="filebox"><input id="imageFile" type="file" accept="image/*"><small id="currentImage"></small></div></div><div class="field"><label for="soundFile">音源ファイル</label><div class="filebox"><input id="soundFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac"><small id="currentSoundFile"></small></div></div><div class="field"><label for="soundVol">この効果音の音量：<span id="soundVolVal"></span></label><input id="soundVol" type="range" min="0" max="100"></div><div class="field"><label for="shortcutInput">ショートカット</label><input id="shortcutInput" readonly placeholder="ここを選んでキーを押す"><small>Escキーで解除。文字入力中はショートカットが作動しません。</small></div><div class="field"><label>並び順</label><div class="move-row"><button type="button" class="btn" id="movePrev">← 前へ</button><button type="button" class="btn" id="moveNext">次へ →</button></div></div><div class="modal-actions"><button type="button" class="btn danger" id="deleteSound">削除</button><div class="actions-right"><button type="button" class="btn" data-close="soundModal">キャンセル</button><button type="submit" class="btn primary">保存</button></div></div></form></div>
 <div class="modal-back" id="bgmModal"><form class="modal" id="bgmForm"><h2 id="bgmHeading">BGMの設定</h2><input type="hidden" id="bgmId"><div class="field"><label for="bgmNameInput">表示名</label><input id="bgmNameInput" maxlength="80" required placeholder="例：午後の喫茶店"></div><div class="field"><label for="bgmFile">音源ファイル</label><div class="filebox"><input id="bgmFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac"><small id="currentBgmFile"></small></div></div><div class="field"><label for="bgmVolModal">この曲の音量：<span id="bgmVolModalVal"></span></label><input id="bgmVolModal" type="range" min="0" max="100"></div><div class="field"><label for="bgmOwnerSel">入れる名義のタブ</label><select id="bgmOwnerSel"></select></div><div class="field"><label>並び順</label><div class="move-row"><button type="button" class="btn" id="bgmMovePrev">← 前へ</button><button type="button" class="btn" id="bgmMoveNext">次へ →</button></div></div><div class="modal-actions"><button type="button" class="btn danger" id="resetBgm">選択リセット</button><div class="actions-right"><button type="button" class="btn" data-close="bgmModal">キャンセル</button><button type="submit" class="btn gold">保存</button></div></div></form></div>
-<div class="modal-back" id="emojiTabsModal"><form class="modal" id="emojiTabsForm"><h2>絵文字SEのタブの編集</h2><p class="category-note">5つのタブ名と並び順を編集できます。↑↓で順番を入れ替えると、タブの中身も一緒に移動します。登録済みの効果音は各タブに残ります。</p><div class="category-list" id="emojiTabNames"></div><div class="modal-actions"><span></span><div class="actions-right"><button type="button" class="btn" data-close="emojiTabsModal">キャンセル</button><button type="submit" class="btn primary">保存</button></div></div></form></div>
-<div class="modal-back" id="bgmTabsModal"><form class="modal" id="bgmTabsForm"><h2>BGMのタブの編集</h2><p class="category-note">5つのタブ名と並び順を編集できます。↑↓で順番を入れ替えると、タブの中身も一緒に移動します。登録済みの曲は各タブに残ります。</p><div class="category-list" id="bgmTabNames"></div><div class="modal-actions"><span></span><div class="actions-right"><button type="button" class="btn" data-close="bgmTabsModal">キャンセル</button><button type="submit" class="btn primary">保存</button></div></div></form></div>
-<div class="modal-back" id="textTabsModal"><form class="modal" id="textTabsForm"><h2>文字SEのタブの編集</h2><p class="category-note">5つのタブ名と並び順を編集できます。↑↓で順番を入れ替えると、タブの中身も一緒に移動します。登録済みの効果音は各タブに残ります。</p><div class="category-list" id="textTabNames"></div><div class="modal-actions"><span></span><div class="actions-right"><button type="button" class="btn" data-close="textTabsModal">キャンセル</button><button type="submit" class="btn primary">保存</button></div></div></form></div>
 <div class="modal-back confirm-back" id="confirmModal"><div class="modal" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmText"><h2 id="confirmTitle">確認</h2><p id="confirmText" class="confirm-text"></p><div class="modal-actions"><span></span><div class="actions-right"><button type="button" class="btn" id="confirmNo">キャンセル</button><button type="button" class="btn danger" id="confirmYes">削除する</button></div></div></div></div>
 <input id="importFile" type="file" accept=".live,application/octet-stream" hidden><div class="notice" id="notice" role="status"></div>
 
@@ -6693,98 +6702,6 @@ $('#bgmTabs').onclick=e=>{
   }
 };
 
-function tabEditor(kind,label){
-  const k=kind.toLowerCase(),
-    key=k+'Tabs',
-    box=$('#'+k+'TabNames');
-
-  const syncBtns=()=>{
-    const rows=[...box.children];
-    rows.forEach((row,i)=>{
-      row.querySelector('[data-up]').disabled=i===0;
-      row.querySelector('[data-down]').disabled=i===rows.length-1;
-      row.querySelector('input').setAttribute('aria-label',(i+1)+'番目の'+label+'分類名')
-    })
-  };
-
-  $('#edit'+kind+'Tabs').onclick=()=>{
-    box.replaceChildren(...cfg[key].map((name,i)=>{
-      const row=document.createElement('div');
-      row.className='category-line';
-      row.dataset.orig=i;
-
-      const input=document.createElement('input');
-      input.value=name;
-      input.maxLength=20;
-
-      const up=document.createElement('button');
-      up.type='button';
-      up.className='btn tab-move';
-      up.dataset.up='1';
-      up.textContent='↑';
-      up.setAttribute('aria-label','上へ');
-
-      const down=document.createElement('button');
-      down.type='button';
-      down.className='btn tab-move';
-      down.dataset.down='1';
-      down.textContent='↓';
-      down.setAttribute('aria-label','下へ');
-
-      row.append(input,up,down);
-      return row
-    }));
-
-    syncBtns();
-    openModal(k+'TabsModal');
-  };
-
-  box.onclick=e=>{
-    const btn=e.target.closest('.tab-move');
-    if(!btn)return;
-    const row=btn.closest('.category-line');
-
-    if(btn.dataset.up&&row.previousElementSibling)box.insertBefore(row,row.previousElementSibling);
-  else if(btn.dataset.down&&row.nextElementSibling)box.insertBefore(row.nextElementSibling,row);
-
-    syncBtns();
-    row.classList.remove('moved');
-    void row.offsetWidth;
-    row.classList.add('moved');
-    row.scrollIntoView({block:'nearest'})
-  };
-
-  $('#'+k+'TabsForm').onsubmit=e=>{
-    e.preventDefault();
-
-    const rows=[...box.children],
-      names=rows.map(r=>r.querySelector('input').value.trim()),
-      order=rows.map(r=>+r.dataset.orig);
-
-    if(names.length!==TABS||names.some(x=>!x)||new Set(names).size!==TABS){
-      toast('分類名は空欄や重複を避けてください');
-      return
-    }
-
-    const newIndex=new Map(order.map((orig,pos)=>[orig,pos]));
-
-    const items=kind==='Bgm'?cfg.bgms:cfg.sounds.filter(x=>x.type===(kind==='Emoji'?'emoji':'text'));
-
-    for(const x of items)if(newIndex.has(x.tabIndex))x.tabIndex=newIndex.get(x.tabIndex);
-
-    if(kind==='Emoji')emojiTab=newIndex.get(emojiTab)??0;else if(kind==='Text')textTab=newIndex.get(textTab)??0;else bgmTab=newIndex.get(bgmTab)??0;
-
-    const moved=order.some((o,i)=>o!==i);
-    cfg[key]=names;
-    saveBoard();
-    closeModal(k+'TabsModal');
-    toast(label+(moved?'のタブの名前と順番を保存しました':'の分類名を保存しました'))
-  };
-}
-
-tabEditor('Emoji','絵文字SE');
-tabEditor('Text','文字SE');
-tabEditor('Bgm','BGM');
 
 $('#bgmList').onclick=e=>{
   const edit=e.target.closest('[data-edit-bgm]'),
@@ -9382,14 +9299,19 @@ const SB={
       const li=document.createElement('li');
       const ok=okeButtons(repFind(s.title,s.artist));
       li.classList.toggle('sb-many',ok.length>1);
-      li.append(rowBtn('♪ 歌い始め','sb-sing',()=>sing(s.title,s.artist),'この曲を歌い始めた時刻を記録します'),songSpan(s.title,s.artist),rowGroup('sb-okes',ok));
+      // 0.11.22：何曲目かを左に出す（並べ替えたときも、ひと目で順番が分かるように）
+      const no=document.createElement('span');no.className='sb-no';no.textContent=i+1;
+      li.append(no,rowBtn('♪ 歌い始め','sb-sing',()=>sing(s.title,s.artist),'この曲を歌い始めた時刻を記録します'),songSpan(s.title,s.artist),rowGroup('sb-okes',ok));
       li.append(rowGroup('sb-acts',[rowBtn('↑','',()=>{if(i>0){[state.songs[i-1],state.songs[i]]=[state.songs[i],state.songs[i-1]];save();renderSet()}}),
         rowBtn('↓','',()=>{if(i<state.songs.length-1){[state.songs[i+1],state.songs[i]]=[state.songs[i],state.songs[i+1]];save();renderSet()}}),
         rowBtn('外す','',()=>{state.songs.splice(i,1);save();renderSet()})]));
       SB.set.append(li)
     });
     if(!state.songs.length)SB.set.append(sbEmpty('li','セトリは空です。下の「③ 曲リスト」の「セトリへ」か、「＋ 曲を登録する」の「登録してセトリにも入れる」で追加できます'))
-    renderDeckSet();renderOkeDest();{const b=E('songOpenAllBtn');if(b)b.disabled=!state.songs.length}
+    renderDeckSet();renderOkeDest();
+    // 0.11.22：曲数（見出しと、上の場所の案内）。セトリが空のときは、配信の前のボタンを押せないように
+    {const n=state.songs.length,t=n?n+'曲':'';E('songCount').textContent=t;E('sbJ1').textContent=t;
+     for(const id of ['songOpenAllBtn','songSrcCopy','songChanCopy','songUrlCopy','songCopy','songClear']){const b=E(id);if(b)b.disabled=!n}}
   }
 
   // 本番の「🎲 企画」タブに出すセトリ（0.10.5）。セトリに曲があるか、歌唱を記録しているときだけ出す。
@@ -9490,15 +9412,24 @@ const SB={
     SB.rep.querySelector('.sb-empty')?.remove();
     SB.rep.prepend(repRow(s))
   }
+  const REP_PAGE=40;let repShown=REP_PAGE,repShownKey='';
   function renderRep(){
     const q=SB.repFilter.value.trim(),all=repList(),sort=state.repSort||'recent';
     E('repSort').value=sort;
     const byName=(a,b)=>a.title.localeCompare(b.title,'ja')||a.artist.localeCompare(b.artist,'ja');
     const list=all.filter(s=>repMatch(s,q)).sort(sort==='name'?byName:sort==='count'?(a,b)=>(b.count||0)-(a.count||0)||byName(a,b):(a,b)=>(b.last||'').localeCompare(a.last||'')||byName(a,b));
     SB.repCount.textContent=all.length+'曲'+(q?' のうち '+list.length+'曲':'');
+    E('sbJ3').textContent=all.length?all.length+'曲':'';
+    // 0.11.22：曲リストは最初に40曲だけ作り、「もっと見る」で40曲ずつ足す（数百曲の行を一度に作ると、低スペックのパソコンで重くなるため）。
+    // 探す言葉・並びを変えたら、また40曲から
+    const key=q+'\n'+sort;if(key!==repShownKey){repShownKey=key;repShown=REP_PAGE}
     repRows.clear();
-    SB.rep.replaceChildren(...list.slice(0,300).map(repRow));
-    if(list.length>300)SB.rep.append(sbEmpty('li','ほか'+(list.length-300)+'曲（探す欄で絞り込めます）'));
+    SB.rep.replaceChildren(...list.slice(0,repShown).map(repRow));
+    if(list.length>repShown){
+      const li=document.createElement('li');li.className='sb-more-row';
+      li.append(rowBtn('もっと見る（あと '+(list.length-repShown)+'曲）','',()=>{repShown+=REP_PAGE;renderRep()}),Object.assign(document.createElement('span'),{className:'studio-mini',textContent:'探す欄で絞り込むと、すぐ見つかります'}));
+      SB.rep.append(li)
+    }
     if(!all.length)SB.rep.append(sbEmpty('li','まだ曲が登録されていません。「＋ 曲を登録する」から曲名・アーティスト・音源のURLを入れるか、「歌枠管理シートとつなぐ」で読み込めます'));
     else if(!list.length)SB.rep.append(sbEmpty('li','見つかりませんでした'))
   }
@@ -10226,6 +10157,8 @@ const SB={
     if(sel)sel.onchange=()=>{state.okeDest=sel.value;save();renderSet();renderRep();renderGacha()};
     const b=E('songOpenAllBtn');if(b)b.onclick=openAllSetlist;
     {const c=E('songSrcCopy');if(c)c.onclick=()=>setlistSrcCopy('all')}
+    // 0.11.22：上の場所の案内。押すと、その見出しへ移る
+    {const j=E('sbJump');if(j)j.onclick=e=>{const b=e.target.closest('[data-jump]');if(b)E(b.dataset.jump)?.scrollIntoView({block:'start'})}}
     {const c=E('songChanCopy');if(c)c.onclick=()=>setlistSrcCopy('chan')}
     {const c=E('songUrlCopy');if(c)c.onclick=()=>setlistSrcCopy('url')}
     const g=E('sbGacha');if(g)g.addEventListener('toggle',()=>renderGacha());
@@ -10678,7 +10611,7 @@ const SERIF_MAX=100,LINE_MAX=300;
   function drawSerif(k){
     const s=play.serif;
     if(!s)return;
-    const a=Math.min(1,(performance.now()-s.at)/220);
+    const a=Math.min(1,(performance.now()-s.at)/animMs(220));
     g.save();
     g.globalAlpha=a;
     // AI観客席のコメント欄が出ているときは、その列を避けて置く
@@ -11100,7 +11033,7 @@ eventsには配信の出来事（歌い始めた曲、ルーレットの結果�
     let y=H-40*k;
     g.save();g.textBaseline='top';g.textAlign='left';
     for(let i=audOn.length-1;i>=0;i--){
-      const m=audOn[i],age=now-m.at,al=Math.min(1,age/250,(life-age)/600);
+      const m=audOn[i],age=now-m.at,al=Math.min(1,age/animMs(250),(life-age)/animMs(600));
       g.font=sceneFontCss(fs,m.text);
       const lines=wrapLines(m.text,w-pad*2,3),h=pad*1.6+fs*.9+lines.length*lh;
       y-=h+8*k;
@@ -13970,7 +13903,7 @@ const TOPIC_ST={cand:'候補',adopt:'採用・準備中',rec:'収録済み・未
     const acc=(typeof look!=='undefined'&&look.accent)||'#8a5a3b';
     // 文字の大きさ（0.11.7）：設定の「文字の大きさ」で拡大。見出しの札・名前の行を大きめに
     const ts=(state.cardScale||100)/100;
-    const a=Math.min(1,(performance.now()-tp.at)/220),w=Math.min(W*.9,940*k*Math.max(1,ts*.9)),pad=30*k;
+    const a=Math.min(1,(performance.now()-tp.at)/animMs(220)),w=Math.min(W*.9,940*k*Math.max(1,ts*.9)),pad=30*k;
     const fsL=25*k*ts,fsH=36*k*ts,fsB=25*k*ts,fsW=24*k*ts;
     g.save();g.globalAlpha=a;
     g.font=sceneFontCss(fsH,head);const hl=wrapLines(head,w-pad*2,3);
@@ -14275,12 +14208,12 @@ const TELOP_ANIM={band:'帯で出す（テロップ）',pop:'中央にどん',sc
     const k=Math.min(W,H)/720;
     for(const t of telops){
       const el=now-t.at,c=telopColor(t.color),L=telopLay(t,now,k),fs=L.fs;
-      const out=Math.max(0,Math.min(1,(t.dur-el)/400));
+      const out=Math.max(0,Math.min(1,(t.dur-el)/animMs(400)));
       g.save();g.textAlign='center';g.textBaseline='middle';g.font=L.font;
       if(t.anim==='band'){
         const lh=fs*1.4,w=L.w,h=L.lines.length*lh+28*k;
         const y=t.pos==='top'?40*k:t.pos==='center'?(H-h)/2:H-70*k-h;
-        const inP=easeOut(Math.min(1,el/320));
+        const inP=easeOut(Math.min(1,el/animMs(320)));
         g.globalAlpha=Math.min(inP,out);
         g.translate((1-inP)*-W*.25,0);
         g.fillStyle=c.bg;g.beginPath();g.roundRect((W-w)/2,y,w,h,14*k);g.fill();
@@ -14301,7 +14234,7 @@ const TELOP_ANIM={band:'帯で出す（テロップ）',pop:'中央にどん',sc
           const x=Math.max(hw+10*k,Math.min(W-hw-10*k,p.x*W)),y=Math.max(hh+10*k,Math.min(H-hh-10*k,p.y*H));
           const sc=f*(e<260?.3+.7*backOut(e/260):1);
           g.save();
-          g.globalAlpha=Math.min(1,e/120,Math.max(0,Math.min(1,(t.dur-e)/400)));
+          g.globalAlpha=Math.min(1,e/animMs(120),Math.max(0,Math.min(1,(t.dur-e)/animMs(400))));
           g.translate(x,y);g.rotate(p.r);g.scale(sc,sc);
           outlined(t,L.text,0,0,fs);
           g.restore()
@@ -14550,18 +14483,18 @@ const MANPU={sweat:{name:'汗',img:'deco-sweat'},spark:{name:'きらめき（笑
     for(const p of manpuParts){
       const e=now-p.at;if(e<0)continue;
       const {hu,cx0,cy0}=lay[p.kind];
-      const t=e/p.life,fade=p.up?1:Math.min(1,(p.life-e)/280);
-      g.save();g.globalAlpha=Math.min(1,e/120,fade);
+      const t=e/p.life,fade=p.up?1:Math.min(1,(p.life-e)/animMs(280));
+      g.save();g.globalAlpha=Math.min(1,e/animMs(120),fade);
       let lx,ly,rot=0;
       if(p.up){lx=cx0+p.hx*hu+Math.sin(e/300+p.ph)*hu*.07;ly=cy0-hu*.15-t*heartRun}
       else{
         // 頭の中心から、顔の外（頭の大きさの 0.75 倍くらい）へ。出るときに少し外へ動く
-        const r=hu*(.12+.62*(p.r+(p.out||0)*easeOut(Math.min(1,t*1.5))+.06*easeOut(Math.min(1,e/220))));
+        const r=hu*(.12+.62*(p.r+(p.out||0)*easeOut(Math.min(1,t*1.5))+.06*easeOut(Math.min(1,e/animMs(220)))));
         lx=cx0+Math.cos(p.a)*r;ly=cy0+Math.sin(p.a)*r;
         rot=p.a-Math.PI/2   // しずくの先（絵の上）を、頭の中心へ向ける
       }
       const c=at(lx,ly);
-      const size=Math.max(8,p.sz*hu)*(e<200?.4+.6*backOut(e/200):1)*(p.kind==='spark'?.88+.12*Math.sin(e/90+p.tw):1);
+      const size=Math.max(8,p.sz*hu)*(e<animMs(200)?.4+.6*backOut(e/animMs(200)):1)*(p.kind==='spark'?.88+.12*Math.sin(e/90+p.tw):1);
       g.translate(c.x,c.y);g.rotate(avHead.rot);
       {
         g.rotate(p.kind==='sweat'?rot:(p.rot||0));
@@ -14874,7 +14807,8 @@ let W=1280,
       S=Math.max(H*.2,Math.min(geo.h,H*1.15)),
       q=S/600;
 
-    const dtp=poseLast?Math.min(.1,Math.max(0,(now-poseLast)/1000)):0;
+    // 0.11.22：10fps より遅いときも動きが遅れないよう、上限を0.1秒から0.25秒に
+    const dtp=poseLast?Math.min(.25,Math.max(0,(now-poseLast)/1000)):0;
     poseLast=now;
 
     const ease=(v,to,tc)=>v+(to-v)*(1-Math.exp(-dtp/tc));
@@ -14961,7 +14895,7 @@ let W=1280,
     // いやいや：足もとを軸に、上半身を左右へ振る。左右の端で少しためてから戻る（規則的に見えないよう、速さと大きさをゆっくりずらす）
     if(mw.iya>.001){
       const kI=mk.iya*mw.iya;
-      iyaPh+=dtp*TAU*2.1*ms.iya*(1+.15*vnoise(t*1.3,.23));
+      iyaPh+=dtp*TAU*hzCap(2.1)*ms.iya*(1+.15*vnoise(t*1.3,.23));
       const env=.82+.18*vnoise(t*.9,.91),
         s=(Math.sin(iyaPh)+.16*Math.sin(3*iyaPh))/1.03;
       rot+=s*.042*env*kI;
@@ -14986,10 +14920,10 @@ let W=1280,
       if(c.mode==='single'){
         const a=Math.max(envS,popS*.5);
 
-        if(c.talk==='hop')dy-=a*10*q*k+(Math.sin(t*TAU*2.3)*.5+.5)*a*6*q*k;
+        if(c.talk==='hop')dy-=a*10*q*k+(Math.sin(t*TAU*hzCap(2.3))*.5+.5)*a*6*q*k;
    else if(c.talk==='sway'){
-          rot+=Math.sin(t*TAU*1.25)*a*9*q/arm*k;
-          dx+=Math.sin(t*TAU*1.25-.4)*a*5*q*k
+          rot+=Math.sin(t*TAU*hzCap(1.25))*a*9*q/arm*k;
+          dx+=Math.sin(t*TAU*hzCap(1.25)-.4)*a*5*q*k
         }
       }
     }
@@ -15972,10 +15906,18 @@ let frameToken=0,
 
   let previous=0,
     uiTick=0;
+  // ---- 低いフレームレートでも滑らかに見せるための物差し（0.11.22）
+  // fpsNow：いま実際に描けているコマ数（設定の fps と、描くのが追いつかないときの実際の速さの、低いほう）
+  let fpsNow=30;
+  // 現れる・消えるなどの短い動きは、少なくとも4コマぶんの長さにする（10fps で 120ms の動きは1コマで終わってしまい、ぱっと切り替わって見えるため）
+  function animMs(ms){return Math.max(ms,4000/fpsNow)}
+  // 揺れ・跳ねの速さは、1回の揺れに4コマ以上使える速さまでにする（速すぎる揺れは、低いコマ数ではがたついて見えるため）
+  function hzCap(hz){return Math.min(hz,Math.max(1.5,fpsNow/4))}
   const uiLast={};
   function flapLen(){
     const lo=state.flapMin,hi=Math.max(lo,state.flapMax);
-    return lo+Math.random()*(hi-lo)
+    // 口の開け閉めが1コマより短いと、開いた（閉じた）絵が一度も出ずに飛ぶ。少なくとも約1.5コマぶん続ける
+    return Math.max(lo+Math.random()*(hi-lo),1500/fpsNow)
   }
   function frame(){
     const now=performance.now();
@@ -15984,7 +15926,9 @@ let frameToken=0,
       scheduleFrame();
       return
     }
-    const dt=Math.min(.08,(now-previous)/1000||.016);
+    // 0.11.22：10fps（1コマ0.1秒）でも演出の進み方が遅れないよう、上限を0.08秒から0.25秒に（止まっていたあとの大きな飛びだけを防ぐ）
+    const dt=Math.min(.25,(now-previous)/1000||.016);
+    if(previous&&now-previous<500)fpsNow+=(Math.min(state.fps||30,1000/(now-previous))-fpsNow)*.1;
     previous=now;
     {
       const out=!!(outputWindow&&!outputWindow.closed);
@@ -16014,7 +15958,8 @@ let frameToken=0,
     else if(talking&&now>=flapNext){flapOpen=!flapOpen;flapNext=now+flapLen()}
     mouth=talking&&(state.mouthMode!=='flap'||flapOpen);
     if(now>nextBlink){
-      blinkUntil=now+130;
+      // まばたきも、低いコマ数で抜け落ちないよう、少なくとも約1.2コマ
+      blinkUntil=now+Math.max(130,1200/fpsNow);
       nextBlink=now+3000+Math.random()*3000
     }
     const blink=(state.blink&&now<blinkUntil)||(testing&&Math.sin(now/370)>.9);
@@ -17669,7 +17614,7 @@ let mscSel='',mscLast=0;const mscEnv={},mscRun={},mscPlay={},mscWalk={};
       else if(m.motion==='shake'){const s=Math.floor(t*11*sp);dx=(rnd(s+seed)-.5)*10*u*a;dy=(rnd(s+seed+.31)-.5)*6*u*a;rot=(rnd(s+seed+.67)-.5)*8*deg*a}
       const on=m.kind==='mini'?(state.speaker==='self'&&m.talk):(state.speaker===m.id&&m.talk),target=on?Math.max(talkEnv,mouth?.6:0):0,e0=mscEnv[m.id]||0,e1=e0+(target-e0)*Math.min(1,dtp*(target>e0?14:5));
       mscEnv[m.id]=e1;
-      if(e1>.01){dy-=e1*(5+Math.abs(Math.sin(t*TAU*4.2))*10)*u;rot+=Math.sin(t*TAU*4.2)*e1*3*deg}
+      if(e1>.01){const hz=hzCap(4.2);dy-=e1*(5+Math.abs(Math.sin(t*TAU*hz))*10)*u;rot+=Math.sin(t*TAU*hz)*e1*3*deg}
       const spc=avSprite(im,{x:0,y:0,w:im.width,h:im.height},f);
       const pvy=m.motion==='play'||m.motion==='walk'?h/2:0;
       g.save();g.translate(x+dx,y+dy+pvy);g.rotate(rot+(m.tilt||0)*deg);if(pvy)g.translate(0,-pvy);g.imageSmoothingEnabled=true;g.imageSmoothingQuality=state.light?'medium':'high';

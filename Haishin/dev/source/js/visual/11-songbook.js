@@ -319,14 +319,19 @@
       const li=document.createElement('li');
       const ok=okeButtons(repFind(s.title,s.artist));
       li.classList.toggle('sb-many',ok.length>1);
-      li.append(rowBtn('♪ 歌い始め','sb-sing',()=>sing(s.title,s.artist),'この曲を歌い始めた時刻を記録します'),songSpan(s.title,s.artist),rowGroup('sb-okes',ok));
+      // 0.11.22：何曲目かを左に出す（並べ替えたときも、ひと目で順番が分かるように）
+      const no=document.createElement('span');no.className='sb-no';no.textContent=i+1;
+      li.append(no,rowBtn('♪ 歌い始め','sb-sing',()=>sing(s.title,s.artist),'この曲を歌い始めた時刻を記録します'),songSpan(s.title,s.artist),rowGroup('sb-okes',ok));
       li.append(rowGroup('sb-acts',[rowBtn('↑','',()=>{if(i>0){[state.songs[i-1],state.songs[i]]=[state.songs[i],state.songs[i-1]];save();renderSet()}}),
         rowBtn('↓','',()=>{if(i<state.songs.length-1){[state.songs[i+1],state.songs[i]]=[state.songs[i],state.songs[i+1]];save();renderSet()}}),
         rowBtn('外す','',()=>{state.songs.splice(i,1);save();renderSet()})]));
       SB.set.append(li)
     });
     if(!state.songs.length)SB.set.append(sbEmpty('li','セトリは空です。下の「③ 曲リスト」の「セトリへ」か、「＋ 曲を登録する」の「登録してセトリにも入れる」で追加できます'))
-    renderDeckSet();renderOkeDest();{const b=E('songOpenAllBtn');if(b)b.disabled=!state.songs.length}
+    renderDeckSet();renderOkeDest();
+    // 0.11.22：曲数（見出しと、上の場所の案内）。セトリが空のときは、配信の前のボタンを押せないように
+    {const n=state.songs.length,t=n?n+'曲':'';E('songCount').textContent=t;E('sbJ1').textContent=t;
+     for(const id of ['songOpenAllBtn','songSrcCopy','songChanCopy','songUrlCopy','songCopy','songClear']){const b=E(id);if(b)b.disabled=!n}}
   }
 
   // 本番の「🎲 企画」タブに出すセトリ（0.10.5）。セトリに曲があるか、歌唱を記録しているときだけ出す。
@@ -427,15 +432,24 @@
     SB.rep.querySelector('.sb-empty')?.remove();
     SB.rep.prepend(repRow(s))
   }
+  const REP_PAGE=40;let repShown=REP_PAGE,repShownKey='';
   function renderRep(){
     const q=SB.repFilter.value.trim(),all=repList(),sort=state.repSort||'recent';
     E('repSort').value=sort;
     const byName=(a,b)=>a.title.localeCompare(b.title,'ja')||a.artist.localeCompare(b.artist,'ja');
     const list=all.filter(s=>repMatch(s,q)).sort(sort==='name'?byName:sort==='count'?(a,b)=>(b.count||0)-(a.count||0)||byName(a,b):(a,b)=>(b.last||'').localeCompare(a.last||'')||byName(a,b));
     SB.repCount.textContent=all.length+'曲'+(q?' のうち '+list.length+'曲':'');
+    E('sbJ3').textContent=all.length?all.length+'曲':'';
+    // 0.11.22：曲リストは最初に40曲だけ作り、「もっと見る」で40曲ずつ足す（数百曲の行を一度に作ると、低スペックのパソコンで重くなるため）。
+    // 探す言葉・並びを変えたら、また40曲から
+    const key=q+'\n'+sort;if(key!==repShownKey){repShownKey=key;repShown=REP_PAGE}
     repRows.clear();
-    SB.rep.replaceChildren(...list.slice(0,300).map(repRow));
-    if(list.length>300)SB.rep.append(sbEmpty('li','ほか'+(list.length-300)+'曲（探す欄で絞り込めます）'));
+    SB.rep.replaceChildren(...list.slice(0,repShown).map(repRow));
+    if(list.length>repShown){
+      const li=document.createElement('li');li.className='sb-more-row';
+      li.append(rowBtn('もっと見る（あと '+(list.length-repShown)+'曲）','',()=>{repShown+=REP_PAGE;renderRep()}),Object.assign(document.createElement('span'),{className:'studio-mini',textContent:'探す欄で絞り込むと、すぐ見つかります'}));
+      SB.rep.append(li)
+    }
     if(!all.length)SB.rep.append(sbEmpty('li','まだ曲が登録されていません。「＋ 曲を登録する」から曲名・アーティスト・音源のURLを入れるか、「歌枠管理シートとつなぐ」で読み込めます'));
     else if(!list.length)SB.rep.append(sbEmpty('li','見つかりませんでした'))
   }
