@@ -568,3 +568,12 @@
 - m4Probe(w,h,bitrate,fps,allowHw)：AAC と H.264 の isConfigSupported。61-capture.js で vidEngine が auto／xmp4 のとき収録開始時に await。auto の Android は prefer-software だけ。使えなければ従来（Android は VP9 WebM、ほかは MediaRecorder）。xmp4 で使えないときは理由を toast。
 - テスト t0131：デスクトップ Linux の Chromium に AAC の圧縮部品がないため、本物の ffmpeg で作った AAC（LC・48k・2ch）のコマを出す AudioEncoder のまね（m4/fakeaac.js・m4/aac.json）を入れ、映像は本物の H.264。ffprobe／ffmpeg で h264・aac LC・長さ・ftyp,moov,mdat（moof なし）・最後まで読めることを確認。取り戻し、AAC なし、obs も。
 - 未確認：実機（Windows・Mac・Android の Chrome、Safari 26+）の AAC・H.264 部品での収録。Galaxy でソフトウェアの H.264 が使えるか。出力の色の範囲が full（ffprobe で yuvj420p）になる件は、この環境の H.264 部品のふるまいで、X での扱いは未確認。
+
+## 2026-12-05 追記（STUDIO 0.11.18）
+
+- 作者の報告：歌枠管理シートの音源タブから歌っちゃ王の購入音源を消したのに、オトノハに出続ける（曲リストで消して YouTube を登録し直しても戻る）。シートの音源タブには、歌っちゃ王の「購入音源」の行はもうない（Hiro様の購入音源 11行・依頼制作 3行は残っている）ことを確かめた。
+- 原因：sheetImport は srcAdd（足すだけ・空の項目だけ埋める）で、シートから消えた音源を外さず、直した値も入れなかった。sheetDetailApply も f を空にしなかった。
+- 11g-songdest.js：sheetSrcSync(songs,srcs)（シートにある曲の音源のうち、sh の印か kind・f のある＝シートから来た音源で、いまのシートにないものを外す。srcs が空なら何もしない）、sheetSrcUpdate（同じ音源の中身をシートに合わせる）。sheetDetailApply（起動後の sheetWarm）でも sheetSrcSync、f を空にもする。シートと照合できた音源に sh:1。
+- 19-sheet.js：sheetImport(songs,srcs,sync)。「シートから読み込む」（op=read）は sync。貼り付けの読み込みは従来どおり足すだけ。
+- 01-sanitize.js：音源の sh:1 を残す。
+- テスト：t0132（11件）。
