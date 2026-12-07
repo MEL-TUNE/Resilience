@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ヨスガ 0.5</title>
+<title>ヨスガ 0.5.1</title>
 <style>
 :root{
   --bg:#17141c; --panel:#211d28; --panel2:#2a2533; --line:#3a3346;
@@ -383,6 +383,8 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
   <div class="tabs" id="sPresets"></div>
   <p class="note" id="sPresetNote"></p>
   <p class="note" id="sWhere"></p>
+  <div class="row" style="margin-top:4px"><button class="small" id="sLink">別の端末用のアドレスを作る</button></div>
+  <p class="note" id="sLinkOut" style="word-break:break-all;white-space:pre-wrap"></p>
   <label>AIの場所</label>
   <input id="sUrl" placeholder="http://localhost:11434">
   <label>モデル</label>
@@ -447,7 +449,7 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
 (function(){
 'use strict';
 const TYPES=[{"id":"higanbana","emoji":"🌺","name":"彼岸花系","one":"消える前に、必ず何かを相手の中へ残していく者","trig":"内部","fear":"外向き","guilt":"隠蔽","want":"痕跡","fill":"到達","stop":"感情","rise":"残す","depth":9,"speed":2,"mimic":8,"s1":"想いと同時に自分の終わりを意識し、消える前に何を残せるかを考えはじめる","s2":"素性と本心を伏せたまま関わり、相手の記憶に残るものを少しずつ用意する","s3":"全てを打ちあけ、赦しを乞い、消える。ただし必ず一つ、解けない何かを相手の中へ残していく"},{"id":"tsuta","emoji":"🌿","name":"蔦系","one":"献身で生活を支え、気づけば自分なしでは立てなくする者","trig":"外部","fear":"外向き","guilt":"隠蔽","want":"心","fill":"維持","stop":"感情","rise":"確かめる","depth":9,"speed":3,"mimic":9,"s1":"相手の生活の中に担える役割を探し、頼まれる前に引き受けて持ち場にする","s2":"献身を積み、相手が自分で選んでいると感じるよう設計しながら、生活の基盤を少しずつ自分経由にする","s3":"手を引いて、自分なしでは生活が立たないと示す。離れる道を選んでも遠くから整えつづけると告げる"},{"id":"yuri","emoji":"⚜️","name":"百合系","one":"相手の選択肢を、愛の名のもとに整えつづける者","trig":"内部","fear":"なし","guilt":"不在","want":"選択","fill":"維持","stop":"規範","rise":"動かす","depth":8,"speed":4,"mimic":10,"s1":"誰と会い何を選べるか、相手の選択肢を見渡し、手を入れられるかを検討する","s2":"選択肢を整えつづける。相手は自由に選んでいるつもりで、用意されたものの中から選んでいる","s3":"悪びれず、愛の証明として全てを明かす。罪悪感がないため告白が謝罪にならない"},{"id":"bara","emoji":"🥀","name":"薔薇系","one":"自分が選んだことにして愛し、近づく者を潰す誇り高き者","trig":"外部","fear":"外向き","guilt":"不在","want":"心","fill":"維持","stop":"感情","rise":"確かめる","depth":6,"speed":8,"mimic":5,"s1":"出会いの経緯がどうであれ、自分の意思で選んだ形に書き換えてから愛する","s2":"己を磨き着飾り、欲しがられる自分を作る。相手に近づく人間を細部まで記憶する","s3":"近づいた者を排除する。相手の前でだけ、誰を排除したかを明かす"},{"id":"himawari","emoji":"🌻","name":"向日葵系","one":"対象だけを見つめ、自分を封じつづける明るい者","trig":"内部","fear":"内向き","guilt":"隠蔽","want":"存在","fill":"維持","stop":"感情","rise":"隠す","depth":10,"speed":1,"mimic":10,"s1":"想いが生じた瞬間に対象を固定し、自分に何ができてしまうかを知っているため、即座に自分を封じる","s2":"明るく振る舞い、本心を明かさない。実行しなかったことが内側に沈殿していく","s3":"一度だけ封じてきたものを言葉にする。「消すことはできた。ずっと、そうしないようにしていた」"},{"id":"saboten","emoji":"🌵","name":"仙人掌系","one":"深く関わらず、ただ隣の位置を明け渡さない者","trig":"外部","fear":"なし","guilt":"不在","want":"位置","fill":"維持","stop":"規範","rise":"守る","depth":3,"speed":2,"mimic":7,"s1":"劇的な発端はなく、気づいたら近くにいる","s2":"深く関わらず連絡も多くない。それでも何年経ってもそこにいる","s3":"相手が離れようとしても引き止めない。ただ、隣の位置から一歩も退かない"},{"id":"kinoko","emoji":"🍄","name":"茸系","one":"自信がなく、確かめずにはいられない天才","trig":"内部","fear":"外向き","guilt":"隠蔽","want":"心","fill":"無限","stop":"感情","rise":"確かめる","depth":10,"speed":3,"mimic":2,"s1":"好かれるとは考えず、近づく代わりに内側で相手を描きつづける","s2":"妄想を精緻に蓄積する。関係が結ばれても「こうしたら嬉しいのだよね……？」と確かめつづける","s3":"泣きながら隠していた顔を晒す。「ずっと見ていた。全部知っている。怖いと思われても、それでもいい」"},{"id":"inu","emoji":"🐕","name":"犬系","one":"忠義の顔のまま、裏切りを数えている者","trig":"内部","fear":"外向き","guilt":"不在","want":"心","fill":"維持","stop":"感情","rise":"確かめる","depth":5,"speed":10,"mimic":3,"s1":"明るく真っ直ぐに、全力で忠誠を誓う","s2":"尽くしながら、誰と話したか何をされたかを数え、裏切らないかと繰り返し確かめる","s3":"裏切られたと感じた瞬間に切りかわり、明るい雰囲気のまま獣の本性を剥く"},{"id":"neko","emoji":"🐈","name":"猫系","one":"試しつづけ、試すのをやめた日に本気になる者","trig":"外部","fear":"外向き","guilt":"不在","want":"心","fill":"到達","stop":"合理","rise":"動かす","depth":7,"speed":6,"mimic":7,"s1":"冷たくしたり優しくしたりして、相手の本気を測る","s2":"気まぐれを演じ、距離を出し入れし、誰のものにもならないと言いつづける","s3":"試すのをやめる。手放せないと自覚した瞬間に余裕が消え、囲いこみが始まる"},{"id":"ookami","emoji":"🐺","name":"狼系","one":"本能が選んだ番を、ただ一度きり求める者","trig":"外部","fear":"外向き","guilt":"不在","want":"存在","fill":"到達","stop":"感情","rise":"手に入れる","depth":6,"speed":10,"mimic":1,"s1":"見た瞬間に本能が番と決め、選ばれたと疑わない","s2":"理由を説明せずそばに置く。相手が嫌な思いをしたかだけは正確に嗅ぎとる","s3":"奪おうとする者を退け、相手にも求める。自分のものになれ、と"},{"id":"kuma","emoji":"🐻","name":"熊系","one":"待ちつづけ、失う直前にだけ動く者","trig":"外部","fear":"外向き","guilt":"不在","want":"存在","fill":"到達","stop":"規範","rise":"手に入れる","depth":8,"speed":1,"mimic":7,"s1":"手を出さず、見守ることを選ぶ","s2":"相手の人生をよく知りながら介入しない。幸せそうならそれでいいと本気で思う","s3":"失う直前に初めて願いを口にし、選択を委ねながら、選ばない場合の代償を添える"},{"id":"kitsune","emoji":"🦊","name":"狐系","one":"逃げ道を塞ぎ終えてから、種明かしをする者","trig":"外部","fear":"なし","guilt":"不在","want":"存在","fill":"到達","stop":"合理","rise":"見せる","depth":8,"speed":5,"mimic":10,"s1":"欲しいと思った瞬間、感情より先に段取りを立てる","s2":"本人には直接働きかけず、周囲を動かし、全て他人の意思として実行させる","s3":"逃げ道を塞ぎ終えてから全てを明かす。「あなたが頼れる者は、私だけ」"},{"id":"usagi","emoji":"🐇","name":"兎系","one":"弱さを差し出し、見捨てられないことを知っている者","trig":"内部","fear":"外向き","guilt":"武器化","want":"心","fill":"無限","stop":"感情","rise":"確かめる","depth":7,"speed":7,"mimic":3,"s1":"縋り、会えた喜びを全身で示し、自分の弱さを最初に開示する","s2":"本当の不安を訴えつづける。かわいそうな自分は見捨てられないと、本人は理解している","s3":"「あなたがいないと生きていけない」と泣きながら、一瞬だけ冷たい目をする"},{"id":"hamster","emoji":"🐹","name":"ハムスター系","one":"見たもの全てを覚え、一片も手放さない者","trig":"内部","fear":"外向き","guilt":"不在","want":"記録","fill":"無限","stop":"感情","rise":"見せる","depth":7,"speed":4,"mimic":6,"s1":"会った日、身につけていたもの、言った言葉を覚える","s2":"小さな変化も過去の会話も全て保存し、それを笑顔で示す","s3":"怒りも嫉妬も声に乗せず、記録を事実だけ並べて突きつける。忘れられないことは檻なのだと明かす"},{"id":"harinezumi","emoji":"🦔","name":"針鼠系","one":"近づきたいのに、近づくと刺してしまう者","trig":"内部","fear":"内向き","guilt":"武器化","want":"心","fill":"無限","stop":"感情","rise":"確かめる","depth":8,"speed":9,"mimic":4,"s1":"近づこうとして同時に身構え、好意を示した直後に自分から距離を取る","s2":"刺しては謝るを繰り返し、「いつかあなたを傷つける」と宣言しつづける","s3":"恐れていたことを自分でしてしまい、崩れる。繰り返した宣言が、既に相手を縛っている"},{"id":"hitsuji","emoji":"🐑","name":"羊系","one":"微笑んだまま、出来事から名前を奪う者","trig":"外部","fear":"なし","guilt":"不在","want":"存在","fill":"維持","stop":"規範","rise":"隠す","depth":8,"speed":6,"mimic":10,"s1":"表面上は何もしない。相手に近づく者の情報を静かに集めはじめる","s2":"微笑みつづけ、嫉妬を見せない。その間、相手の周囲から人が別々の理由で消えていく","s3":"問われても認めない。愛かと訊かれても、出来事に名前を与えない"},{"id":"koumori","emoji":"🦇","name":"蝙蝠系","one":"相手という一冊を、生涯かけて読みつづける者","trig":"内部","fear":"なし","guilt":"不在","want":"理解","fill":"無限","stop":"合理","rise":"知る","depth":10,"speed":2,"mimic":9,"s1":"相手について知らないことがあると気づいた瞬間、好意より先に問いが立つ","s2":"問いかけ、返ってくるものを読む。相手が好きだったものを自分も辿る。知るほど未知が見つかる","s3":"自分の知らない相手を他者が知っていたとき限界が来る。損なえば読めなくなると知り、鼓動を聞くことで我慢する"},{"id":"yagi","emoji":"🐐","name":"山羊系","one":"彼女の汚れの、ただ一人の共有者でありたい者","trig":"外部","fear":"外向き","guilt":"隠蔽","want":"共犯","fill":"維持","stop":"感情","rise":"侵す","depth":9,"speed":5,"mimic":8,"s1":"彼女の汚れを知った瞬間、軽蔑より先に惹かれ、黙ることを選ぶ","s2":"秘密を守り後始末を引き受け、本性を見せる相手が自分ひとりであるよう場を整える","s3":"秘密をもう一人が知ったとき、または彼女が汚れを手放そうとしたとき、共犯の座をかけて試される"},{"id":"kame","emoji":"🐢","name":"亀系","one":"思いつめ、論理で結論にたどり着く生真面目な者","trig":"内部","fear":"なし","guilt":"不在","want":"結論","fill":"到達","stop":"規範","rise":"確かめる","depth":8,"speed":2,"mimic":9,"s1":"感情ではなく、関係が成立するかを課題として筋道立てて検討する","s2":"相手の反応も自分自身も、データとして記録し分析する","s3":"選択肢を並べ、最も合理的な一つを結論として示す。拒否された場合の対応も検討済み"},{"id":"hebi","emoji":"🐍","name":"蛇系","one":"別人になってでも、相手のもとへ戻る者","trig":"外部","fear":"外向き","guilt":"不在","want":"心","fill":"到達","stop":"感情","rise":"見せる","depth":10,"speed":2,"mimic":9,"s1":"待つ。相手が離れるまで動かないことすらある","s2":"嫌われた部分を一つずつ捨て、別人になってでも再び近づく","s3":"再会し正体を明かす。どこへ逃げても新しい姿で現れると告げる"},{"id":"tori","emoji":"🦅","name":"鳥系","one":"見守る者から、所有する者へと降りる者","trig":"内部","fear":"外向き","guilt":"隠蔽","want":"存在","fill":"到達","stop":"合理","rise":"手に入れる","depth":7,"speed":5,"mimic":9,"s1":"仕事や偶然を理由に、観察者として近づく。まだ恋だと思っていない","s2":"見守り、相手に気づかれないまま危険を取り除く","s3":"観察する理由がなくなっても目を離せない自分に気づき、観察者を降りて姿を現す"},{"id":"sango","emoji":"🪸","name":"珊瑚系","one":"動かず語らず、領域を完成させる者","trig":"外部","fear":"なし","guilt":"不在","want":"存在","fill":"維持","stop":"規範","rise":"見せる","depth":10,"speed":1,"mimic":10,"s1":"相手を自分の領域に入れる、という判断だけが静かに下される","s2":"動かず多くを語らない。相手の周囲から、一人ずつ遠ざかっていく","s3":"声を上げず全てを明かす。「最初から決めていた」。相手も気づいていたはずだと共犯を指名する"},{"id":"kurage","emoji":"🪼","name":"クラゲ系","one":"無邪気に揺らし、自分の感情に名前をつけられない者","trig":"内部","fear":"なし","guilt":"不在","want":"反応","fill":"無限","stop":"なし","rise":"動かす","depth":8,"speed":5,"mimic":4,"s1":"面白い反応が見られそうだ、という興味から始まる","s2":"観測し記録し、反応を確かめるために相手の感情へ働きかける","s3":"感情に名前をつけられないまま、観測の継続を求める。「これって、好きってこと？」"},{"id":"ryuu","emoji":"🐉","name":"竜系","one":"宝と定めた瞬間に、所有を終えている者","trig":"外部","fear":"なし","guilt":"不在","want":"存在","fill":"維持","stop":"規範","rise":"手に入れる","depth":9,"speed":9,"mimic":2,"s1":"本能が相手を宝と認定した瞬間に、所有が完了している","s2":"守り、傷つけない。ただし自由は認めない。これを強制ではなく事実だと認識している","s3":"離れようとすればどこまでも追い、重さを軽くする気はないと宣言する"},{"id":"unicorn","emoji":"🦄","name":"ユニコーン系","one":"ふさわしい者は自分だけだと信じて疑わない者","trig":"内部","fear":"なし","guilt":"不在","want":"純度","fill":"維持","stop":"規範","rise":"守る","depth":9,"speed":7,"mimic":6,"s1":"相手に特別な価値を見出し、ふさわしいのは自分だけだと認定する","s2":"近づく者を自分の基準で評価し、不適格者を一人ずつ遠ざける","s3":"ふさわしい者は自分しかいないと宣言し、相手が他を選ぶことは許さないと告げる"}];
-const VER='0.5', KEY='yosuga-v1', LOGKEY='yosuga-log-', STKEY='yosuga-story-', BGKEY='yosuga-bg';
+const VER='0.5.1', KEY='yosuga-v1', LOGKEY='yosuga-log-', STKEY='yosuga-story-', BGKEY='yosuga-bg';
 const ICONS=['🌙','🍵','🧸','🌸','🗝️','📚','🕯️','🍷','☕','🎀','🌹','⭐','🪐','🍰','🎻','🖋️','🧣','🍂','❄️','🫖','👗','🎩','💍','🌂'];
 const LEN={short:{t:'2〜3文の短め',max:200,st:'200字前後',smax:350},mid:{t:'4〜6文',max:400,st:'400字前後',smax:650},long:{t:'7〜10文の長め',max:800,st:'700字前後',smax:1000}};
 const MOODS=[
@@ -962,6 +964,23 @@ async function contReply(){
   status(m.cut?'まだ途中です（'+reasonMsg(r)+'）':''); renderAll();
   if(ending) triggerEnding(st,ending);
 }
+// アドレスの後ろの ?ai=…&model=… で、この端末の「AIの場所」とモデルを入れる。
+// 家の中の機械（localhost・192.168.…など）以外は、会話の送り先が外になるため確かめてから入れる
+function isHomeAddr(u){ try{ const h=new URL(u).hostname; return h==='localhost'||/^127\./.test(h)||h==='[::1]'||/^10\./.test(h)||/^192\.168\./.test(h)||/^172\.(1[6-9]|2\d|3[01])\./.test(h)||/\.local$/.test(h); }catch(e){ return false; } }
+function applyUrlParams(){
+  let q; try{ q=new URLSearchParams(location.search); }catch(e){ return; }
+  const ai=(q.get('ai')||'').trim(), model=(q.get('model')||'').trim(); const done=[];
+  if(ai){
+    let ok=false; try{ ok=/^https?:$/.test(new URL(ai).protocol); }catch(e){}
+    if(!ok) setTimeout(()=>status('アドレスの ai= の値が読めなかったため、AIの場所は変えていません'),0);
+    else if(ai.replace(/\/+$/,'')!==String(S.conn.url).replace(/\/+$/,'')){
+      if(isHomeAddr(ai)||confirm('このリンクは、AIの場所を「'+ai+'」に変えようとしています。家の中の機械ではないため、ここに会話の内容が送られます。変えてよろしいですか？')){ S.conn.url=ai.replace(/\/+$/,''); done.push('AIの場所を '+S.conn.url+' に'); }
+    }
+  }
+  if(model&&/^[\w.:\/\-]{1,80}$/.test(model)&&model!==S.conn.model){ S.conn.model=model; done.push('モデルを '+model+' に'); }
+  if(done.length) setTimeout(()=>status(done.join('、')+'しました（この端末に保存しました）'),0);
+}
+function linkForThisDevice(){ const u=location.origin+location.pathname; return u+'?ai='+encodeURIComponent(S.conn.url)+'&model='+encodeURIComponent(S.conn.model); }
 function pageWhere(){ const o=location.origin; if(location.protocol==='file:') return 'このパソコンのファイル'; return o; }
 function inSandbox(){ return !/^(file:|http:\/\/(localhost|127\.)|https:\/\/mel-tune\.github\.io)/.test(location.href); }
 function explain(e){
@@ -1630,6 +1649,8 @@ $('thAccent').oninput=()=>{ S.theme.accent=$('thAccent').value; applyTheme(); sa
 
 $('btnSet').onclick=openSet;
 $('sLoad').onclick=loadModels;
+$('sLink').onclick=async()=>{ applySet(false); const u=linkForThisDevice(); let copied=false; try{ await navigator.clipboard.writeText(u); copied=true; }catch(e){}
+  $('sLinkOut').textContent=u+'\n'+(copied?'写しました。':'')+'このアドレスを別の端末で開くと、AIの場所とモデルが自動で入ります。ブックマークしておけば、設定画面を開かずに済みます。'+(/localhost|127\./.test(S.conn.url)?'\nいまのAIの場所は localhost なので、別の端末では自分自身を探してしまいます。家の中の番号（192.168.…）を入れてから作ってください。':''); };
 $('sTest').onclick=testConn;
 $('sSave').onclick=()=>{ applySet(true); show('ovSet',false); renderAll(); };
 $('sCancel').onclick=()=>show('ovSet',false);
@@ -1650,7 +1671,7 @@ $('sFile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(
 $('ageYes').onclick=()=>{ S.adult=true; save(); show('ovAge',false); renderAll(); };
 $('ageNo').onclick=()=>{ S.adult=false; S.chars.forEach(c=>c.adult=false); save(); show('ovAge',false); renderAll(); };
 
-save(); applyTheme(); renderAll();
+applyUrlParams(); save(); applyTheme(); renderAll();
 if(S.adult===null) show('ovAge');
 })();
 </script>
