@@ -604,3 +604,7 @@
 - 60-frame.js：fpsNow（実際のコマ数の移動平均、設定 fps が上限）、animMs(ms)＝max(ms, 4コマ)、hzCap(hz)＝min(hz, fpsNow/4, 下限1.5)。dt の上限 .08→.25（10fps で演出が遅れていた）。flapLen は 1.5コマ以上、まばたきは 1.2コマ以上。30-drawing.js：dtp 上限 .1→.25、talk hop/sway・iya に hzCap。81-mascots.js の跳ね、25-telop・26-deco・13-plays・24-topics・15-audience の出入りに animMs。
 - 歌枠ノート：index.html に sb-flow-box（使い方を畳む）、sbJump（#sbH1〜5 へ）、songCount、sb-tools（配信の前に／セトリ）、sb-legend。11-songbook.js：セトリに .sb-no、曲数、空のときボタン無効、曲リストは REP_PAGE=40 ずつ（探す言葉・並びが変わったら40に戻す）。studio.css にまとめて。
 - テスト：t0136。
+
+## 2026-12-09 追記（STUDIO 0.11.23）
+
+- 作者の依頼：設定で、名義ごとの配信背景の並び順を入れ替えたい。85-backgrounds.js：bgMoveTo(id,to)（いまの名義・いまの向きの p.bgs[aspect] の中で動かす）、#bgFirst・#bgPrev・#bgNext・#bgLast と #bgPos（bgEdit の中）、.bg-item に HTML5 のドラッグ（落とした画像の前へ）。studio.css に .dragging・.drop-to・.bg-order。テスト t0137。

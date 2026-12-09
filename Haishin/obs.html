@@ -922,6 +922,10 @@ body[data-studio-aspect="x34"] .stage-wrap{aspect-ratio:3/4!important;height:min
 .bg-item img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:6px;background:var(--a-p-12)}
 .bg-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bg-item.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.bg-item.dragging{opacity:.45}
+.bg-item.drop-to{outline:3px dashed var(--accent);outline-offset:2px}
+.bg-order{align-items:center}
+.bg-order #bgPos{min-width:5.5em;font-variant-numeric:tabular-nums}
 
 /* 0.9.5 ドラッグで動かす */
 .drag-row{align-items:center;gap:10px;margin:6px 0}
@@ -1503,7 +1507,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.22 / 整理・低いコマ数でも滑らかに・歌枠ノートを見やすく</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.23 / 背景画像の並べ替え</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -2016,6 +2020,8 @@ lookPaint(look);
 <label class="studio-field">見せる位置（横：左 0 ←→ 右 100） <output id="bgXVal">50%</output><input id="bgX" type="range" min="0" max="100" step="1"></label>
 <label class="studio-field">見せる位置（縦：上 0 ←→ 下 100） <output id="bgYVal">50%</output><input id="bgY" type="range" min="0" max="100" step="1"></label>
 <label class="studio-field">拡大 <output id="bgZVal">100%</output><input id="bgZ" type="range" min="100" max="300" step="1"></label></div>
+<div class="studio-row bg-order"><span class="studio-mini" id="bgPos"></span><button type="button" id="bgFirst" title="この背景画像を、一覧のいちばん前へ">⏮ 先頭へ</button><button type="button" id="bgPrev" title="この背景画像を、ひとつ前へ">◀ 前へ</button><button type="button" id="bgNext" title="この背景画像を、ひとつ後ろへ">後ろへ ▶</button><button type="button" id="bgLast" title="この背景画像を、一覧のいちばん後ろへ">最後へ ⏭</button></div>
+<p class="studio-mini">並び順は、名義ごと・映像の向きごとに覚えます。パソコンでは、一覧の画像をつかんで動かしても並べ替えられます。</p>
 <div class="studio-row"><button type="button" id="bgDel">この背景画像を外す</button></div></div>
 <small class="studio-note">横 16:9・縦 9:16・3:4 で、別々に登録します。映像の向きを切り替えると、その向きの背景画像と、画像ごとの位置に切り替わります。画像は縦横同じ倍率で、画面いっぱいに敷きます（はみ出した部分は、見せる位置で選べます）。</small></div>
 <div class="studio-field" id="bgLegacy">以前の背景画像（共通・名義ごとの背景がないときに使います）<label class="bg-pick"><input type="file" id="studioBackground" accept="image/png,image/webp,image/jpeg" aria-label="背景画像"></label><span class="png-name" id="backgroundName">未登録</span><button type="button" id="backgroundRemove" class="fx-remove" hidden>背景画像を外す</button><small class="studio-note">横向き1920×1080、縦向き1080×1920程度が目安。比率が違う画像は中央を基準に切り抜いて敷きます。</small></div>
@@ -16278,6 +16284,13 @@ const BG_MAX=20,BG_ASPECTS={landscape:'横 16:9',portrait:'縦 9:16',x34:'3:4'};
       const sp=document.createElement('span');sp.textContent=b.name;
       btn.append(im,sp);
       btn.onclick=()=>{p.bgSel[state.aspect]=b.id;state.bg='image';E('studioBg').value='image';syncChar();save();renderBgList()};
+      // 0.11.23：つかんで動かして並べ替える（パソコン）。落とした画像の前に入れる
+      btn.draggable=true;btn.dataset.id=b.id;
+      btn.ondragstart=e=>{e.dataTransfer.setData('text/plain',b.id);e.dataTransfer.effectAllowed='move';btn.classList.add('dragging')};
+      btn.ondragend=()=>btn.classList.remove('dragging');
+      btn.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='move';btn.classList.add('drop-to')};
+      btn.ondragleave=()=>btn.classList.remove('drop-to');
+      btn.ondrop=e=>{e.preventDefault();btn.classList.remove('drop-to');const id=e.dataTransfer.getData('text/plain');if(id&&id!==b.id)bgMoveTo(id,bgList(p).findIndex(x=>x.id===b.id))};
       return btn
     }));
     if(!l.length)E('bgList').append(Object.assign(document.createElement('span'),{className:'studio-mini',textContent:'まだ登録がありません'}));
@@ -16285,7 +16298,9 @@ const BG_MAX=20,BG_ASPECTS={landscape:'横 16:9',portrait:'縦 9:16',x34:'3:4'};
     E('bgEdit').hidden=!cur;
     if(cur){
       for(const [id,k,df] of [['bgX','x',50],['bgY','y',50],['bgZ','z',100]]){E(id).value=cur[k]??df;E(id+'Val').textContent=(cur[k]??df)+'%'}
-      E('bgName').value=cur.name
+      E('bgName').value=cur.name;
+      const i=l.indexOf(cur);E('bgPos').textContent=(i+1)+'/'+l.length+'番目';
+      E('bgFirst').disabled=E('bgPrev').disabled=i<=0;E('bgNext').disabled=E('bgLast').disabled=i>=l.length-1
     }
     E('bgUseNote').hidden=state.bg==='image'||!l.length
   }
@@ -16319,6 +16334,16 @@ const BG_MAX=20,BG_ASPECTS={landscape:'横 16:9',portrait:'縦 9:16',x34:'3:4'};
     p.bgSel[state.aspect]=p.bgs[state.aspect][0]?.id||'';
     save();renderBgList();toast('背景画像を外しました')
   });
+  // ---- 並べ替え（0.11.23）。いまの名義・いまの向きの一覧の中で、id の背景画像を to 番目へ
+  function bgMoveTo(id,to){
+    const p=bgProf();if(!p)return;
+    const l=bgList(p).slice(),from=l.findIndex(x=>x.id===id);if(from<0)return;
+    to=Math.max(0,Math.min(l.length-1,to));if(to===from)return;
+    const [b]=l.splice(from,1);l.splice(to,0,b);
+    p.bgs[state.aspect]=l;save();renderBgList()
+  }
+  for(const [id,f] of [['bgFirst',()=>0],['bgPrev',i=>i-1],['bgNext',i=>i+1],['bgLast',(i,n)=>n-1]])
+    E(id).onclick=()=>{const p=bgProf(),b=bgCur();if(!p||!b)return;const l=bgList(p);bgMoveTo(b.id,f(l.indexOf(b),l.length))};
   // .live 書き出し用：まだ読み込んでいない背景画像も渡す
   async function bgAllBlobs(){
     const out={};
