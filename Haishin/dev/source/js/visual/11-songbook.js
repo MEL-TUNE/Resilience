@@ -258,9 +258,22 @@
     renderSess();logSessUpdate(x.sess);if(r)repRowUpdate(r)
   }
 
+  // 0.11.24：曲名の欄に、カラオケ動画のタイトル（「曲名 / アーティスト【カラオケ…】」）がそのまま入っていたら、分けて入れ直して止める。
+  // そのまま登録すると、アーティストが空の別の曲ができ、本当の曲に同じ音源を付けられなくなる（音源名は重ねられないため）
+  function sbTitleGuard(v){
+    if(v.artist||!/【|】|カラオケ|ガイドメロディ|オフボーカル|off\s*vocal|karaoke/i.test(v.title))return false;
+    const m=v.title.replace(/【[^】]*】|\[[^\]]*\]/g,' ').match(/^\s*(.+?)\s*[\/／]\s*([^\/／]+?)\s*(?:アニメ|ドラマ|映画|ゲーム|『|「|-|$)/);
+    if(m&&m[1].trim()&&m[2].trim()){
+      if(!SB.okeName.value.trim())SB.okeName.value=v.title;
+      SB.title.value=m[1].trim();SB.artist.value=m[2].trim();
+      toast('曲名の欄に動画のタイトルが入っていたので、曲名「'+m[1].trim()+'」とアーティスト「'+m[2].trim()+'」に分けました（動画のタイトルは音源名へ）。確かめて、もう一度押してください',10000)
+    }else toast('曲名の欄に、動画のタイトルが入っていませんか？ 曲名とアーティストを分けて入れてください（このまま登録するときは、アーティストの欄に何か入れてください）',10000);
+    SB.title.focus();return true
+  }
   E('songAdd').onclick=()=>{
     const v=sbInput();
     if(!v.title){toast('曲名を入力してください');return}
+    if(sbTitleGuard(v))return;
     if(state.songs.length>=300){toast('セトリは300曲までです');return}
     const a=formApply(v);if(!a)return;
     state.songs.push({title:v.title,artist:v.artist});
@@ -270,6 +283,7 @@
   E('repAdd').onclick=()=>{
     const v=sbInput();
     if(!v.title){toast('曲名を入力してください');return}
+    if(sbTitleGuard(v))return;
     const a=formApply(v);if(!a)return;
     save();repRowUpdate(a.r,true);sbClear();sxAutoPush(a.r,a.before);
     toast(a.had?(a.more?'登録済みの曲に音源を足しました':'登録済みの曲です'+(v.memo||v.w||v.tag?'（メモ・作品名・ラベルを更新しました）':'')):'曲リストに登録しました')
