@@ -575,6 +575,8 @@
   function sxPlanSong(s,before,all){
     const items=[],rec=sxSheetSongOf(before&&!all?{...before,title:before.title,artist:before.artist}:s)||sxSheetSongOf(s);
     const tags=tagSplit(s.tag),sk0=rec?songSk(rec):(s.title+'／'+(s.artist||''));
+    // 0.11.24：シートから来た曲（sk の印あり）がシートにない＝シートで消された。編集しても足し直さない
+    if(!rec&&before&&!all&&s.sk){items.push({kind:'gone',label:'シートにない曲',text:s.title+(s.artist?' / '+s.artist:''),s,on:false});return items}
     if(!rec){
       const f={t:s.title,a:s.artist||'',w:s.w||'',y:sxYomi(s.title),st:'下書き・要確認'};
       if(tags.length&&sxHas('曲','g'))f.g=tags.join('、');
@@ -606,6 +608,14 @@
       if(!hit){
         // 0.11.20：編集の前からあった、シートから来た音源（印・種類・音源ファイルのあるもの）がシートにない＝シートで消された。足し直さず、曲リストからも外す
         if(prev&&(prev.sh||prev.kind||prev.f)&&rec){stale.push(x);return}
+        // 0.11.24：同じ名前の音源が、シートでは別の曲（曲名の欄に動画のタイトルが入った曲など）に付いている。音源名は重ねられないので、この曲へ移す
+        // 名前が同じもの。名前がちがっても、アーティストが空の曲（動画のタイトルが曲名に入った曲）に同じ動画が付いていれば、それも移す
+        const nm=x.n,vid=x.u&&sxVid(x.u),noA=k=>{const o=SX.data.songs.find(z=>songSk(z)===k);return !!o&&!o.a};
+        const other=SX.data.srcs.find(y=>y.s!==sk&&((nm&&y.n===nm)||(vid&&y.u&&sxVid(y.u)===vid&&noA(y.s))));
+        if(other){
+          const f={s:sk};if(sxHas('音源','kk')&&(other.kk||'原曲キー')!==(x.kk||'原曲キー'))f.kk=x.kk||'原曲キー';
+          items.push({kind:'srcset',label:'音源をこの曲へ移す',text:'「'+other.n+'」を「'+(other.s||'曲なし')+'」から、'+s.title+(s.artist?' / '+s.artist:'')+' へ',s,x,rec:other,f,on:true});return
+        }
         items.push({kind:'src',label:'音源を足す',text:s.title+'：'+(x.n||x.by||x.u),s,x,sk,rec:null,on:true});return
       }
       if(before&&!all&&prev){
@@ -693,6 +703,7 @@
         let items=sxPlanSong(s,before,false);
         if(!items.length)return;
         items=[...sxPlanExtras(items),...items];
+        if(items.some(x=>x.kind==='gone')){toast('「'+s.title+'」は、歌枠管理シートから消されているので、シートには書き込みませんでした（オトノハの曲リストからも消すときは「削除」を押します）',10000);return}
         const off=items.filter(x=>x.kind==='srcdel'&&!x.on);
         if(off.length)toast('外した音源のうち '+off.length+'件は、シートの「音源」タブに行が残っています（Apps Script を版6に入れ替えると、オトノハから消せます）：'+off.map(x=>x.rec.n).join('、'),12000);
         if(!items.some(x=>x.on))return;

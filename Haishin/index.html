@@ -1506,7 +1506,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.23 / 背景画像の並べ替え</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.24 / 曲名に動画タイトルが入ったときの直し</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -9244,9 +9244,22 @@ const SB={
     renderSess();logSessUpdate(x.sess);if(r)repRowUpdate(r)
   }
 
+  // 0.11.24：曲名の欄に、カラオケ動画のタイトル（「曲名 / アーティスト【カラオケ…】」）がそのまま入っていたら、分けて入れ直して止める。
+  // そのまま登録すると、アーティストが空の別の曲ができ、本当の曲に同じ音源を付けられなくなる（音源名は重ねられないため）
+  function sbTitleGuard(v){
+    if(v.artist||!/【|】|カラオケ|ガイドメロディ|オフボーカル|off\s*vocal|karaoke/i.test(v.title))return false;
+    const m=v.title.replace(/【[^】]*】|\[[^\]]*\]/g,' ').match(/^\s*(.+?)\s*[\/／]\s*([^\/／]+?)\s*(?:アニメ|ドラマ|映画|ゲーム|『|「|-|$)/);
+    if(m&&m[1].trim()&&m[2].trim()){
+      if(!SB.okeName.value.trim())SB.okeName.value=v.title;
+      SB.title.value=m[1].trim();SB.artist.value=m[2].trim();
+      toast('曲名の欄に動画のタイトルが入っていたので、曲名「'+m[1].trim()+'」とアーティスト「'+m[2].trim()+'」に分けました（動画のタイトルは音源名へ）。確かめて、もう一度押してください',10000)
+    }else toast('曲名の欄に、動画のタイトルが入っていませんか？ 曲名とアーティストを分けて入れてください（このまま登録するときは、アーティストの欄に何か入れてください）',10000);
+    SB.title.focus();return true
+  }
   E('songAdd').onclick=()=>{
     const v=sbInput();
     if(!v.title){toast('曲名を入力してください');return}
+    if(sbTitleGuard(v))return;
     if(state.songs.length>=300){toast('セトリは300曲までです');return}
     const a=formApply(v);if(!a)return;
     state.songs.push({title:v.title,artist:v.artist});
@@ -9256,6 +9269,7 @@ const SB={
   E('repAdd').onclick=()=>{
     const v=sbInput();
     if(!v.title){toast('曲名を入力してください');return}
+    if(sbTitleGuard(v))return;
     const a=formApply(v);if(!a)return;
     save();repRowUpdate(a.r,true);sbClear();sxAutoPush(a.r,a.before);
     toast(a.had?(a.more?'登録済みの曲に音源を足しました':'登録済みの曲です'+(v.memo||v.w||v.tag?'（メモ・作品名・ラベルを更新しました）':'')):'曲リストに登録しました')
@@ -12491,6 +12505,8 @@ const SHEET_GAS="/**\n * 配信処オトノハ ⇄ 歌枠管理シート（Apps 
   function sxPlanSong(s,before,all){
     const items=[],rec=sxSheetSongOf(before&&!all?{...before,title:before.title,artist:before.artist}:s)||sxSheetSongOf(s);
     const tags=tagSplit(s.tag),sk0=rec?songSk(rec):(s.title+'／'+(s.artist||''));
+    // 0.11.24：シートから来た曲（sk の印あり）がシートにない＝シートで消された。編集しても足し直さない
+    if(!rec&&before&&!all&&s.sk){items.push({kind:'gone',label:'シートにない曲',text:s.title+(s.artist?' / '+s.artist:''),s,on:false});return items}
     if(!rec){
       const f={t:s.title,a:s.artist||'',w:s.w||'',y:sxYomi(s.title),st:'下書き・要確認'};
       if(tags.length&&sxHas('曲','g'))f.g=tags.join('、');
@@ -12522,6 +12538,14 @@ const SHEET_GAS="/**\n * 配信処オトノハ ⇄ 歌枠管理シート（Apps 
       if(!hit){
         // 0.11.20：編集の前からあった、シートから来た音源（印・種類・音源ファイルのあるもの）がシートにない＝シートで消された。足し直さず、曲リストからも外す
         if(prev&&(prev.sh||prev.kind||prev.f)&&rec){stale.push(x);return}
+        // 0.11.24：同じ名前の音源が、シートでは別の曲（曲名の欄に動画のタイトルが入った曲など）に付いている。音源名は重ねられないので、この曲へ移す
+        // 名前が同じもの。名前がちがっても、アーティストが空の曲（動画のタイトルが曲名に入った曲）に同じ動画が付いていれば、それも移す
+        const nm=x.n,vid=x.u&&sxVid(x.u),noA=k=>{const o=SX.data.songs.find(z=>songSk(z)===k);return !!o&&!o.a};
+        const other=SX.data.srcs.find(y=>y.s!==sk&&((nm&&y.n===nm)||(vid&&y.u&&sxVid(y.u)===vid&&noA(y.s))));
+        if(other){
+          const f={s:sk};if(sxHas('音源','kk')&&(other.kk||'原曲キー')!==(x.kk||'原曲キー'))f.kk=x.kk||'原曲キー';
+          items.push({kind:'srcset',label:'音源をこの曲へ移す',text:'「'+other.n+'」を「'+(other.s||'曲なし')+'」から、'+s.title+(s.artist?' / '+s.artist:'')+' へ',s,x,rec:other,f,on:true});return
+        }
         items.push({kind:'src',label:'音源を足す',text:s.title+'：'+(x.n||x.by||x.u),s,x,sk,rec:null,on:true});return
       }
       if(before&&!all&&prev){
@@ -12609,6 +12633,7 @@ const SHEET_GAS="/**\n * 配信処オトノハ ⇄ 歌枠管理シート（Apps 
         let items=sxPlanSong(s,before,false);
         if(!items.length)return;
         items=[...sxPlanExtras(items),...items];
+        if(items.some(x=>x.kind==='gone')){toast('「'+s.title+'」は、歌枠管理シートから消されているので、シートには書き込みませんでした（オトノハの曲リストからも消すときは「削除」を押します）',10000);return}
         const off=items.filter(x=>x.kind==='srcdel'&&!x.on);
         if(off.length)toast('外した音源のうち '+off.length+'件は、シートの「音源」タブに行が残っています（Apps Script を版6に入れ替えると、オトノハから消せます）：'+off.map(x=>x.rec.n).join('、'),12000);
         if(!items.some(x=>x.on))return;
