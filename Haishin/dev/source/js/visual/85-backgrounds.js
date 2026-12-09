@@ -43,6 +43,13 @@
       const sp=document.createElement('span');sp.textContent=b.name;
       btn.append(im,sp);
       btn.onclick=()=>{p.bgSel[state.aspect]=b.id;state.bg='image';E('studioBg').value='image';syncChar();save();renderBgList()};
+      // 0.11.23：つかんで動かして並べ替える（パソコン）。落とした画像の前に入れる
+      btn.draggable=true;btn.dataset.id=b.id;
+      btn.ondragstart=e=>{e.dataTransfer.setData('text/plain',b.id);e.dataTransfer.effectAllowed='move';btn.classList.add('dragging')};
+      btn.ondragend=()=>btn.classList.remove('dragging');
+      btn.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='move';btn.classList.add('drop-to')};
+      btn.ondragleave=()=>btn.classList.remove('drop-to');
+      btn.ondrop=e=>{e.preventDefault();btn.classList.remove('drop-to');const id=e.dataTransfer.getData('text/plain');if(id&&id!==b.id)bgMoveTo(id,bgList(p).findIndex(x=>x.id===b.id))};
       return btn
     }));
     if(!l.length)E('bgList').append(Object.assign(document.createElement('span'),{className:'studio-mini',textContent:'まだ登録がありません'}));
@@ -50,7 +57,9 @@
     E('bgEdit').hidden=!cur;
     if(cur){
       for(const [id,k,df] of [['bgX','x',50],['bgY','y',50],['bgZ','z',100]]){E(id).value=cur[k]??df;E(id+'Val').textContent=(cur[k]??df)+'%'}
-      E('bgName').value=cur.name
+      E('bgName').value=cur.name;
+      const i=l.indexOf(cur);E('bgPos').textContent=(i+1)+'/'+l.length+'番目';
+      E('bgFirst').disabled=E('bgPrev').disabled=i<=0;E('bgNext').disabled=E('bgLast').disabled=i>=l.length-1
     }
     E('bgUseNote').hidden=state.bg==='image'||!l.length
   }
@@ -84,6 +93,16 @@
     p.bgSel[state.aspect]=p.bgs[state.aspect][0]?.id||'';
     save();renderBgList();toast('背景画像を外しました')
   });
+  // ---- 並べ替え（0.11.23）。いまの名義・いまの向きの一覧の中で、id の背景画像を to 番目へ
+  function bgMoveTo(id,to){
+    const p=bgProf();if(!p)return;
+    const l=bgList(p).slice(),from=l.findIndex(x=>x.id===id);if(from<0)return;
+    to=Math.max(0,Math.min(l.length-1,to));if(to===from)return;
+    const [b]=l.splice(from,1);l.splice(to,0,b);
+    p.bgs[state.aspect]=l;save();renderBgList()
+  }
+  for(const [id,f] of [['bgFirst',()=>0],['bgPrev',i=>i-1],['bgNext',i=>i+1],['bgLast',(i,n)=>n-1]])
+    E(id).onclick=()=>{const p=bgProf(),b=bgCur();if(!p||!b)return;const l=bgList(p);bgMoveTo(b.id,f(l.indexOf(b),l.length))};
   // .live 書き出し用：まだ読み込んでいない背景画像も渡す
   async function bgAllBlobs(){
     const out={};

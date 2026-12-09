@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.22 / 整理・低いコマ数でも滑らかに・歌枠ノートを見やすく</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.11.23 / 背景画像の並べ替え</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -525,6 +525,8 @@
 <label class="studio-field">見せる位置（横：左 0 ←→ 右 100） <output id="bgXVal">50%</output><input id="bgX" type="range" min="0" max="100" step="1"></label>
 <label class="studio-field">見せる位置（縦：上 0 ←→ 下 100） <output id="bgYVal">50%</output><input id="bgY" type="range" min="0" max="100" step="1"></label>
 <label class="studio-field">拡大 <output id="bgZVal">100%</output><input id="bgZ" type="range" min="100" max="300" step="1"></label></div>
+<div class="studio-row bg-order"><span class="studio-mini" id="bgPos"></span><button type="button" id="bgFirst" title="この背景画像を、一覧のいちばん前へ">⏮ 先頭へ</button><button type="button" id="bgPrev" title="この背景画像を、ひとつ前へ">◀ 前へ</button><button type="button" id="bgNext" title="この背景画像を、ひとつ後ろへ">後ろへ ▶</button><button type="button" id="bgLast" title="この背景画像を、一覧のいちばん後ろへ">最後へ ⏭</button></div>
+<p class="studio-mini">並び順は、名義ごと・映像の向きごとに覚えます。パソコンでは、一覧の画像をつかんで動かしても並べ替えられます。</p>
 <div class="studio-row"><button type="button" id="bgDel">この背景画像を外す</button></div></div>
 <small class="studio-note">横 16:9・縦 9:16・3:4 で、別々に登録します。映像の向きを切り替えると、その向きの背景画像と、画像ごとの位置に切り替わります。画像は縦横同じ倍率で、画面いっぱいに敷きます（はみ出した部分は、見せる位置で選べます）。</small></div>
 <div class="studio-field" id="bgLegacy">以前の背景画像（共通・名義ごとの背景がないときに使います）<label class="bg-pick"><input type="file" id="studioBackground" accept="image/png,image/webp,image/jpeg" aria-label="背景画像"></label><span class="png-name" id="backgroundName">未登録</span><button type="button" id="backgroundRemove" class="fx-remove" hidden>背景画像を外す</button><small class="studio-note">横向き1920×1080、縦向き1080×1920程度が目安。比率が違う画像は中央を基準に切り抜いて敷きます。</small></div>
