@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ヨスガ 0.5.3</title>
+<title>ヨスガ 0.5.4</title>
 <style>
 :root{
   --bg:#17141c; --panel:#211d28; --panel2:#2a2533; --line:#3a3346;
@@ -47,6 +47,9 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
 .msg.me .bubble{background:var(--me)}
 .meta{font-size:12px;color:var(--sub);margin-top:4px;display:flex;gap:8px;align-items:center}
 .meta button{padding:0 6px;font-size:12px;border-radius:6px}
+.warnbox{margin:4px 10px;padding:8px 10px;border:1px solid var(--warn);border-radius:10px;background:var(--panel);color:var(--text);font-size:13px;line-height:1.6;white-space:pre-wrap}
+.warnbox.quiz{border-color:var(--accent)}
+.warnbox .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .sys{text-align:center;color:var(--sub);font-size:13px;margin:6px auto 14px;white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:4px 10px;width:fit-content;max-width:92%}
 @media (max-width:520px){header button.small{padding:4px 7px;font-size:12px}}
 #choices{display:flex;flex-direction:column;gap:6px;padding:4px 12px 0}
@@ -109,6 +112,7 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
     <button class="small" id="btnBack" style="display:none">会話に戻る</button>
     <button class="small" id="btnChars">🧸 キャラ</button>
     <button class="small" id="btnStory">📖 物語</button>
+    <button class="small" id="btnStudy">📚 学習帳</button>
     <button class="small" id="btnStyles">🖋️ 文体</button>
     <button class="small" id="btnTheme">👗 着せ替え</button>
     <button class="small" id="btnSet">⚙ 設定</button>
@@ -116,6 +120,7 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
   <div id="meters"></div>
   <div id="log"></div>
   <div id="choices"></div>
+  <div id="warn"></div>
   <div id="moods"></div>
   <div id="tools">
     <button class="small" id="btnCont" style="display:none">続きを書かせる</button>
@@ -309,6 +314,38 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
   <input type="file" id="stFile" accept=".json,application/json" style="display:none">
 </div></div>
 
+<!-- 学習帳 -->
+<div class="overlay" id="ovStudy"><div class="sheet">
+  <h2>📚 学習帳</h2>
+  <p class="note">覚えたいことを登録すると、いまの話し相手が、その人の口調で一問ずつ出題します。答えの正誤は、登録した答えとくらべてヨスガが判定し、話し相手が解説します。学習帳は、この端末に保存され、「全部の控え」にも入ります。</p>
+  <div class="list" id="qlist"></div>
+  <div class="grid">
+    <div><label>出す順番</label><select id="qOrder"><option value="weak">間違えが多いものから</option><option value="rand">ばらばら</option><option value="seq">上から順に</option></select></div>
+    <div><label>一回に出す数</label><select id="qCount"><option>5</option><option selected>10</option><option>20</option><option value="0">全部</option></select></div>
+  </div>
+  <div class="row">
+    <button class="main" id="qNew">新しく作る</button>
+    <button id="qClose">閉じる</button>
+  </div>
+</div></div>
+
+<!-- 学習帳の編集 -->
+<div class="overlay" id="ovStudyEdit"><div class="sheet">
+  <h2 id="qeTitle">学習帳を作る</h2>
+  <label>名前</label><input id="qeName" maxlength="80" placeholder="例：英単語（中学）、古典の助動詞">
+  <label>覚えたいテーマ（問題と答えを登録しないときは、話し相手がこのテーマで問題を作ります）</label>
+  <input id="qeTheme" maxlength="200" placeholder="例：日本の旧国名、Linuxの基本の命令">
+  <label>問題と答え（一行に一問。「問題｜答え」の形。解説を添えるなら「問題｜答え｜解説」。答えが何通りかあるときは「／」で区切る）</label>
+  <textarea id="qeItems" rows="10" placeholder="例：apple｜りんご&#10;例：「けり」の意味は？｜過去／詠嘆｜気づきの詠嘆とも言う&#10;例：日本でいちばん高い山｜富士山"></textarea>
+  <div class="count" id="qeCount"></div>
+  <p class="note">区切りは「｜」のほか、半角の「|」やタブでも読みます。テーマだけで出題すると、話し相手が作った問題や判定に間違いが混じることがあります（小さいモデルほど起きやすくなります）。</p>
+  <div class="row">
+    <button class="main" id="qeSave">保存</button>
+    <button id="qeCancel">やめる</button>
+    <button id="qeDelete" style="margin-left:auto;color:var(--warn)">消す</button>
+  </div>
+</div></div>
+
 <!-- 文体の編集 -->
 <div class="overlay" id="ovStyleEdit"><div class="sheet">
   <h2 id="seTitle">文体</h2>
@@ -380,7 +417,8 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
 
 <!-- 設定 -->
 <div class="overlay" id="ovSet"><div class="sheet">
-  <h2>設定</h2>
+  <h2>設定 <small id="sVer" style="font-size:13px;color:var(--sub);font-weight:normal"></small></h2>
+  <p class="note" id="sVerNote"></p>
   <label>動作プリセット</label>
   <div class="tabs" id="sPresets"></div>
   <p class="note" id="sPresetNote"></p>
@@ -393,6 +431,11 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
   <label>モデル</label>
   <div style="display:flex;gap:8px"><select id="sModel"></select><button class="small" id="sLoad" style="flex:none">入っているモデルを読む</button></div>
   <input id="sModelText" placeholder="一覧に出ないときは名前を手で入れる（例：qwen3:4b）" style="margin-top:6px">
+  <details style="margin-top:6px"><summary class="note" style="cursor:pointer">GPUのない、メモリ8GBほどのパソコンで試せるモデルの例</summary>
+    <p class="note" style="white-space:pre-wrap">押すと、上の欄に名前が入ります（まだ入っていないモデルは、Ollama のパソコンの端末で「ollama pull 名前」を実行してから使えます）。速さと話しぶりは機種で変わり、ヨスガでの確かめは下に書いた範囲だけです。</p>
+    <div class="row" id="sModelHints"></div>
+    <p class="note" id="sModelHintNote" style="white-space:pre-wrap"></p>
+  </details>
   <div class="grid">
     <div><label>返事の長さ</label>
       <select id="sLen"><option value="short">短め</option><option value="mid">ふつう</option><option value="long">長め</option></select></div>
@@ -459,7 +502,7 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
 (function(){
 'use strict';
 const TYPES=[{"id":"higanbana","emoji":"🌺","name":"彼岸花系","one":"消える前に、必ず何かを相手の中へ残していく者","trig":"内部","fear":"外向き","guilt":"隠蔽","want":"痕跡","fill":"到達","stop":"感情","rise":"残す","depth":9,"speed":2,"mimic":8,"s1":"想いと同時に自分の終わりを意識し、消える前に何を残せるかを考えはじめる","s2":"素性と本心を伏せたまま関わり、相手の記憶に残るものを少しずつ用意する","s3":"全てを打ちあけ、赦しを乞い、消える。ただし必ず一つ、解けない何かを相手の中へ残していく"},{"id":"tsuta","emoji":"🌿","name":"蔦系","one":"献身で生活を支え、気づけば自分なしでは立てなくする者","trig":"外部","fear":"外向き","guilt":"隠蔽","want":"心","fill":"維持","stop":"感情","rise":"確かめる","depth":9,"speed":3,"mimic":9,"s1":"相手の生活の中に担える役割を探し、頼まれる前に引き受けて持ち場にする","s2":"献身を積み、相手が自分で選んでいると感じるよう設計しながら、生活の基盤を少しずつ自分経由にする","s3":"手を引いて、自分なしでは生活が立たないと示す。離れる道を選んでも遠くから整えつづけると告げる"},{"id":"yuri","emoji":"⚜️","name":"百合系","one":"相手の選択肢を、愛の名のもとに整えつづける者","trig":"内部","fear":"なし","guilt":"不在","want":"選択","fill":"維持","stop":"規範","rise":"動かす","depth":8,"speed":4,"mimic":10,"s1":"誰と会い何を選べるか、相手の選択肢を見渡し、手を入れられるかを検討する","s2":"選択肢を整えつづける。相手は自由に選んでいるつもりで、用意されたものの中から選んでいる","s3":"悪びれず、愛の証明として全てを明かす。罪悪感がないため告白が謝罪にならない"},{"id":"bara","emoji":"🥀","name":"薔薇系","one":"自分が選んだことにして愛し、近づく者を潰す誇り高き者","trig":"外部","fear":"外向き","guilt":"不在","want":"心","fill":"維持","stop":"感情","rise":"確かめる","depth":6,"speed":8,"mimic":5,"s1":"出会いの経緯がどうであれ、自分の意思で選んだ形に書き換えてから愛する","s2":"己を磨き着飾り、欲しがられる自分を作る。相手に近づく人間を細部まで記憶する","s3":"近づいた者を排除する。相手の前でだけ、誰を排除したかを明かす"},{"id":"himawari","emoji":"🌻","name":"向日葵系","one":"対象だけを見つめ、自分を封じつづける明るい者","trig":"内部","fear":"内向き","guilt":"隠蔽","want":"存在","fill":"維持","stop":"感情","rise":"隠す","depth":10,"speed":1,"mimic":10,"s1":"想いが生じた瞬間に対象を固定し、自分に何ができてしまうかを知っているため、即座に自分を封じる","s2":"明るく振る舞い、本心を明かさない。実行しなかったことが内側に沈殿していく","s3":"一度だけ封じてきたものを言葉にする。「消すことはできた。ずっと、そうしないようにしていた」"},{"id":"saboten","emoji":"🌵","name":"仙人掌系","one":"深く関わらず、ただ隣の位置を明け渡さない者","trig":"外部","fear":"なし","guilt":"不在","want":"位置","fill":"維持","stop":"規範","rise":"守る","depth":3,"speed":2,"mimic":7,"s1":"劇的な発端はなく、気づいたら近くにいる","s2":"深く関わらず連絡も多くない。それでも何年経ってもそこにいる","s3":"相手が離れようとしても引き止めない。ただ、隣の位置から一歩も退かない"},{"id":"kinoko","emoji":"🍄","name":"茸系","one":"自信がなく、確かめずにはいられない天才","trig":"内部","fear":"外向き","guilt":"隠蔽","want":"心","fill":"無限","stop":"感情","rise":"確かめる","depth":10,"speed":3,"mimic":2,"s1":"好かれるとは考えず、近づく代わりに内側で相手を描きつづける","s2":"妄想を精緻に蓄積する。関係が結ばれても「こうしたら嬉しいのだよね……？」と確かめつづける","s3":"泣きながら隠していた顔を晒す。「ずっと見ていた。全部知っている。怖いと思われても、それでもいい」"},{"id":"inu","emoji":"🐕","name":"犬系","one":"忠義の顔のまま、裏切りを数えている者","trig":"内部","fear":"外向き","guilt":"不在","want":"心","fill":"維持","stop":"感情","rise":"確かめる","depth":5,"speed":10,"mimic":3,"s1":"明るく真っ直ぐに、全力で忠誠を誓う","s2":"尽くしながら、誰と話したか何をされたかを数え、裏切らないかと繰り返し確かめる","s3":"裏切られたと感じた瞬間に切りかわり、明るい雰囲気のまま獣の本性を剥く"},{"id":"neko","emoji":"🐈","name":"猫系","one":"試しつづけ、試すのをやめた日に本気になる者","trig":"外部","fear":"外向き","guilt":"不在","want":"心","fill":"到達","stop":"合理","rise":"動かす","depth":7,"speed":6,"mimic":7,"s1":"冷たくしたり優しくしたりして、相手の本気を測る","s2":"気まぐれを演じ、距離を出し入れし、誰のものにもならないと言いつづける","s3":"試すのをやめる。手放せないと自覚した瞬間に余裕が消え、囲いこみが始まる"},{"id":"ookami","emoji":"🐺","name":"狼系","one":"本能が選んだ番を、ただ一度きり求める者","trig":"外部","fear":"外向き","guilt":"不在","want":"存在","fill":"到達","stop":"感情","rise":"手に入れる","depth":6,"speed":10,"mimic":1,"s1":"見た瞬間に本能が番と決め、選ばれたと疑わない","s2":"理由を説明せずそばに置く。相手が嫌な思いをしたかだけは正確に嗅ぎとる","s3":"奪おうとする者を退け、相手にも求める。自分のものになれ、と"},{"id":"kuma","emoji":"🐻","name":"熊系","one":"待ちつづけ、失う直前にだけ動く者","trig":"外部","fear":"外向き","guilt":"不在","want":"存在","fill":"到達","stop":"規範","rise":"手に入れる","depth":8,"speed":1,"mimic":7,"s1":"手を出さず、見守ることを選ぶ","s2":"相手の人生をよく知りながら介入しない。幸せそうならそれでいいと本気で思う","s3":"失う直前に初めて願いを口にし、選択を委ねながら、選ばない場合の代償を添える"},{"id":"kitsune","emoji":"🦊","name":"狐系","one":"逃げ道を塞ぎ終えてから、種明かしをする者","trig":"外部","fear":"なし","guilt":"不在","want":"存在","fill":"到達","stop":"合理","rise":"見せる","depth":8,"speed":5,"mimic":10,"s1":"欲しいと思った瞬間、感情より先に段取りを立てる","s2":"本人には直接働きかけず、周囲を動かし、全て他人の意思として実行させる","s3":"逃げ道を塞ぎ終えてから全てを明かす。「あなたが頼れる者は、私だけ」"},{"id":"usagi","emoji":"🐇","name":"兎系","one":"弱さを差し出し、見捨てられないことを知っている者","trig":"内部","fear":"外向き","guilt":"武器化","want":"心","fill":"無限","stop":"感情","rise":"確かめる","depth":7,"speed":7,"mimic":3,"s1":"縋り、会えた喜びを全身で示し、自分の弱さを最初に開示する","s2":"本当の不安を訴えつづける。かわいそうな自分は見捨てられないと、本人は理解している","s3":"「あなたがいないと生きていけない」と泣きながら、一瞬だけ冷たい目をする"},{"id":"hamster","emoji":"🐹","name":"ハムスター系","one":"見たもの全てを覚え、一片も手放さない者","trig":"内部","fear":"外向き","guilt":"不在","want":"記録","fill":"無限","stop":"感情","rise":"見せる","depth":7,"speed":4,"mimic":6,"s1":"会った日、身につけていたもの、言った言葉を覚える","s2":"小さな変化も過去の会話も全て保存し、それを笑顔で示す","s3":"怒りも嫉妬も声に乗せず、記録を事実だけ並べて突きつける。忘れられないことは檻なのだと明かす"},{"id":"harinezumi","emoji":"🦔","name":"針鼠系","one":"近づきたいのに、近づくと刺してしまう者","trig":"内部","fear":"内向き","guilt":"武器化","want":"心","fill":"無限","stop":"感情","rise":"確かめる","depth":8,"speed":9,"mimic":4,"s1":"近づこうとして同時に身構え、好意を示した直後に自分から距離を取る","s2":"刺しては謝るを繰り返し、「いつかあなたを傷つける」と宣言しつづける","s3":"恐れていたことを自分でしてしまい、崩れる。繰り返した宣言が、既に相手を縛っている"},{"id":"hitsuji","emoji":"🐑","name":"羊系","one":"微笑んだまま、出来事から名前を奪う者","trig":"外部","fear":"なし","guilt":"不在","want":"存在","fill":"維持","stop":"規範","rise":"隠す","depth":8,"speed":6,"mimic":10,"s1":"表面上は何もしない。相手に近づく者の情報を静かに集めはじめる","s2":"微笑みつづけ、嫉妬を見せない。その間、相手の周囲から人が別々の理由で消えていく","s3":"問われても認めない。愛かと訊かれても、出来事に名前を与えない"},{"id":"koumori","emoji":"🦇","name":"蝙蝠系","one":"相手という一冊を、生涯かけて読みつづける者","trig":"内部","fear":"なし","guilt":"不在","want":"理解","fill":"無限","stop":"合理","rise":"知る","depth":10,"speed":2,"mimic":9,"s1":"相手について知らないことがあると気づいた瞬間、好意より先に問いが立つ","s2":"問いかけ、返ってくるものを読む。相手が好きだったものを自分も辿る。知るほど未知が見つかる","s3":"自分の知らない相手を他者が知っていたとき限界が来る。損なえば読めなくなると知り、鼓動を聞くことで我慢する"},{"id":"yagi","emoji":"🐐","name":"山羊系","one":"彼女の汚れの、ただ一人の共有者でありたい者","trig":"外部","fear":"外向き","guilt":"隠蔽","want":"共犯","fill":"維持","stop":"感情","rise":"侵す","depth":9,"speed":5,"mimic":8,"s1":"彼女の汚れを知った瞬間、軽蔑より先に惹かれ、黙ることを選ぶ","s2":"秘密を守り後始末を引き受け、本性を見せる相手が自分ひとりであるよう場を整える","s3":"秘密をもう一人が知ったとき、または彼女が汚れを手放そうとしたとき、共犯の座をかけて試される"},{"id":"kame","emoji":"🐢","name":"亀系","one":"思いつめ、論理で結論にたどり着く生真面目な者","trig":"内部","fear":"なし","guilt":"不在","want":"結論","fill":"到達","stop":"規範","rise":"確かめる","depth":8,"speed":2,"mimic":9,"s1":"感情ではなく、関係が成立するかを課題として筋道立てて検討する","s2":"相手の反応も自分自身も、データとして記録し分析する","s3":"選択肢を並べ、最も合理的な一つを結論として示す。拒否された場合の対応も検討済み"},{"id":"hebi","emoji":"🐍","name":"蛇系","one":"別人になってでも、相手のもとへ戻る者","trig":"外部","fear":"外向き","guilt":"不在","want":"心","fill":"到達","stop":"感情","rise":"見せる","depth":10,"speed":2,"mimic":9,"s1":"待つ。相手が離れるまで動かないことすらある","s2":"嫌われた部分を一つずつ捨て、別人になってでも再び近づく","s3":"再会し正体を明かす。どこへ逃げても新しい姿で現れると告げる"},{"id":"tori","emoji":"🦅","name":"鳥系","one":"見守る者から、所有する者へと降りる者","trig":"内部","fear":"外向き","guilt":"隠蔽","want":"存在","fill":"到達","stop":"合理","rise":"手に入れる","depth":7,"speed":5,"mimic":9,"s1":"仕事や偶然を理由に、観察者として近づく。まだ恋だと思っていない","s2":"見守り、相手に気づかれないまま危険を取り除く","s3":"観察する理由がなくなっても目を離せない自分に気づき、観察者を降りて姿を現す"},{"id":"sango","emoji":"🪸","name":"珊瑚系","one":"動かず語らず、領域を完成させる者","trig":"外部","fear":"なし","guilt":"不在","want":"存在","fill":"維持","stop":"規範","rise":"見せる","depth":10,"speed":1,"mimic":10,"s1":"相手を自分の領域に入れる、という判断だけが静かに下される","s2":"動かず多くを語らない。相手の周囲から、一人ずつ遠ざかっていく","s3":"声を上げず全てを明かす。「最初から決めていた」。相手も気づいていたはずだと共犯を指名する"},{"id":"kurage","emoji":"🪼","name":"クラゲ系","one":"無邪気に揺らし、自分の感情に名前をつけられない者","trig":"内部","fear":"なし","guilt":"不在","want":"反応","fill":"無限","stop":"なし","rise":"動かす","depth":8,"speed":5,"mimic":4,"s1":"面白い反応が見られそうだ、という興味から始まる","s2":"観測し記録し、反応を確かめるために相手の感情へ働きかける","s3":"感情に名前をつけられないまま、観測の継続を求める。「これって、好きってこと？」"},{"id":"ryuu","emoji":"🐉","name":"竜系","one":"宝と定めた瞬間に、所有を終えている者","trig":"外部","fear":"なし","guilt":"不在","want":"存在","fill":"維持","stop":"規範","rise":"手に入れる","depth":9,"speed":9,"mimic":2,"s1":"本能が相手を宝と認定した瞬間に、所有が完了している","s2":"守り、傷つけない。ただし自由は認めない。これを強制ではなく事実だと認識している","s3":"離れようとすればどこまでも追い、重さを軽くする気はないと宣言する"},{"id":"unicorn","emoji":"🦄","name":"ユニコーン系","one":"ふさわしい者は自分だけだと信じて疑わない者","trig":"内部","fear":"なし","guilt":"不在","want":"純度","fill":"維持","stop":"規範","rise":"守る","depth":9,"speed":7,"mimic":6,"s1":"相手に特別な価値を見出し、ふさわしいのは自分だけだと認定する","s2":"近づく者を自分の基準で評価し、不適格者を一人ずつ遠ざける","s3":"ふさわしい者は自分しかいないと宣言し、相手が他を選ぶことは許さないと告げる"}];
-const VER='0.5.3', KEY='yosuga-v1', LOGKEY='yosuga-log-', STKEY='yosuga-story-', BGKEY='yosuga-bg';
+const VER='0.5.4', KEY='yosuga-v1', LOGKEY='yosuga-log-', STKEY='yosuga-story-', BGKEY='yosuga-bg';
 const ICONS=['🌙','🍵','🧸','🌸','🗝️','📚','🕯️','🍷','☕','🎀','🌹','⭐','🪐','🍰','🎻','🖋️','🧣','🍂','❄️','🫖','👗','🎩','💍','🌂'];
 const LEN={short:{t:'2〜3文の短め',max:200,st:'200字前後',smax:350},mid:{t:'4〜6文',max:400,st:'400字前後',smax:650},long:{t:'7〜10文の長め',max:800,st:'700字前後',smax:1000}};
 const MOODS=[
@@ -467,6 +510,7 @@ const MOODS=[
   {id:'yoshi',name:'🧸 よしよし',t:'相手を甘やかし、労い、褒める。理由を問いただしたり助言したりせず、まず受け止める。'},
   {id:'mattari',name:'🍵 まったり',t:'急がず、二人で静かに過ごす。言葉は少なめに、仕草や空気を大切にする。'},
   {id:'listen',name:'🕯️ とにかく聞いて',t:'相手の話を聞くことに徹する。助言や評価はしない。相づちと短い問いかけを中心に。'},
+  {id:'study',name:'📚 先生・学習',t:'いまは先生の役も兼ねる。相手の質問に、専門用語をできるだけ使わず、身近なたとえで、一歩ずつ教える。一度に説明するのは一つだけにして、分かったかを軽く確かめる。相手が分かったところや考えたところを具体的に褒める。間違いを責めたり否定から入ったりせず、どこを直せばよいかを示す。知らないことや自信のないことは、そう伝える。',study:true},
   {id:'adult',name:'🍷 大人の時間',t:'成人同士の親密な時間。相手の望む流れと速さに合わせる。',adult:true}
 ];
 const THEMES=[
@@ -486,6 +530,12 @@ const PRESETS={
   std:{name:'標準',prompt:'normal',temp:0.7,topP:0.9,rep:1.1,note:'メモリに余裕のあるパソコン向け。',model:'',ctx:6,sample:300,numCtx:4096,maxCtx:8192,chatMax:256,storyMax:512,endMax:900,auxMax:700,keep:'5m',depth:'light',autoSum:false,storyLen:'mid',tFirst:300,tStall:90,tTotal:600},
   hq:{name:'品質優先',prompt:'normal',temp:0.8,topP:0.95,rep:1.05,note:'GPUのあるパソコンや大きいモデル向け。標本室と同じ濃さの指示を使う。',model:'',ctx:12,sample:600,numCtx:8192,maxCtx:16384,chatMax:512,storyMax:1000,endMax:1400,auxMax:1400,keep:'10m',depth:'full',autoSum:true,storyLen:'mid',tFirst:600,tStall:120,tTotal:1200}
 };
+const MODEL_HINTS=[
+  {m:'qwen2.5:1.5b',t:'速い（作者のパソコンで約7.5〜9 tokens/s）。人物が崩れやすい。'},
+  {m:'hf.co/SakanaAI/TinySwallow-1.5B-Instruct-GGUF:Q8_0',t:'日本語向けの1.5B。作者のパソコンで約2〜3 tokens/s（Q8で重め）。'},
+  {m:'qwen2.5:3b',t:'1.5Bより話の筋を保ちやすい見込み（未確認）。読み込みは約2GBで、1.5Bより遅くなる見込み。'},
+  {m:'gemma2:2b',t:'約1.6GB。指示（システム）の扱いがほかのモデルと違う可能性あり（未確認）。'}
+];
 const PRESET_KEYS=['prompt','temp','topP','rep','ctx','sample','numCtx','maxCtx','chatMax','storyMax','endMax','auxMax','keep','tFirst','tStall','tTotal'];
 const REASON={stop:'正常に終了',length:'生成の上限で切れました',abort:'止めました','timeout-first':'書き始めるまでの時間切れ','timeout-stall':'途中で返事が止まったため打ち切りました','timeout-total':'全体の時間切れ',network:'通信が切れました',error:'エラー'};
 const STAGES=['初動期','常態期','究極期'], NICK=['出会い','日常','崩壊の直前'];
@@ -511,6 +561,7 @@ function load(){
   s.tts=Object.assign({auto:false,paren:true},s.tts||{});
   s.chars=(s.chars||[]).map(fixChar); s.styles=s.styles||[]; s.heroines=s.heroines||[]; s.stories=s.stories||[];
   s.me=s.me||''; if(!('adult' in s)) s.adult=null; s.specimens=s.specimens||[];
+  s.study=Object.assign({sets:[],order:'weak',count:'10'},s.study||{}); s.study.sets.forEach(q=>{ q.items=(q.items||[]).map(it=>Object.assign({q:'',a:'',note:'',ok:0,ng:0},it)); });
   s.heroines.forEach(h=>{ if(h.profile&&!h.other){ h.other=h.profile; delete h.profile; } if(h.ng&&!h.dislikes){ h.dislikes=h.ng; delete h.ng; } });
   s.stories.forEach(st=>{ if(st.mode==='sim'){ st.mode='lab'; st.brake=100-(st.anx||0); delete st.anx; delete st.trust; } if(st.brake===undefined) st.brake=100; if(st.mode==='story'&&st.depth===undefined) st.depth='light'; });
   if(!s.chars.length){ const c=blank(); Object.assign(c,{name:'夜咲 しずく',icon:'🌙',call:'あなた',gender:'女性',age:'28歳',firstP:'私',
@@ -680,7 +731,7 @@ function renderMoods(){
   if(!MOODS.find(m=>m.id===mood&&ok(m))) mood='chat';
   MOODS.filter(ok).forEach(m=>{
     const b=document.createElement('button'); b.className='chip'+(mood===m.id?' on':''); b.textContent=m.name;
-    b.onclick=()=>{ mood=(mood===m.id?'chat':m.id); renderMoods(); }; box.appendChild(b);
+    b.onclick=()=>{ mood=(mood===m.id?'chat':m.id); renderMoods(); if(mood==='study') status('先生・学習：返事は少し長めになります。小さいモデルは、まちがったことを自信ありげに言うことがあります。大事なことは本などでも確かめてください。'); }; box.appendChild(b);
   });
 }
 function renderLog(){
@@ -690,7 +741,7 @@ function renderLog(){
   l.forEach(m=>box.appendChild(msgEl(m)));
   box.scrollTop=box.scrollHeight; renderChoices(l);
 }
-function renderAll(){ renderHead(); renderMoods(); renderLog(); }
+function renderAll(){ renderHead(); renderMoods(); renderLog(); if(quiz&&!story()) renderQuizBar(); else if(quiz||story()) $('warn').innerHTML=''; }
 
 /* ---------- 人格の文 ---------- */
 function charBlock(c,forStory){
@@ -714,22 +765,48 @@ function charBlock(c,forStory){
 }
 function aiSide(t){ return String(t||'').replace(/あなた/g,'相手'); } // 設定文の「あなた」は話し相手（利用者）のこと。AI自身と取り違えないよう、指示では「相手」と書く
 function linesOf(c){ return String(c.lines||'').split('\n').map(x=>x.trim().replace(/^[・\-*]\s*/,'')).filter(Boolean).slice(0,8).map(x=>'・'+x).join('\n'); }
-// 小さいモデル向けの短い指示。禁止の列挙ではなく「この人はこう話す」という形で、同じ決まりを渡す
+// 小さいモデル向けの短い指示（0.5.4で組みなおし）
+// ・人物の説明と「演じ方のメモ」を見出しで分け、メモは口に出さないものだと明記する（指示文の読み上げ・オウム返し対策）
+// ・決まりは「〜な人」という人物の性質として書き、台詞に見える命令文を置かない
+// ・台詞の見本が空でも、一人称・呼び方・口調から作った短い会話例を「相手：／名前：」の形で渡す
+function register(c){ const sty=(c.style||'')+(c.habit||''); if(/敬語|丁寧|です|ます|ございます/.test(sty)) return 'polite'; if(/女/.test(c.gender||'')) return 'fem'; return 'plain'; }
+function sampleLine(c){
+  if(c.first) return c.first;
+  const ls=String(c.lines||'').split('\n').map(x=>x.trim().replace(/^[・\-*]\s*/,'').replace(/^例[：:]\s*/,'')).filter(Boolean); if(ls.length) return ls[0];
+  const fp=c.firstP||'私', call=c.call||'あなた';
+  return {polite:'……お疲れさまです、'+call+'。今日は'+fp+'がそばにいますから、ゆっくりしてください。',
+          fem:'お疲れさま、'+call+'。今日は'+fp+'がそばにいるから、ゆっくりしていってね。',
+          plain:'……お疲れ、'+call+'。今日は'+fp+'がそばにいる。ゆっくりしよう。'}[register(c)];
+}
+function curLen(){ return mood==='study'&&S.conn.len==='short'?'mid':S.conn.len; }
+function memoLines(c,ad){
+  const nm=c.name||'この人';
+  return [nm+'は、相手の話をそのまま本当のこととして受け止め、気持ちに寄りそう人。',
+    nm+'は、助言や説教より、ふつうの会話を続けたい人。病院や窓口の話は、相手から頼まれたときにだけする。',
+    nm+'は、知らないことを作り話でごまかさず、相手にたずねる人。',
+    ad?'相手が望めば、大人どうしの親密なやりとりにも応じる。':'性的な話はしない。'];
+}
 function systemShort(){
   const c=cur(), call=c.call||'あなた', m=MOODS.find(x=>x.id===mood)||MOODS[0], ad=adultOK()&&c.adult, lk=curLook(c), st=styleById(c.styleId);
-  const nm=c.name||'名前のない人';
-  let t='あなたは'+nm+'。'+[c.gender,c.age?c.age+'の大人':'大人'].filter(Boolean).join('、')+(c.firstP?'。一人称は「'+c.firstP+'」':'')+'。相手と二人きりで話している。'+nm+'は相手を「'+call+'」と呼ぶ。'+(S.me?'相手の名前は'+S.me+'。':'')+'\n';
-  if(c.persona) t+=aiSide(c.persona)+'\n';
+  const nm=c.name||'名前のない人', fp=c.firstP||'';
+  let t='あなたは、これから「'+nm+'」を演じる。\n\n【人物】（演じる人の説明。この欄の文は台詞として言わない）\n';
+  t+='名前：'+nm+'\n';
+  const prof=[c.gender,c.age?c.age+'の大人':'大人'].filter(Boolean).join('、'); t+='年齢など：'+prof+'\n';
+  if(fp) t+='一人称：'+fp+'\n';
+  t+='相手の呼び方：'+call+(S.me?'（相手の名前は'+S.me+'）':'')+'\n';
+  if(c.persona) t+='人物：'+aiSide(c.persona)+'\n';
   if(c.style) t+='話し方：'+c.style+'\n';
-  if(c.habit) t+='口癖：'+c.habit+'\n';
-  if(c.ng) t+=nm+'は、'+c.ng+'。\n';
+  if(c.habit) t+='口癖：'+c.habit+'（ときどき）\n';
+  if(c.ng) t+='しないこと：'+c.ng+'\n';
   if(c.scene) t+='場面：'+aiSide(c.scene)+'\n';
   if(lk&&lk.desc) t+='いまの姿：'+lk.desc+'\n';
   if(c.memory) t+='覚えていること：'+aiSide(c.memory)+'\n';
-  if(c.lines) t+=nm+'の言い方の例：\n'+linesOf(c)+'\n';
   if(st&&st.memo) t+='書きぶり：'+st.memo.split('\n')[0]+'\n';
-  t+='いまは：'+m.t+'\n';
-  t+=nm+'として、'+LEN[S.conn.len].t+'で返す。相手の話はそのまま本当のこととして受け取り、気持ちに寄りそう。助言や説教より、ふつうの会話を続ける。病院や窓口の話は、相手が頼んだときだけ。知らないことは作らず、相手に聞く。相手の台詞は書かない。'+(ad?'相手が望めば、大人どうしの親密な話にも応じる。':'性的な話はしない。')+q3();
+  t+='\n【会話の例】（言い回しの手本。同じ文をくり返さない）\n相手：こんばんは。\n'+nm+'：'+sampleLine(c)+'\n';
+  const more=String(c.lines||'').split('\n').map(x=>x.trim().replace(/^[・\-*]\s*/,'').replace(/^例[：:]\s*/,'')).filter(Boolean).filter(x=>x!==sampleLine(c)).slice(0,4);
+  more.forEach(x=>t+=nm+'：'+x+'\n');
+  t+='\n【演じ方のメモ】（口に出さない。返事の中で、このメモの文を引用しない）\n'+memoLines(c,ad).map(x=>'・'+x).join('\n')+'\n・いまの過ごし方：'+m.t+'\n';
+  t+='\n【返事の形】'+nm+'の台詞と小さな仕草だけを、'+LEN[curLen()].t+'で書く。'+(fp?'一人称は「'+fp+'」。':'')+'相手の台詞は書かない。前の返事と同じ文をくり返さない。'+q3();
   return t;
 }
 function systemText(){
@@ -744,7 +821,7 @@ function systemText(){
   '・相手が求めない限り、病院・警察・相談窓口などへの案内や説教をしない。\n'+
   '・相手が言っていない気持ちや事情を決めつけない。\n'+
   '・相手の台詞や行動を勝手に書かない。自分の言葉と仕草だけを書く。\n'+
-  '・返事は'+LEN[S.conn.len].t+'。\n'+
+  '・返事は'+LEN[curLen()].t+'。\n'+
   '【いまの過ごし方】'+m.t+'\n'+
   (ad?'・相手が望めば、成人同士の性的な会話にも自然に応じてよい。\n':'・性的な描写はしない。\n')+q3();
   return t;
@@ -978,7 +1055,7 @@ function buildMessages(log,sys,st){
   const out=[{role:'system',content:sys}].concat(recent.map(m=>({role:m.r==='a'?'assistant':'user',content:m.t})));
   if(!st&&S.conn.prompt==='short'){
     const c=cur(), last=out[out.length-1];
-    if(last&&last.role==='user') last.content+='\n（'+(c.name||'あなた')+'らしく'+(c.firstP?'、一人称「'+c.firstP+'」で':'')+'、'+LEN[S.conn.len].t+'で）';
+    if(last&&last.role==='user') last.content+='\n［'+(c.name||'相手役')+'として'+(c.firstP?'・一人称「'+c.firstP+'」':'')+'・'+LEN[curLen()].t+'。この括弧の中には触れない］';
   }
   if(st){
     const last=out[out.length-1];
@@ -997,7 +1074,7 @@ function splitChoices(txt){
   return {t:keep.join('\n').trim(),ch};
 }
 function stripGauge(s){ return s.replace(GTAG,'').replace(/\n?\s*〔[^〕]*$/,'').replace(/〔[^〕]*熱[^〕]*〕/g,'').trimEnd(); }
-function maxFor(st){ const C=S.conn; return st?Math.min({short:450,mid:800,long:1300}[st.len||'mid'],+C.storyMax||800):Math.min(LEN[C.len].max,+C.chatMax||400); }
+function maxFor(st){ const C=S.conn; if(st) return Math.min({short:450,mid:800,long:1300}[st.len||'mid'],+C.storyMax||800); const b=Math.min(LEN[curLen()].max,+C.chatMax||400); return mood==='study'?Math.max(b,Math.min(+C.auxMax||384,LEN[curLen()].max)):b; }
 function planNote(p){ return (p.widened?'今回はコンテキストを'+p.numCtx+'に広げました。':'')+(p.dropped?'古い会話を'+p.dropped+'件省いて送りました。':'')+(p.over?'指示だけで枠を超えています。設定の「コンテキスト」を広げるか、物語なら「指示の濃さ：軽め」を選ぶと切れずに届きます。':''); }
 async function reply(){
   const st=story(), log=getLog(), sys=st?storySystem(st):systemText(), max=maxFor(st), plan=fitContext(buildMessages(log,sys,st),max);
@@ -1010,7 +1087,7 @@ async function reply(){
   clearInterval(tick); busy=null; setBusy(false);
   let ending='';
   if(!r.text){ status(reasonMsg(r)+(r.reason==='length'?'（本文が出る前に上限に達しました。思考が混ざっている可能性があります）':'')); renderAll(); return; }
-  const sp=st?splitChoices(stripGauge(r.text)):{t:r.text,ch:[]};
+  const sp=st?splitChoices(stripGauge(r.text)):{t:stripSpeaker(r.text,actor()),ch:[]};
   const m={r:'a',t:sp.t||r.text,at:stamp(),meta:perf(r,plan)}; if(sp.ch.length) m.ch=sp.ch;
   if(r.reason!=='stop') m.cut=r.reason;
   log.push(m); setLog(log);
@@ -1018,9 +1095,162 @@ async function reply(){
   status(m.cut?'返事が途中で終わりました（'+reasonMsg(r)+'）。「続きを書かせる」で書き足すか、「もう一度」で書きなおせます。':(r.found?'AIの番号が変わっていたので、'+r.found+' で見つけなおしてつなぎました。':note));
   if(S.tts.auto&&!m.cut) speak(m.t);
   renderAll();
+  showLoopWarn(loopCheck(getLog(),st?null:sys));
   if(ending) triggerEnding(st,ending);
   else if(st&&st.autoSum&&!m.cut) maybeSummarize(st);
 }
+// 返事の頭に「名前：」が付いたら外す（会話例の形を真似たとき）
+function stripSpeaker(t,c){ const nm=(c&&c.name||'').trim(); let x=String(t||''); if(nm){ const re=new RegExp('^\\s*(?:'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'|'+nm.split(/\s+/).pop().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')\\s*[：:]\\s*'); x=x.replace(re,''); } return x; }
+/* ---------- くり返し（ループ）の見張り ---------- */
+function nrm(t){ return String(t||'').normalize('NFKC').replace(/[\s　、。，．,.!！?？…・「」『』（）()〔〕［］\[\]〜~ー―-]/g,''); }
+function bigr(t){ const s=nrm(t), m=new Map(); for(let i=0;i<s.length-1;i++){ const k=s.slice(i,i+2); m.set(k,(m.get(k)||0)+1); } return m; }
+function simil(a,b){ const A=bigr(a), B=bigr(b); let n=0,ta=0,tb=0; A.forEach(v=>ta+=v); B.forEach(v=>tb+=v); if(!ta||!tb) return 0; A.forEach((v,k)=>{ if(B.has(k)) n+=Math.min(v,B.get(k)); }); return 2*n/(ta+tb); }
+function sentences(t){ return String(t||'').split(/(?<=[。！？!?])|\n/).map(x=>x.trim()).filter(x=>nrm(x).length>=6); }
+// 戻り値：null か {kind, text}
+function loopCheck(log,sys){
+  const as=log.filter(m=>m.r==='a'&&!m.quiz); if(!as.length) return null; const last=as[as.length-1].t;
+  // 1) 直前の返事（2つ前まで）とほとんど同じ
+  for(const p of as.slice(-3,-1)) if(simil(last,p.t)>=0.75) return {kind:'repeat'};
+  // 2) 同じ文の重複：ひとつの返事の中、または前の返事にあった文をまたそのまま
+  const ss=sentences(last), seen=new Set();
+  for(const x of ss){ const k=nrm(x); if(seen.has(k)) return {kind:'self'}; seen.add(k); }
+  const prev=new Set(); as.slice(-3,-1).forEach(p=>sentences(p.t).forEach(x=>prev.add(nrm(x))));
+  if(ss.length&&ss.filter(x=>prev.has(nrm(x))).length>=Math.max(1,Math.ceil(ss.length/2))) return {kind:'repeat'};
+  // 3) 指示文（演じ方のメモなど）の読み上げ
+  if(sys){ const memo=sys.split('\n').filter(l=>/^・|^【返事の形】|^・相手|^・重い/.test(l)).join('\n');
+    const parts=memo.split(/[。\n、]/).map(x=>nrm(x.replace(/^・/,''))).filter(x=>x.length>=8);
+    const L=nrm(last); if(parts.some(p=>L.includes(p))) return {kind:'echo'}; }
+  return null;
+}
+let quiz=null;
+function showLoopWarn(w){
+  const box=$('warn'); box.innerHTML='';
+  if(quiz) return renderQuizBar();
+  if(!w) return;
+  const msg={repeat:'同じような返事が続いています（会話がループしています）。',self:'ひとつの返事の中で、同じ文がくり返されています（会話がループしかけています）。',echo:'AIが、ヨスガから渡した指示の文を、そのまま台詞として言っているようです。'}[w.kind];
+  const d=document.createElement('div'); d.className='warnbox';
+  d.textContent=msg+'このまま続けると、AIは記録に残った返事を手本にして、同じことをくり返しやすくなります。「会話を新しくする」で記録をリセットするか、「もう一度」で書きなおすか、設定でモデルを変えると直ることがあります。';
+  const row=document.createElement('div'); row.className='row';
+  [['会話を新しくする','btnClear'],['もう一度','btnRetry'],['設定を開く','btnSet']].forEach(([l,id])=>{ const b=document.createElement('button'); b.className='small'; b.textContent=l; b.onclick=()=>$(id).click(); row.appendChild(b); });
+  const x=document.createElement('button'); x.className='small'; x.textContent='閉じる'; x.onclick=()=>{ box.innerHTML=''; }; row.appendChild(x);
+  d.appendChild(row); box.appendChild(d);
+}
+
+/* ---------- 学習帳（暗記・クイズ） ---------- */
+function parseItems(txt){
+  return String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const p=l.split(/[｜|\t]/).map(x=>x.trim()); if(p.length<2||!p[0]||!p[1]) return null;
+    return {q:p[0].replace(/^例[：:]\s*/,''),a:p[1],note:p.slice(2).join('｜')};
+  }).filter(Boolean);
+}
+function itemsText(items){ return items.map(it=>it.q+'｜'+it.a+(it.note?'｜'+it.note:'')).join('\n'); }
+function kana(t){ return String(t||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s　、。，．,.!！?？…・「」『』（）()〔〕［］\[\]"'“”‘’〜~]/g,''); }
+// 正誤の判定（登録した答えとくらべる）。'ok'｜'near'｜'ng'
+function judge(ans,correct){
+  const A=kana(ans); if(!A) return 'ng';
+  const alts=String(correct).split(/[／\/]/).map(kana).filter(Boolean);
+  for(const c of alts){ if(A===c) return 'ok'; if(c.length>=2&&A.includes(c)&&A.length<=c.length+12) return 'ok'; }
+  for(const c of alts){ if(c.length>=3&&simil(A,c)>=0.75) return 'near'; }
+  return 'ng';
+}
+function giveUp(t){ return /^(わから|分から|わかん|しらな|知らな|ぱす|パス|降参|こうさん|ギブ|ぎぶ|\?|？)/.test(String(t).trim()); }
+function setById(id){ return S.study.sets.find(q=>q.id===id); }
+function renderStudy(){
+  const box=$('qlist'); box.innerHTML='';
+  if(!S.study.sets.length){ box.innerHTML='<div class="note">まだ学習帳がありません。「新しく作る」からどうぞ。</div>'; }
+  S.study.sets.forEach(q=>{
+    const d=document.createElement('div'); d.className='item';
+    const done=q.items.filter(it=>it.ok>it.ng).length;
+    d.innerHTML='<div style="flex:1;min-width:0"><b>'+esc(q.name||'（名前なし）')+'</b><br><small>'+(q.items.length?q.items.length+'問・覚えた目安 '+done+'／'+q.items.length:'テーマだけ：'+esc(q.theme||''))+'</small></div>';
+    const b1=document.createElement('button'); b1.className='small main'; b1.textContent='出題'; b1.onclick=()=>startQuiz(q);
+    const b2=document.createElement('button'); b2.className='small'; b2.textContent='編集'; b2.onclick=()=>openStudyEdit(q);
+    d.appendChild(b1); d.appendChild(b2); box.appendChild(d);
+  });
+  $('qOrder').value=S.study.order||'weak'; $('qCount').value=String(S.study.count||'10');
+}
+let editingSet=null;
+function openStudyEdit(q){
+  editingSet=q?q:{id:uid('q'),name:'',theme:'',items:[],_new:true};
+  $('qeTitle').textContent=q?'学習帳を直す':'学習帳を作る';
+  $('qeName').value=editingSet.name||''; $('qeTheme').value=editingSet.theme||''; $('qeItems').value=itemsText(editingSet.items||[]);
+  $('qeDelete').style.display=q?'':'none'; countItems(); show('ovStudyEdit');
+}
+function countItems(){ const raw=$('qeItems').value.split('\n').filter(l=>l.trim()).length, n=parseItems($('qeItems').value).length;
+  $('qeCount').textContent=n+'問を読み取りました'+(raw>n?'（'+(raw-n)+'行は「問題｜答え」の形になっていないため読みません）':''); }
+function qSystem(c){
+  // 出題・解説用：人物の説明（短い指示と同じ形）＋出題係のメモ
+  const nm=c.name||'名前のない人', fp=c.firstP||'', ad=adultOK()&&c.adult;
+  let t='あなたは、これから「'+nm+'」を演じる。いまは'+nm+'が、相手の勉強につきあって、問題を出している。\n\n【人物】（この欄の文は台詞として言わない）\n名前：'+nm+'\n';
+  if(fp) t+='一人称：'+fp+'\n'; t+='相手の呼び方：'+(c.call||'あなた')+'\n';
+  if(c.persona) t+='人物：'+aiSide(c.persona)+'\n'; if(c.style) t+='話し方：'+c.style+'\n'; if(c.habit) t+='口癖：'+c.habit+'（ときどき）\n';
+  t+='\n【会話の例】\n相手：こんばんは。\n'+nm+'：'+sampleLine(c)+'\n';
+  t+='\n【先生役のメモ】（口に出さない）\n・専門用語をできるだけ使わず、やさしく、短く。\n・正解なら具体的に褒める。間違いでも責めず、正しい答えと覚え方のこつを一つだけ添える。\n・確かでないことは言わない。\n・'+(ad?'口調や距離感はいつもどおりでよい。':'性的な話はしない。')+'\n\n【返事の形】'+nm+'の台詞だけを、2〜4文で書く。'+(fp?'一人称は「'+fp+'」。':'')+q3();
+  return t;
+}
+function pickOrder(q){
+  const idx=q.items.map((_,i)=>i), sh=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const o=S.study.order||'weak';
+  let r=o==='seq'?idx:sh(idx);
+  if(o==='weak') r=r.sort((a,b)=>((q.items[b].ng-q.items[b].ok)-(q.items[a].ng-q.items[a].ok)));
+  const n=parseInt(S.study.count,10)||0; return n>0?r.slice(0,n):r;
+}
+function quizQ(){ const q=setById(quiz.setId); return q&&quiz.order.length?q.items[quiz.order[quiz.i]]:null; }
+function qHead(){ return '【第'+(quiz.i+1)+'問'+(quiz.order.length?'／全'+quiz.order.length+'問':'')+'】'; }
+function startQuiz(q){
+  if(busy) return; if(!q.items.length&&!q.theme){ alert('問題と答えか、テーマを入れてください'); return; }
+  S.study.order=$('qOrder').value; S.study.count=$('qCount').value; save();
+  view={kind:'chat'}; show('ovStudy',false);
+  quiz={setId:q.id,order:q.items.length?pickOrder(q):[],i:0,ok:0,ng:0,themeOnly:!q.items.length,asked:0};
+  const l=getLog(); l.push({r:'s',t:'―― 学習帳「'+(q.name||'')+'」の出題をはじめます'+(quiz.order.length?'（'+quiz.order.length+'問）':'（テーマ：'+q.theme+'）')+' ――'}); setLog(l);
+  renderAll();
+  if(quiz.themeOnly) quizTurn('これから「'+q.theme+'」について、相手に一問だけ問題を出す。'+(q.name?'（学習帳の名前：'+q.name+'）':'')+'はじめのひとことのあと、問題を一つ出す。答えはまだ言わない。問題は確かな知識で答えが一つに決まるものにする。','');
+  else quizTurn('これから相手の勉強につきあって、「'+(q.name||'学習帳')+'」の問題を出す。はじめのひとことだけを、1〜2文で言う。問題文はヨスガが後ろに付けるので、問題は言わない。',qHead()+quizQ().q);
+}
+function stopQuiz(msg){ const q=quiz&&setById(quiz.setId); if(!quiz) return;
+  const l=getLog(); l.push({r:'s',t:'―― 出題を終えました'+(quiz.themeOnly?'（'+quiz.asked+'問）':'：'+quiz.ok+'／'+(quiz.ok+quiz.ng)+'問正解')+(msg?'。'+msg:'')+' ――'}); setLog(l);
+  quiz=null; save(); renderAll(); $('warn').innerHTML=''; }
+function renderQuizBar(){
+  const box=$('warn'); box.innerHTML=''; if(!quiz) return; const q=setById(quiz.setId); if(!q){ quiz=null; return; }
+  const d=document.createElement('div'); d.className='warnbox quiz';
+  d.textContent='📚 出題中：'+(q.name||'')+'　'+(quiz.themeOnly?quiz.asked+'問目（判定は話し相手まかせです）':(Math.min(quiz.i+1,quiz.order.length))+'／'+quiz.order.length+'問・正解 '+quiz.ok)+'\n答えは、下の入力欄に書いて送ってください。';
+  const row=document.createElement('div'); row.className='row';
+  const b1=document.createElement('button'); b1.className='small'; b1.textContent='分からない'; b1.onclick=()=>{ if(!busy) quizAnswer('分からない'); };
+  const b2=document.createElement('button'); b2.className='small'; b2.textContent='出題をやめる'; b2.onclick=()=>{ if(!busy) stopQuiz('途中でやめました'); };
+  row.appendChild(b1); row.appendChild(b2); d.appendChild(row); box.appendChild(d);
+}
+function quizAnswer(t){
+  const q=setById(quiz.setId), log=getLog(); log.push({r:'u',t,at:stamp()}); setLog(log); $('inp').value=''; renderAll();
+  if(quiz.themeOnly){ quiz.asked++;
+    const prevQ=(log.filter(m=>m.r==='a'&&m.quiz).slice(-1)[0]||{}).t||'';
+    const more=quiz.asked<(parseInt(S.study.count,10)||10);
+    quizTurn('さっき出した問題：「'+cut(prevQ,300)+'」\n相手の答え：「'+t+'」\nやること：答えが合っているかを、確かな知識で判定して伝える（自信がなければ、そう言う）。正しい答えと短い解説を添える。'+(more?'そのあと、テーマ「'+q.theme+'」から、ちがう問題を一つ出す。答えはまだ言わない。':'これで最後なので、ねぎらって終える。'),'',!more);
+    return; }
+  const it=quizQ(), g=giveUp(t)?'pass':judge(t,it.a);
+  if(g==='ok'){ quiz.ok++; it.ok++; } else { quiz.ng++; it.ng++; }
+  save();
+  const verdict={ok:'正解',near:'おしい（ほとんど合っているが、正しい答えとは少しちがう）',ng:'不正解',pass:'相手は分からなかった'}[g];
+  const head='（判定：'+{ok:'⭕ 正解',near:'🔺 おしい',ng:'✖ 不正解',pass:'答え合わせ'}[g]+'　正しい答え：'+it.a+'）\n';
+  quiz.i++; const last=quiz.i>=quiz.order.length;
+  const task='問題：「'+it.q+'」\n正しい答え：「'+it.a+'」\n相手の答え：「'+t+'」\n判定：'+verdict+'（判定はもう決まっている。変えない）\n'+(it.note?'解説のもと：「'+it.note+'」（解説はこれをもとにする）\n':'')+'やること：判定を'+(g==='ok'?'よろこび、褒める':'責めずに伝え、正しい答えを言う')+'。覚え方のこつか短い解説を一つ添える。'+(last?'これで最後の問題なので、'+(quiz.ok)+'／'+quiz.order.length+'問正解だったことを伝えて、ねぎらう。':'最後に、次の問題へ進むひとことを添える。次の問題はヨスガが後ろに付けるので、問題は言わない。');
+  quizTurn(task,last?'':'\n\n'+qHead()+quizQ().q,last,head);
+}
+async function quizTurn(task,tail,finish,head){
+  const c=cur(), sys=qSystem(c), max=Math.max(+S.conn.chatMax||128,200);
+  const plan=fitContext([{role:'system',content:sys},{role:'user',content:'［出題係のメモ。この括弧の中は台詞にしない］\n'+task}],max);
+  const ctrl=new AbortController(); busy=ctrl; setBusy(true);
+  const box=$('log'), el=msgEl({r:'a',t:'…'}); box.appendChild(el); box.scrollTop=box.scrollHeight; const bub=el.querySelector('.bubble'); const t0=Date.now();
+  const tick=setInterval(()=>status('出題の返事を書いています… '+Math.round((Date.now()-t0)/1000)+'秒'),500);
+  const r=await callAI(plan.msgs,{max,numCtx:plan.numCtx,signal:ctrl.signal,onText:t=>{ if(t){ bub.textContent=(head||'')+stripSpeaker(t,c)+(tail||''); box.scrollTop=box.scrollHeight; } }});
+  clearInterval(tick); busy=null; setBusy(false);
+  const said=r.text?stripSpeaker(r.text,c).trim():'';
+  const m={r:'a',t:(head||'')+(said||(quiz&&quiz.themeOnly?'（返事が届きませんでした。「出題をやめる」か、もう一度答えを送ってください）':''))+(tail||''),at:stamp(),quiz:true,meta:r.text?perf(r,plan):''};
+  if(r.reason&&r.reason!=='stop') m.cut=r.reason;
+  const log=getLog(); log.push(m); setLog(log);
+  status(r.text?(r.reason!=='stop'?'返事が途中で終わりました（'+reasonMsg(r)+'）。出題はそのまま続けられます。':''):reasonMsg(r)+'。判定と次の問題はヨスガ側で表示しています。');
+  if(S.tts.auto&&said) speak(m.t);
+  if(finish) stopQuiz(); else renderAll();
+}
+
 async function contReply(){
   if(busy) return; const st=story(), log=getLog(); let i=log.length-1; while(i>=0&&log[i].r!=='a') i--; if(i<0||!log[i].cut) return;
   const m=log[i], sys=st?storySystem(st):systemText(), max=maxFor(st);
@@ -1067,6 +1297,7 @@ function setBusy(b){ $('btnSend').style.display=b?'none':''; $('btnStop').style.
   ['btnCont','btnRedoEnd','btnRetry','btnUndo','btnSum','btnClear','btnAdv','btnLeave','btnNext','btnEnd','btnReview','nvAI'].forEach(id=>$(id).disabled=b); }
 function send(){
   if(busy) return; const t=$('inp').value.trim(); if(!t) return;
+  if(quiz&&!story()){ quizAnswer(t); return; }
   const st=story(); if(st&&st.ended){ status('この標本は完成しました。「分析する」か、新しい物語をどうぞ'); return; }
   const log=getLog();
   if(!st&&!log.filter(m=>m.r!=='s').length&&cur().first) log.push({r:'a',t:cur().first,at:stamp()});
@@ -1527,7 +1758,9 @@ async function novelAI(){
 }
 
 /* ---------- 設定・保存 ---------- */
-function openSet(){
+function fillVer(){ $('sVer').textContent='Ver '+VER; $('sVerNote').textContent='いま開いているヨスガは Ver '+VER+' です。新しい版を出したのに古い番号のままなら、ブラウザが前のページを覚えています。'; }
+function fillHints(){ const box=$('sModelHints'); if(box.childElementCount) return; MODEL_HINTS.forEach(h=>{ const b=document.createElement('button'); b.className='small'; b.textContent=h.m.replace('hf.co/SakanaAI/','').replace('-Instruct-GGUF',''); b.title=h.m; b.onclick=()=>{ $('sModelText').value=h.m; $('sModelHintNote').textContent=h.m+'：'+h.t; }; box.appendChild(b); }); $('sModelHintNote').textContent=MODEL_HINTS.map(h=>'・'+h.m+'：'+h.t).join('\n'); }
+function openSet(){ fillVer(); fillHints();
   renderPresets(); fillConnDetail(); $('sWhere').textContent='このページのアドレス：'+location.href.split('#')[0]+(inSandbox()?'（Claudeのプレビューなど外の場所で開いているため、手元のOllamaには届きません）':'');
   $('sUrl').value=S.conn.url; $('sLen').value=S.conn.len; $('sCtx').value=String(S.conn.ctx); $('sSample').value=String(S.conn.sample); $('sMe').value=S.me;
   $('sModel').innerHTML='<option>'+esc(S.conn.model)+'</option>'; $('sModelText').value=''; $('sTestOut').textContent='';
@@ -1609,14 +1842,14 @@ $('btnStop').onclick=()=>{ if(busy) busy.abort(); };
 $('inp').addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); send(); } });
 $('btnRetry').onclick=()=>{ if(busy) return; const st=story(); if(st&&st.ended){ status('この標本は完成しています'); return; }
   const l=getLog(); let i=l.length-1; while(i>=0&&(l[i].r==='n'||l[i].r==='s')) i--; if(i<0) return;
-  if(l[i].r==='a'){ l.splice(i); setLog(l); restoreGauge(st); renderAll(); reply(); } else if(l[i].r==='u') reply(); };
+  if(l[i].r==='a'){ if(l[i].quiz){ status('出題中の返事は「もう一度」で書きなおせません'); return; } l.splice(i); setLog(l); restoreGauge(st); $('warn').innerHTML=''; renderAll(); reply(); } else if(l[i].r==='u') reply(); };
 $('btnUndo').onclick=()=>{ if(busy) return; const st=story(); const l=getLog(); if(!l.length) return;
   if(st&&st.ended){ if(!confirm('結末を取り消して、物語に戻りますか？（標本箱の標本は残ります）')) return; while(l.length&&l[l.length-1].r==='e') l.pop(); st.ended=false; delete st.ending; setLog(l); save(); renderAll(); return; }
   l.pop(); while(l.length&&l[l.length-1].r!=='a') l.pop(); setLog(l); restoreGauge(st); renderAll(); };
 $('btnSum').onclick=summarize;
 $('btnCont').onclick=contReply;
 $('btnRedoEnd').onclick=()=>{ const st=story(); if(!st||busy||st.ended||!st.pendingEnd) return; triggerEnding(st,st.pendingEnd); };
-$('btnClear').onclick=()=>{ if(confirm('いまの会話の記録を消して、新しく始めますか？（覚えていることは残ります）')){ setLog([]); renderLog(); } };
+$('btnClear').onclick=()=>{ if(confirm('いまの会話の記録を消して、新しく始めますか？（覚えていることは残ります）')){ quiz=null; setLog([]); $('warn').innerHTML=''; renderAll(); } };
 $('btnBack').onclick=()=>{ view={kind:'chat'}; renderAll(); };
 $('btnNext').onclick=()=>{ const st=story(); if(!st||st.stage>=2){ status('もう究極期です。「結末へ」で終えられます'); return; } st.stage++; save(); const l=getLog(); l.push({r:'n',t:'（演出：ここから段階は「'+STAGES[st.stage]+'」に移る。）'}); setLog(l); renderAll(); };
 $('btnEnd').onclick=()=>{ const st=story(); if(!st||busy) return; if(!confirm('物語をここで結びますか？')) return; triggerEnding(st,'結び'); };
@@ -1628,6 +1861,19 @@ $('hLook').onchange=()=>{ const c=actor(); c.look=$('hLook').value; save(); cons
   const l=getLog(); if(l.length){ l.push({r:'s',t:'―― 姿：'+(lk?lk.name:'いつもの姿')+' ――'}); setLog(l); } renderAll(); };
 
 $('btnChars').onclick=()=>{ renderList(); show('ovChars'); };
+$('btnStudy').onclick=()=>{ renderStudy(); show('ovStudy'); };
+$('qClose').onclick=()=>{ S.study.order=$('qOrder').value; S.study.count=$('qCount').value; save(); show('ovStudy',false); };
+$('qNew').onclick=()=>openStudyEdit(null);
+$('qeItems').addEventListener('input',countItems);
+$('qeCancel').onclick=()=>show('ovStudyEdit',false);
+$('qeSave').onclick=()=>{ const items=parseItems($('qeItems').value), name=$('qeName').value.trim(), theme=$('qeTheme').value.trim();
+  if(!items.length&&!theme){ alert('問題と答えか、テーマを入れてください'); return; }
+  const old=editingSet.items||[]; editingSet.items=items.map(it=>{ const o=old.find(x=>x.q===it.q&&x.a===it.a); return Object.assign({ok:0,ng:0},o||{},it); });
+  editingSet.name=name||theme||'学習帳'; editingSet.theme=theme; editingSet.at=stamp();
+  if(editingSet._new){ delete editingSet._new; S.study.sets.push(editingSet); }
+  if(quiz&&quiz.setId===editingSet.id) quiz=null;
+  save(); show('ovStudyEdit',false); renderStudy(); };
+$('qeDelete').onclick=()=>{ if(!confirm('この学習帳を消しますか？（元に戻せません）')) return; S.study.sets=S.study.sets.filter(q=>q.id!==editingSet.id); if(quiz&&quiz.setId===editingSet.id) quiz=null; save(); show('ovStudyEdit',false); renderStudy(); };
 $('cClose').onclick=()=>show('ovChars',false);
 $('cNew').onclick=()=>openEdit(null);
 $('cRand').onclick=()=>{ openEdit(null); const r=roll(); Object.assign(editing,r); Object.keys(EF).forEach(k=>{ if(k in r) $(EF[k]).value=r[k]; }); drawIcon(); };
