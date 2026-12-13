@@ -81,11 +81,15 @@
     {const d=v.deco&&typeof v.deco==='object'?v.deco:{};const R=(x,a,b,df)=>Number.isFinite(Number(x))?Math.max(a,Math.min(b,Math.round(Number(x)))):df;out.deco={n:[1,3,5,8,12].includes(d.n)?d.n:5,sec:[3,5,8].includes(d.sec)?d.sec:5,sing:d.sing!==false,msize:R(d.msize,30,300,100),mamt:['few','mid','many'].includes(d.mamt)?d.mamt:'mid',mx:R(d.mx,-300,300,0),my:R(d.my,-300,300,0),rsize:R(d.rsize,50,200,100)};
     // 0.10.15：草・ハートは、それぞれ数・大きさ・秒数を持つ（前の版の共通の値を初めの値に）
     {const r=d.r&&typeof d.r==='object'?d.r:{},RK=(m,dsec)=>{m=m&&typeof m==='object'?m:{};return {n:[1,3,5,8,12].includes(m.n)?m.n:out.deco.n,s:[50,75,100,130,160,200].includes(m.s)?m.s:([50,75,100,130,160,200].includes(out.deco.rsize)?out.deco.rsize:100),sec:[3,5,8,12].includes(m.sec)?m.sec:dsec}};out.deco.r={grass:RK(r.grass,5),heart:RK(r.heart,out.deco.sec)}}}
-    if(['off','now','list'].includes(v.setlistShow))out.setlistShow=v.setlistShow;
+    if(['off','now','list','menu'].includes(v.setlistShow))out.setlistShow=v.setlistShow;
     if(['tl','tr','bl','br'].includes(v.setlistPos))out.setlistPos=v.setlistPos;
     if([0,15,30,60,120].includes(v.setlistTime))out.setlistTime=v.setlistTime;
     out.setlistSize=Math.max(50,Math.min(200,Math.round(Number(v.setlistSize)||100)));
     out.setlistHide=S(v.setlistHide,16);
+    // 0.13.0：お品書き（見出し・枠のテーマ・出す曲の数）
+    out.setlistHead=typeof v.setlistHead==='string'?v.setlistHead.slice(0,40):'本日のお品書き';
+    out.setlistTheme=S(v.setlistTheme,80);
+    out.setlistMax=Math.max(3,Math.min(20,Math.round(Number(v.setlistMax)||10)));
     if(Array.isArray(v.apps))out.apps=v.apps.filter(a=>a&&/^[a-z0-9]{1,16}$/.test(a.id)&&(a.kind==='file'||(a.kind==='url'&&/^https?:\/\//.test(a.url)))).slice(0,12).map(a=>({id:a.id,kind:a.kind,name:S(a.name,40)||'アプリ',...(a.kind==='url'?{url:S(a.url,2000)}:{file:S(a.file,120),store:a.store!==false})}));
     out.apps.forEach((a,i)=>{const s=v.apps.find(x=>x&&x.id===a.id)||{};a.bridge=s.bridge!==false;a.bridgeMore=s.bridgeMore===true});
     out.appSel=out.apps.some(a=>a.id===v.appSel)?v.appSel:'';
@@ -192,8 +196,24 @@
     if(['fade','cut'].includes(v.switchFx))out.switchFx=v.switchFx;
     if(['s','m','l'].includes(v.padSize))out.padSize=v.padSize;
     out.vrm=vrmClean(v.vrm);
+    out.live=liveClean(v.live);
     out.fmt=STATE_FMT;
     return out
+  }
+  // 0.13.0：流れるテロップ・YouTube の数字・大感謝の演出・お品書きの色（28-live.js）
+  function liveClean(v){
+    const LIVE_TICKER='コメントを閉じ、ご視聴に特化したお歌枠をお送りしております❄もしも応援いただける場合は、ぜひ「チャンネル登録」「高評価」を賜われますと幸せです🍀';
+    v=v&&typeof v==='object'?v:{};
+    const N=(x,lo,hi,d)=>{const n=Number(x);return Number.isFinite(n)?Math.round(Math.max(lo,Math.min(hi,n))):d},B=(x,d)=>typeof x==='boolean'?x:d,S=(x,n,d)=>typeof x==='string'?x.slice(0,n):d,P=(x,a,d)=>a.includes(x)?x:d,
+      hex=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x);
+    const L=v.look&&typeof v.look==='object'?v.look:{},T=v.ticker&&typeof v.ticker==='object'?v.ticker:{},St=v.stats&&typeof v.stats==='object'?v.stats:{},C=v.celeb&&typeof v.celeb==='object'?v.celeb:{};
+    return {
+      look:{color:P(L.color,['classic','theme','custom'],'classic'),colors:Array.isArray(L.colors)&&L.colors.length===5&&L.colors.every(hex)?L.colors.slice():['#e8c984','#fffdf7','#dfb4c3','#a9cfa7','#5e4a43']},
+      ticker:{on:B(T.on,false),text:S(T.text,1000,LIVE_TICKER),pos:P(T.pos,['top','bottom'],'bottom'),speed:N(T.speed,20,300,80),size:N(T.size,50,200,100)},
+      stats:{on:B(St.on,false),likes:B(St.likes,true),viewers:B(St.viewers,true),views:B(St.views,false),pos:P(St.pos,['tl','tr','bl','br'],'tr'),size:N(St.size,50,200,100)},
+      celeb:{auto:B(C.auto,true),cool:N(C.cool,0,600,60),likes:N(C.likes,0,100000,10),views:N(C.views,0,1000000,100),viewers:N(C.viewers,0,100000,0),
+        tLikes:S(C.tLikes,60,'高評価 {n} 突破！'),tViews:S(C.tViews,60,'視聴回数 {n} 回！'),tViewers:S(C.tViewers,60,'同時視聴 {n} 人！'),big:S(C.big,30,'大感謝！'),free:S(C.free,60,'ありがとうございます！'),size:N(C.size,50,200,100),sec:N(C.sec,2,10,5)}
+    }
   }
   // 3D の立ち絵（VRM）の設定（0.12.0）。3d.html だけが使うが、ほかのページで保存しても消えないよう、ここで点検する（31-vrm.js は 3d.html だけ）
   function vrmClean(v){

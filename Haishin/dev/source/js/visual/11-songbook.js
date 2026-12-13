@@ -748,12 +748,19 @@
   function renderSongOpts(){
     E('descHead').value=state.descHead;E('descEmpty').value=state.descEmpty;
     E('setlistShow').value=state.setlistShow;E('setlistPos').value=state.setlistPos;E('setlistTime').value=String(state.setlistTime);
-    E('setlistSize').value=state.setlistSize;E('setlistSizeVal').textContent=state.setlistSize+'%'
+    E('setlistSize').value=state.setlistSize;E('setlistSizeVal').textContent=state.setlistSize+'%';
+    const v=(id,x)=>{const i=E(id);if(i&&document.activeElement!==i)i.value=x};
+    v('setlistHead',state.setlistHead);v('setlistTheme',state.setlistTheme);v('setlistThemeLive',state.setlistTheme);
+    E('setlistMax').value=state.setlistMax;E('setlistMaxVal').textContent=state.setlistMax+'曲';
+    E('setlistMenuOpts').hidden=state.setlistShow!=='menu'
   }
   const refreshDescs=()=>{for(const [id,rec] of sessBoxes)if(rec.desc.open){const c=sessOf(id);if(c)descBuild(c,rec)}};
   E('descHead').oninput=e=>{state.descHead=e.target.value.slice(0,200);save();refreshDescs()};
   E('descEmpty').onchange=e=>{state.descEmpty=e.target.value;save();refreshDescs()};
-  E('setlistShow').onchange=e=>{state.setlistShow=e.target.value;state.setlistHide='';save()};
+  E('setlistShow').onchange=e=>{state.setlistShow=e.target.value;state.setlistHide='';save();renderSongOpts()};
+  E('setlistHead').oninput=e=>{state.setlistHead=e.target.value.slice(0,40);save()};
+  for(const id of ['setlistTheme','setlistThemeLive'])E(id).oninput=e=>{state.setlistTheme=e.target.value.slice(0,80);const o=E(id==='setlistTheme'?'setlistThemeLive':'setlistTheme');if(o)o.value=state.setlistTheme;save()};
+  E('setlistMax').oninput=e=>{state.setlistMax=Number(e.target.value)||10;E('setlistMaxVal').textContent=state.setlistMax+'曲';save()};
   E('setlistPos').onchange=e=>{state.setlistPos=e.target.value;save()};
   E('setlistTime').onchange=e=>{state.setlistTime=Number(e.target.value)||0;state.setlistHide='';save()};
   E('setlistSize').oninput=e=>{state.setlistSize=Math.max(50,Math.min(200,Number(e.target.value)||100));E('setlistSizeVal').textContent=state.setlistSize+'%';save()};
@@ -763,6 +770,7 @@
   function slFit(s,maxW){if(g.measureText(s).width<=maxW)return s;let t=s;while(t.length>1&&g.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'}
   function drawSetlist(){
     const mode=state.setlistShow,ss=state.singSess;
+    if(mode==='menu'){drawSetlistMenu(ss);return}
     if(mode==='off'||!ss)return;
     const items=sessItems(ss.id);
     if(!items.length)return;
@@ -777,11 +785,64 @@
     g.textBaseline='middle';g.textAlign='left';
     const lines=rows.map(r=>{g.font=sceneFontCss(r.size*k,r.t);const t=slFit((r.mark?'♪ ':'')+r.t,maxW);return {...r,t,w:g.measureText(t).width,h:r.size*k*1.45}});
     const w=Math.max(...lines.map(l=>l.w))+pad*2,h=lines.reduce((a,l)=>a+l.h,0)+pad*1.4;
-    const x=state.setlistPos.endsWith('l')?m:W-m-w,y=state.setlistPos.startsWith('t')?m:H-m-h;
+    const x=state.setlistPos.endsWith('l')?m:W-m-w,y=state.setlistPos.startsWith('t')?m+liveBand('top'):H-m-h-liveBand('bottom');
+    liveOcc[state.setlistPos]+=h+10*k;
     g.fillStyle='rgba(22,34,29,.66)';g.beginPath();g.roundRect(x,y,w,h,14*k);g.fill();
     g.strokeStyle='rgba(255,248,232,.35)';g.lineWidth=1;g.beginPath();g.roundRect(x+5*k,y+5*k,w-10*k,h-10*k,10*k);g.stroke();
     let yy=y+pad*.7;
     for(const l of lines){g.font=sceneFontCss(l.size*k,l.t);g.fillStyle=l.dim?'rgba(251,245,233,.72)':'#fbf5e9';g.fillText(l.t,x+pad,yy+l.h/2);yy+=l.h}
+    g.restore()
+  }
+
+  // 0.13.0：お品書き。いちばん上に見出し（本日のお品書き）、その下に枠のテーマの帯、その下にこれまでの曲が増えていく。
+  // 色は 28-live.js の livePal（スロットと同じ／着せ替え／自分で選ぶ）。曲が多いときは新しい曲から setlistMax 曲
+  function drawSetlistMenu(ss){
+    const items=ss?sessItems(ss.id):[],cur=items.length?(sbLast&&sbLast.sess===ss.id?sbLast:items.at(-1)):null,
+      head=state.setlistHead.trim(),theme=state.setlistTheme.trim();
+    if(!head&&!theme&&!items.length)return;
+    const P=livePal(),k=state.setlistSize/100*Math.min(W,H)/720,port=H>W,
+      w=Math.min(W-40*k,Math.max(300*k,(port?W*.78:W*.31)*state.setlistSize/100)),
+      fsH=21*k,fsT=24*k,fsR=21*k,fsA=15*k,pad=18*k,rowH=fsR*1.95,m=22*k;
+    g.save();g.textBaseline='middle';
+    // テーマは2行まで折り返す
+    let tl=[];
+    if(theme){g.font=sceneFontCss(fsT,theme);tl=wrapLines(theme,w-pad*2-28*k,2)}
+    const max=state.setlistMax,shown=items.slice(-max),more=items.length-shown.length;
+    const hHead=head?fsH*1.8+8*k:0,hTheme=tl.length?tl.length*fsT*1.4+16*k:0,hList=shown.length*rowH+(more?fsA*1.8:0)+(shown.length?8*k:0);
+    const h=14*k+pad*.8+hHead+hTheme+hList+pad*.7,pos=state.setlistPos;
+    const x=pos.endsWith('l')?m:W-m-w,y=pos.startsWith('t')?m+liveBand('top'):H-m-h-liveBand('bottom');
+    const b=liveBox(x,y,w,h,k,P);
+    let yy=b.iy+pad*.8;
+    if(head){
+      g.font=sceneFontCss(fsH,head);g.textAlign='center';
+      const bw=Math.min(b.iw-40*k,g.measureText(head).width+40*k),bh=fsH*1.8;
+      g.fillStyle=P.badge;g.strokeStyle=P.badgeL;g.lineWidth=1.5*k;g.beginPath();g.roundRect(x+(w-bw)/2,yy,bw,bh,bh/2);g.fill();g.stroke();
+      g.fillStyle=P.text;g.fillText(liveFit(head,bw-24*k),x+w/2,yy+bh/2);yy+=bh+8*k
+    }
+    if(tl.length){
+      const th=tl.length*fsT*1.4+8*k,tx=b.ix+12*k,tw=b.iw-24*k;
+      g.fillStyle=P.accIn;g.strokeStyle=P.acc;g.lineWidth=2.5*k;g.beginPath();g.roundRect(tx,yy,tw,th,14*k);g.fill();g.stroke();
+      g.font=sceneFontCss(fsT,theme);g.fillStyle=P.text;g.textAlign='center';
+      tl.forEach((l,i)=>g.fillText(l,x+w/2,yy+4*k+fsT*1.4*(i+.5),tw-16*k));yy+=th+8*k
+    }
+    if(more){g.font=sceneFontCss(fsA,'ほか');g.fillStyle=P.sub;g.textAlign='center';g.fillText('（これより前に '+more+' 曲）',x+w/2,yy+fsA*.9);yy+=fsA*1.8}
+    shown.forEach((it,i)=>{
+      const no=items.length-shown.length+i+1,on=it===cur,rx=b.ix+10*k,rw=b.iw-20*k;
+      if(on){g.fillStyle=P.accIn;g.beginPath();g.roundRect(rx,yy+2*k,rw,rowH-4*k,10*k);g.fill()}
+      // 番号の丸
+      const cr=fsR*.72,cx=rx+cr+6*k,cy=yy+rowH/2;
+      g.fillStyle=on?P.acc:P.badge;g.beginPath();g.arc(cx,cy,cr,0,Math.PI*2);g.fill();
+      g.font=sceneFontCss(fsR*.72,String(no));g.fillStyle=P.text;g.textAlign='center';g.fillText(String(no),cx,cy+.5*k);
+      // 曲名 ／ アーティスト（小さく）
+      const tx=cx+cr+10*k,maxT=rx+rw-tx-8*k,mark=on?'♪ ':'';
+      g.textAlign='left';g.font=sceneFontCss(fsR,it.title);
+      const t=liveFit(mark+it.title,maxT);g.fillStyle=P.text;g.fillText(t,tx,cy);
+      const tw=g.measureText(t).width;
+      if(it.artist&&tw<maxT-30*k){g.font=sceneFontCss(fsA,it.artist);g.fillStyle=P.sub;g.fillText(liveFit('／'+it.artist,maxT-tw-6*k),tx+tw+6*k,cy+1*k)}
+      if(i<shown.length-1&&!on&&shown[i+1]!==cur){g.strokeStyle=P.badgeL;g.lineWidth=1*k;g.setLineDash([3*k,4*k]);g.beginPath();g.moveTo(tx,yy+rowH);g.lineTo(rx+rw-8*k,yy+rowH);g.stroke();g.setLineDash([])}
+      yy+=rowH
+    });
+    liveOcc[pos]+=h+10*k;
     g.restore()
   }
 

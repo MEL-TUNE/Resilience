@@ -642,3 +642,13 @@
 - 口：vrmMouthFrom。開き＝(jawOpen−遊び)/(0.55−遊び)、口すぼめだけのときは「う」（遊び+0.2 以上）。合計＝開き×口の開きの大きさ。母音の割合（mouthFunnel→お、mouthStretch・smile→え・い、すぼめ→う、残り→あ）で分ける。cam.mouthGain（70）・mouthDead（12）・vowel・blinkSens（50。目の閉じ始め＝0.5−感度×0.4）・gaze（100）。カメラだけのとき、顔が見えなければ口を閉じる（前はマイクの口パクに切り替わっていた）。#vrmSensNow にいまの値。
 - テスト：t0139 を 37件に（口の遊び・カメラだけ・両方・合計の上限・大きさ・母音なし、プレビューのドラッグとホイール、開き直し、PNG を隠す、VRM が読めないとき PNG を描かない）。試験用に window.__vrmFakeLevel（声の大きさのまね）と window.__otonohaVrmCfg。
 - 未確認：本物のカメラでの値の目安（遊び 12 が作者の顔・カメラで合うか）、作者の VRoid のモデル。
+
+## 2026-12-13 追記（STUDIO 0.13.0：お品書き・流れるテロップ・YouTube の数字と大感謝）
+
+- 作者の依頼：わんコメのように高評価数・配信中の視聴回数を出したい。将来は100回ごと・高評価ごとに大感謝のアニメ。高評価の連打への対策。YouTube と連携できなくても、手で押して出せるボタン。セトリをスロットのように見やすく（お品書き：最上部に枠のテーマ、その下に曲が増えていく。着せ替え可、枠中に書き換え可）。上か下に流れるテロップ（例文は作者の文で、初めの文にした）。
+- お品書き：setlistShow='menu'。11-songbook.js の drawSetlistMenu。state.setlistHead（40字、初め「本日のお品書き」）・setlistTheme（80字）・setlistMax（3〜20、初め10）。本番の欄 #setlistThemeLive と設定の #setlistTheme はそろえる。四隅は setlistPos。
+- 28-live.js（全ページ。rec.html は歌枠ノートの欄が隠れるので設定はできない）：state.live={look:{color,colors[5]},ticker:{on,text,pos,speed,size},stats:{on,likes,viewers,views,pos,size},celeb:{auto,cool,likes,views,viewers,tLikes,tViews,tViewers,big,free,size,sec}}。
+- YouTube：GET https://www.googleapis.com/youtube/v3/videos?part=statistics,liveStreamingDetails&id=…&key=…&fields=…（1回 1 単位、既定の上限は1日 10,000）。likeCount・viewCount・concurrentViewers。URL は watch?v=・youtu.be/・/live/・/shorts/・/embed/・11字の ID。間隔 15/30/60/120 秒。エラーの理由（quotaExceeded・keyInvalid・accessNotConfigured・referer）を日本語で出す。
+- 区切り：動画ごとに localStorage の otonoha-yt-level-v1 に、種類ごとのいちばん大きかった段（floor(n/step)）。初めて見た段は覚えるだけで出さない。段が上がったときだけ出す。自動は celeb.cool 秒の間をあけ、待っているあいだは最後の候補（高評価を優先）を YT.pend に。
+- 試験：t0140（21件。googleapis への問い合わせを差し替えて、数・区切り・付け直し・開き直し・間・手で出す・上限の知らせ）。
+- 未確認：本物の API キーと配信での動き（数字の遅れ、同時視聴者が出ない配信設定）。わんコメのようなコメントの読み取りはしていない（コメントを閉じた枠という作者の運用もあり、今回は数字だけ）。
