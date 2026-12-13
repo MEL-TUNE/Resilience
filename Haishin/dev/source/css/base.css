@@ -473,6 +473,7 @@ a{color:var(--accent)}
 
 /* 分けたページ（obs.html・rec.html）で使わないもの */
 html[data-target="obs"] [data-not~="obs"],html[data-target="rec"] [data-not~="rec"]{display:none!important}
+html:not([data-target="3d"]) [data-only~="3d"]{display:none!important}
 
 /* ---- 0.11.1：部屋の骨格（色は着せ替えのまま。変えるのは外枠・見出しの飾り・背景の模様・看板だけ） ---- */
 .room-plate{display:none}

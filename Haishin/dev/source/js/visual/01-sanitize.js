@@ -191,8 +191,30 @@
     if(typeof v.charId==='string')out.charId=v.charId.slice(0,24);
     if(['fade','cut'].includes(v.switchFx))out.switchFx=v.switchFx;
     if(['s','m','l'].includes(v.padSize))out.padSize=v.padSize;
+    out.vrm=vrmClean(v.vrm);
     out.fmt=STATE_FMT;
     return out
+  }
+  // 3D の立ち絵（VRM）の設定（0.12.0）。3d.html だけが使うが、ほかのページで保存しても消えないよう、ここで点検する（31-vrm.js は 3d.html だけ）
+  function vrmClean(v){
+    v=v&&typeof v==='object'?v:{};
+    const N=(x,lo,hi,d)=>{const n=Number(x);return Number.isFinite(n)?Math.max(lo,Math.min(hi,n)):d},B=(x,d)=>typeof x==='boolean'?x:d,S=(x,n)=>String(x??'').slice(0,n),id=x=>/^[a-z0-9]{1,16}$/.test(x)?x:'';
+    const o={on:B(v.on,false),models:[],sel:'',pos:{},quality:[50,75,100].includes(v.quality)?v.quality:75,light:N(v.light,30,200,100),arm:N(v.arm,30,85,65),spring:B(v.spring,true),exprAmt:N(v.exprAmt,0,100,100)};
+    if(Array.isArray(v.models))for(const m of v.models.slice(0,40)){
+      if(!m||typeof m!=='object'||!id(m.id)||o.models.some(x=>x.id===m.id))continue;
+      const x={id:m.id,name:S(m.name,40)||'VRM',size:Math.max(0,Math.floor(Number(m.size)||0)),at:S(m.at,10)};
+      if(m.meta&&typeof m.meta==='object')x.meta={t:S(m.meta.t,80),a:S(m.meta.a,80),v:m.meta.v==='0'?'0':'1',p:Array.isArray(m.meta.p)?m.meta.p.slice(0,12).map(y=>S(y,80)):[]};
+      o.models.push(x)
+    }
+    o.sel=o.models.some(x=>x.id===v.sel)?v.sel:(o.models[0]?.id||'');
+    if(v.pos&&typeof v.pos==='object')for(const a of ['landscape','portrait','x34']){
+      const p=v.pos[a];if(!p||typeof p!=='object')continue;
+      o.pos[a]={x:N(p.x,-60,60,0),y:N(p.y,-600,100,0),size:N(p.size,20,800,100),turn:N(p.turn,-60,60,0)}
+    }
+    const c=v.cam&&typeof v.cam==='object'?v.cam:{},z=c.zero&&typeof c.zero==='object'?c.zero:{};
+    o.cam={on:B(c.on,false),dev:S(c.dev,200),mirror:B(c.mirror,true),mouth:['cam','mic','both'].includes(c.mouth)?c.mouth:'both',smooth:N(c.smooth,0,90,40),fps:[10,15,20,30].includes(c.fps)?c.fps:20,gpu:B(c.gpu,true),head:N(c.head,0,150,100),eyes:B(c.eyes,true),eyeLink:B(c.eyeLink,true),flipV:B(c.flipV,false),prev:B(c.prev,false),
+      zero:{yaw:N(z.yaw,-1,1,0),pitch:N(z.pitch,-1,1,0),roll:N(z.roll,-1,1,0)}};
+    return o
   }
 
   // 保存された設定の点検に失敗しても、画面は初期の状態で立ち上げる。そのとき映像側の設定は保存せず、
