@@ -481,7 +481,7 @@ a{color:var(--accent)}
 
 /* 分けたページ（obs.html・rec.html）で使わないもの */
 html[data-target="obs"] [data-not~="obs"],html[data-target="rec"] [data-not~="rec"]{display:none!important}
-html:not([data-target="3d"]) [data-only~="3d"]{display:none!important}
+html:not([data-target="3d"]) [data-only~="3d"],html[data-target="3d"] [data-not~="3d"]{display:none!important}
 
 /* ---- 0.11.1：部屋の骨格（色は着せ替えのまま。変えるのは外枠・見出しの飾り・背景の模様・看板だけ） ---- */
 .room-plate{display:none}
@@ -1134,6 +1134,8 @@ body[data-light] #studioCanvasLite{display:block}
 
 /* 3D の立ち絵（VRM）0.12.0：3d.html だけ（data-only="3d"） */
 .vrm-bar{display:grid;gap:4px;margin-bottom:6px}
+.vrm-panel{border:1.5px solid var(--d-p-60);border-radius:8px;padding:8px 10px;margin:8px 0 12px}
+html[data-target="3d"] #settingsPreview{cursor:grab;touch-action:none}
 .vrm-list{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
 .vrm-item{border:1px solid var(--d-p-60);border-radius:6px;padding:6px 8px}
 .vrm-item.selected{border-width:2px}
@@ -1519,7 +1521,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.12.0 / 3D の立ち絵（VRM・3d.html）</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.12.1 / 3d.html を VRM とマスコットだけに</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1592,9 +1594,9 @@ lookPaint(look);
 </section>
 </div></main>
 <section class="studio-card deck-panel" data-panel="chara" aria-label="表情・キャラ・動き">
-<div class="stage-group"><div class="vrm-bar" id="vrmBar" data-only="3d" hidden><div class="studio-row"><span class="studio-mini">衣装</span><span id="vrmDress" class="char-chips"></span></div><div class="studio-row"><span class="studio-mini">表情</span><span id="vrmExpr" class="char-chips"></span></div><div class="studio-row"><button type="button" id="vrmCamQuick" class="ghost-btn" aria-pressed="false">📷 顔の読み取り：オフ</button><button type="button" id="vrmZeroQuick" class="ghost-btn">いまの顔の向きを正面にする</button><span class="studio-mini" id="vrmQuickInfo" aria-live="polite"></span></div></div><div class="studio-row expr-bar" role="group" aria-label="表情" id="exprBar" hidden></div><div class="studio-row manpu-bar" role="group" aria-label="漫符" id="manpuBar"></div><div class="studio-row char-bar" role="group" aria-label="キャラクター"><span class="studio-mini">キャラ</span><span id="charQuick" class="char-chips"></span><button type="button" id="gotoLook" class="ghost-btn">⚙ キャラの設定へ</button></div><div class="studio-row songth-bar" id="songThBar" data-not="rec" hidden><span class="studio-mini">口パク</span><button type="button" id="songThBtn" aria-pressed="false">歌の口パク：オフ</button></div><div class="studio-row motion-bar" role="group" aria-label="立ち絵の動き"><span class="studio-mini">立ち絵の動き</span><button data-motion="still" aria-pressed="true" class="selected">直立</button><button data-motion="sing" aria-pressed="false">歌うゆらぎ</button><button data-motion="hop" aria-pressed="false">ぴょんぴょん</button><button data-motion="shake" aria-pressed="false">ガタガタ</button><button data-motion="wander" aria-pressed="false">右往左往</button><button data-motion="iya" aria-pressed="false">いやいや</button></div><div class="studio-row speaker-bar" role="group" aria-label="話者" id="speakerBar" hidden></div></div>
+<div class="stage-group"><div class="vrm-bar" id="vrmBar" data-only="3d" hidden><div class="studio-row"><span class="studio-mini">衣装</span><span id="vrmDress" class="char-chips"></span></div><div class="studio-row"><span class="studio-mini">表情</span><span id="vrmExpr" class="char-chips"></span></div><div class="studio-row"><button type="button" id="vrmCamQuick" class="ghost-btn" aria-pressed="false">📷 顔の読み取り：オフ</button><button type="button" id="vrmZeroQuick" class="ghost-btn">いまの顔の向きを正面にする</button><span class="studio-mini" id="vrmQuickInfo" aria-live="polite"></span></div></div><div class="studio-row expr-bar" role="group" aria-label="表情" id="exprBar" data-not="3d" hidden></div><div class="studio-row manpu-bar" role="group" aria-label="漫符" id="manpuBar"></div><div class="studio-row char-bar" role="group" aria-label="キャラクター" data-not="3d"><span class="studio-mini">キャラ</span><span id="charQuick" class="char-chips"></span><button type="button" id="gotoLook" class="ghost-btn">⚙ キャラの設定へ</button></div><div class="studio-row songth-bar" id="songThBar" data-not="rec 3d" hidden><span class="studio-mini">口パク</span><button type="button" id="songThBtn" aria-pressed="false">歌の口パク：オフ</button></div><div class="studio-row motion-bar" role="group" aria-label="立ち絵の動き" data-not="3d"><span class="studio-mini">立ち絵の動き</span><button data-motion="still" aria-pressed="true" class="selected">直立</button><button data-motion="sing" aria-pressed="false">歌うゆらぎ</button><button data-motion="hop" aria-pressed="false">ぴょんぴょん</button><button data-motion="shake" aria-pressed="false">ガタガタ</button><button data-motion="wander" aria-pressed="false">右往左往</button><button data-motion="iya" aria-pressed="false">いやいや</button></div><div class="studio-row speaker-bar" role="group" aria-label="話者" id="speakerBar" hidden></div></div>
 <div class="studio-row drag-row"><button type="button" id="dragFree" class="drag-btn" aria-pressed="false">✋ ドラッグで動かす：オフ</button><span class="studio-mini" id="dragHint">オンにすると、プレビューの立ち絵・マスコット・スロット・ルーレット・サイコロを指やマウスで動かせます</span></div>
-<details class="scene-details" id="quickTune"><summary>見た目をその場で調整（開いているあいだも、ドラッグで動かせます）</summary><div id="quickTuneBody" class="qt-grid"></div><p class="studio-note">この欄を閉じると位置はロックされ、プレビューに触れても動きません。ここで変えた値は「設定」の同じ項目と同じもので、キャラクターごと（演出は季節・プリセットごと）に保存されます。</p></details>
+<details class="scene-details" id="quickTune" data-not="3d"><summary>見た目をその場で調整（開いているあいだも、ドラッグで動かせます）</summary><div id="quickTuneBody" class="qt-grid"></div><p class="studio-note">この欄を閉じると位置はロックされ、プレビューに触れても動きません。ここで変えた値は「設定」の同じ項目と同じもので、キャラクターごと（演出は季節・プリセットごと）に保存されます。</p></details>
 </section>
 <section class="studio-card deck-panel" data-panel="tools" aria-label="収録・接続">
 <div class="rec-panel" aria-label="映像の収録" data-modes="video"><h3>動画の収録</h3><div class="rec-extra"><button id="studioRetake" type="button" disabled title="今の収録を消して、同じBGMを頭から流して録り直します">↺ 録り直し</button><button id="studioDiscard" class="discard" type="button" disabled title="収録を止めて、保存せずに捨てます">✕ 停止して破棄</button></div><h3 class="vid-h">収録した動画</h3><p class="rec-note">止めた動画はこのブラウザの中に残ります。収録中も数秒ごとに書き足しているので、途中で画面が閉じても、次に開いたときに取り戻します。</p><div id="studioVideos" class="studio-tray" aria-label="収録した動画"></div><p class="rec-note" id="studioVideoInfo"></p><h3 class="vid-h">収録の設定</h3><div class="rec-sub"><label class="rec-opt">番組<select id="vidProg" aria-label="番組（初期BGM）"></select></label><label class="rec-opt">形式<select id="vidFormat"><option value="mp4">MP4（写真アプリ向け）</option><option value="webm">WebM</option></select></label><label class="rec-opt">収録のしかた<select id="vidEngine"><option value="auto">自動（おすすめ）</option><option value="xmp4">X 向け MP4（H.264・AAC／端末の部品も使う）</option><option value="webcodecs">崩れにくい方法（1コマずつ圧縮・WebM）</option><option value="mediarecorder">ブラウザ標準（MP4 も選べる）</option></select></label><label class="rec-opt">画質<select id="vidQuality"><option value="8">高画質</option><option value="16">最高画質（容量大）</option><option value="4.5">標準</option><option value="2.5">軽い（容量小・低スペック向け）</option></select></label></div><p class="rec-note" id="vidProgNote"></p><p class="rec-note">「自動」は、X（旧Twitter）にそのまま載せられる MP4（映像 H.264・音 AAC・目次が先頭）で録れるときはそれで録ります。Android では絵が崩れないよう、端末の圧縮の部品を使わずに録れるときだけです。録れないとき（デスクトップの Linux や Firefox など）は、Android は崩れにくい方法（WebM）、ほかはブラウザ標準で録ります。</p></div>
@@ -1969,16 +1971,61 @@ lookPaint(look);
 <aside class="studio-card">
 <p class="studio-kicker">AVATAR & SCENE</p><h2>表情と演出</h2>
 <div class="studio-inline"><label class="studio-field">映像のなめらかさ<select id="studioFps"><option value="30">30fps（なめらか）</option><option value="15">15fps</option><option value="10">10fps（軽い）</option></select></label><label class="studio-field perf-light"><input id="studioLight" type="checkbox"> 軽量モード（低スペックPC向け）</label></div><p class="studio-note">10fpsでは映像を描く回数が30fpsの3分の1になります。収録する動画もこのコマ数になります。軽量モードでは、降らせる演出を最大40個に抑え、画面の飾りのアニメーションと音量メーターの更新を間引きます。この画面のプレビューも1秒に8回の更新にします（グラフィックの弱いPCで、いちばん重いところです。配信用ウインドウ・アプリ表示・収録する動画のなめらかさは変わりません）。</p><label class="studio-field">映像の向き<select id="studioAspect"><option value="landscape">横 16:9（1280×720）</option><option value="portrait">縦 9:16（720×1280・縦型配信／ショート向け）</option><option value="x34" data-not="obs">3:4（960×1280・Xに載せる動画向け）</option></select></label>
+<div class="vrm-panel" id="vrmPanel" data-only="3d"><div class="studio-header-line"><strong>3D の立ち絵（VRM）</strong></div>
+<p class="studio-note">VRoid などで作った VRM を動かします。左（狭い画面では上）のプレビューを見ながら合わせられます。プレビューの上のモデルは、つかんで動かせて、ホイール（2本指の上下）で大きさを変えられます。衣装ごとに書き出した VRM を足しておくと、本番の「👗 表情」タブで着替えられます。VRM はこのブラウザの中にだけ保存し、設定ファイル（.live）には入りません（ほかの端末では、もう一度足します）。</p>
+<div class="studio-row"><label class="ghost-btn vrm-file">＋ VRM を足す（衣装ごとに1つずつ・まとめて選べます）<input type="file" id="vrmFile" accept=".vrm" multiple hidden></label></div>
+<ol class="vrm-list" id="vrmList"></ol>
+<p class="studio-mini" id="vrmStatus" aria-live="polite"></p>
+<details class="scene-details" id="vrmPosBox" open><summary>位置・大きさ・体の向き（いまの映像の向きごとに覚えます）</summary>
+<div class="studio-row"><button type="button" class="ghost-btn" data-vrm-preset="full">全身</button><button type="button" class="ghost-btn" data-vrm-preset="waist">腰から上</button><button type="button" class="ghost-btn" data-vrm-preset="bust">胸から上</button></div>
+<label class="studio-field">左右（体の中心。0 が真ん中） <output id="vrmXVal"></output><input id="vrmX" type="range" min="-60" max="60" step="0.5"></label>
+<label class="studio-field">上下（頭のてっぺんの位置。画面の上から） <output id="vrmYVal"></output><input id="vrmY" type="range" min="-60" max="120" step="0.5"></label>
+<label class="studio-field">大きさ <output id="vrmSizeVal"></output><input id="vrmSize" type="range" min="20" max="800" step="1"></label>
+<label class="studio-field">体の向き <output id="vrmTurnVal"></output><input id="vrmTurn" type="range" min="-60" max="60" step="1"></label>
+</details>
+<details class="scene-details" id="vrmCamBox"><summary>カメラで顔を読み取る（顔の向き・まばたき・口・目線）</summary>
+<label class="studio-field"><input type="checkbox" id="vrmCam"> 顔を読み取る</label>
+<label class="studio-field">カメラ <select id="vrmCamDev"><option value="">いつものカメラ</option></select></label>
+<label class="studio-field"><input type="checkbox" id="vrmMirror"> 鏡のように動かす（自分が右を向くと、画面の中でも右を向く。入れ替えるのは動きの値だけで、絵は反転しません）</label>
+<label class="studio-field">口の動き <select id="vrmMouth"><option value="both">カメラとマイクの両方（声が出ているのに口が小さいときは、マイクで開く）</option><option value="cam">カメラだけ</option><option value="mic">マイクだけ（口パク）</option></select></label>
+<details class="sb-opts" id="vrmSensBox" open><summary>表情の反応（口・まばたき・目線）</summary>
+<label class="studio-field">口の開きの大きさ <output id="vrmMouthGainVal"></output><input id="vrmMouthGain" type="range" min="10" max="150" step="5"></label>
+<label class="studio-field">口が動き始めるまでの遊び（大きいほど、小さな動き・口を閉じたときの揺れを無視） <output id="vrmMouthDeadVal"></output><input id="vrmMouthDead" type="range" min="0" max="40" step="1"></label>
+<label class="studio-field"><input type="checkbox" id="vrmVowel"> 口の形（あ・い・う・え・お）も読み取る（切ると「あ」の開け閉めだけ）</label>
+<label class="studio-field">まばたきの感度 <output id="vrmBlinkSensVal"></output><input id="vrmBlinkSens" type="range" min="0" max="100" step="5"></label>
+<label class="studio-field">目線の動きの大きさ <output id="vrmGazeVal"></output><input id="vrmGaze" type="range" min="0" max="150" step="5"></label>
+<p class="studio-mini" id="vrmSensNow" aria-live="polite"></p>
+</details>
+<label class="studio-field">動きのなめらかさ <output id="vrmSmoothVal"></output><input id="vrmSmooth" type="range" min="0" max="90" step="5"></label>
+<label class="studio-field">頭の動きの大きさ <output id="vrmHeadVal"></output><input id="vrmHead" type="range" min="0" max="150" step="5"></label>
+<label class="studio-field">読み取る回数（1秒あたり） <select id="vrmFps"><option value="10">10回（軽い）</option><option value="15">15回</option><option value="20">20回</option><option value="30">30回（なめらか・重い）</option></select></label>
+<label class="studio-field"><input type="checkbox" id="vrmEyes"> 目線も読み取る（切ると、いつもカメラを見ます）</label>
+<label class="studio-field"><input type="checkbox" id="vrmEyeLink"> まばたきを両目でそろえる（片目だけのウインクは、差が大きいときだけ）</label>
+<label class="studio-field"><input type="checkbox" id="vrmGpu"> グラフィックの力を使って読み取る（使えない端末では、自動でパソコンの力に切り替えます）</label>
+<label class="studio-field"><input type="checkbox" id="vrmFlipV"> 上下が逆に動くときは、ここを入れる</label>
+<div class="studio-row"><button type="button" id="vrmZero" class="ghost-btn">いまの顔の向きを正面にする</button><button type="button" id="vrmZeroClear" class="ghost-btn">正面を元に戻す</button></div>
+<label class="studio-field"><input type="checkbox" id="vrmPrev"> カメラの映像をここに小さく出す（確かめるときだけ。左右はそのまま）</label>
+<p class="studio-mini" id="vrmCamInfo" aria-live="polite"></p>
+<p class="studio-note">顔の読み取りには Google の MediaPipe（Face Landmarker）を使います。部品と顔のモデルは、はじめて使うときに jsdelivr と Google の配信元から読み込みます。読み取りはこのブラウザの中で行い、オトノハがカメラの映像をどこかへ送ることはありません。重いときは、読み取る回数を下げるか、口の動きを「マイクだけ」にして、顔の読み取りを切ります。</p>
+</details>
+<details class="scene-details" id="vrmLookBox"><summary>見た目・軽さ</summary>
+<label class="studio-field">明るさ <output id="vrmLightVal"></output><input id="vrmLight" type="range" min="30" max="200" step="5"></label>
+<label class="studio-field">腕を下ろす角度 <output id="vrmArmVal"></output><input id="vrmArm" type="range" min="30" max="85" step="1"></label>
+<label class="studio-field">表情ボタンの強さ <output id="vrmExprAmtVal"></output><input id="vrmExprAmt" type="range" min="0" max="100" step="5"></label>
+<label class="studio-field">3D の描画の細かさ <select id="vrmQuality"><option value="50">50%（いちばん軽い）</option><option value="75">75%</option><option value="100">100%（くっきり・重い）</option></select></label>
+<label class="studio-field"><input type="checkbox" id="vrmSpring"> 髪・服の揺れを動かす（切ると軽くなります）</label>
+</details>
+</div>
 <div class="char-panel">
-<div class="studio-header-line"><strong>名義とキャラクター</strong></div>
+<div class="studio-header-line"><strong>名義<span data-not="3d">とキャラクター</span></strong></div>
 <div class="studio-inline"><label class="studio-field">名義<select id="profileSel"></select></label><label class="studio-field">名義の名前<input id="profileName" type="text" maxlength="40"></label></div>
 <div class="studio-row char-tools"><button id="profileAdd" type="button">名義を追加</button><button id="profileDel" type="button">この名義を削除</button></div>
 <p class="studio-note">名義を切り替えると、その名義のキャラクター・背景の設定と、準備中・離席中・配信終了の画面の設定がまとめて切り替わります（季節の演出とマスコットは切り替わりません）。</p>
-<div class="studio-field">キャラクター（押すと切り替え）<div id="charList" class="char-chips"></div></div>
-<div class="studio-row char-tools"><button id="charAdd" type="button">キャラクターを追加</button><button id="charDup" type="button">複製</button><button id="charLeft" type="button" aria-label="前へ移動">←</button><button id="charRight" type="button" aria-label="後ろへ移動">→</button><button id="charDel" type="button">削除</button></div>
-<div class="studio-inline"><label class="studio-field">キャラクターの名前<input id="charName" type="text" maxlength="40"></label><label class="studio-field">立ち絵の種類<select id="charMode"><option value="four">表情差分あり（目×口の4枚）</option><option value="single">1枚だけ（差分なし・動きで表現）</option></select></label></div>
-<div class="png-grid" id="studioSlots"></div>
-<div class="expr-edit"><div class="studio-header-line"><strong>表情差分（このキャラクター）</strong></div><div id="exprList"></div><div class="studio-row"><button type="button" id="exprAdd">＋ 表情を追加</button></div><p class="studio-note">青ざめ・驚き・赤面・怒りなどを1枚ずつ登録できます（口を開いた画像は任意）。配信画面の「表情」ボタンで切り替え、「連動する動き」を選ぶと、その表情のあいだだけ立ち絵の動きが切り替わります。基本の立ち絵と同じキャンバスサイズで書き出すと位置がずれません。</p></div>
+<div class="studio-field" data-not="3d">キャラクター（押すと切り替え）<div id="charList" class="char-chips"></div></div>
+<div class="studio-row char-tools" data-not="3d"><button id="charAdd" type="button">キャラクターを追加</button><button id="charDup" type="button">複製</button><button id="charLeft" type="button" aria-label="前へ移動">←</button><button id="charRight" type="button" aria-label="後ろへ移動">→</button><button id="charDel" type="button">削除</button></div>
+<div class="studio-inline" data-not="3d"><label class="studio-field">キャラクターの名前<input id="charName" type="text" maxlength="40"></label><label class="studio-field">立ち絵の種類<select id="charMode"><option value="four">表情差分あり（目×口の4枚）</option><option value="single">1枚だけ（差分なし・動きで表現）</option></select></label></div>
+<div class="png-grid" id="studioSlots" data-not="3d"></div>
+<div class="expr-edit" data-not="3d"><div class="studio-header-line"><strong>表情差分（このキャラクター）</strong></div><div id="exprList"></div><div class="studio-row"><button type="button" id="exprAdd">＋ 表情を追加</button></div><p class="studio-note">青ざめ・驚き・赤面・怒りなどを1枚ずつ登録できます（口を開いた画像は任意）。配信画面の「表情」ボタンで切り替え、「連動する動き」を選ぶと、その表情のあいだだけ立ち絵の動きが切り替わります。基本の立ち絵と同じキャンバスサイズで書き出すと位置がずれません。</p></div>
 <div class="deco-set" id="decoSet"><div class="studio-header-line"><strong>漫符（このキャラクター：<span id="mpWho"></span>）</strong></div>
 <p class="studio-note">本番の「👗 表情」タブの漫符のボタンで出すときの、大きさ・量・位置です。キャラクターごと、漫符ごとに覚えます（いま選んでいるキャラクターの分を変えます）。画面の端にかかる分は、そのまま画面の外へ出ます。</p>
 <div class="telop-fields"><label class="studio-field">調整する漫符<select id="mpKind"><option value="sweat">汗</option><option value="spark">きらめき（笑い）</option><option value="heart">ハート</option></select></label><label class="studio-field">量<select id="manpuAmt"><option value="few">少なめ（2〜3コ）</option><option value="mid">ふつう</option><option value="many">多め（とても焦る様子）</option></select></label><label class="studio-field">大きさ <output id="manpuSizeOut"></output><input type="range" id="manpuSize" min="30" max="300" step="10"></label><label class="studio-field">上下 <output id="manpuYOut"></output><input type="range" id="manpuY" min="-600" max="300" step="10"></label><label class="studio-field">左右 <output id="manpuXOut"></output><input type="range" id="manpuX" min="-300" max="300" step="10"></label></div>
@@ -1999,16 +2046,16 @@ lookPaint(look);
 <div class="telop-row"><button type="button" class="btn" id="telopFTry">試しに出す</button><button type="button" class="btn" id="telopFUp">← 前へ</button><button type="button" class="btn" id="telopFDown">後ろへ →</button><button type="button" class="btn danger" id="telopFDel">このボタンを消す</button><span class="telop-sp"></span><button type="button" class="btn" id="telopFClose">閉じる</button><button type="button" class="btn primary" id="telopFSave">保存</button></div>
 <p class="studio-mini">効果音は「音のお品書き」に登録したものから選べます。テロップは配信画面・配信用ウインドウ・収録した動画に映ります（配信中の画面のときだけ。準備中・離席中の画面には出ません）。</p></div>
 </div><p class="studio-note" id="singleNote" hidden>1枚だけのキャラクターは、1の枠に登録した画像を使い、声に合わせて画像ごと動かします。</p>
-<div class="studio-inline"><label class="studio-field" id="charTalkWrap">話すときの動き<select id="charTalk"><option value="hop">弾む</option><option value="sway">左右に揺れる</option><option value="none">動かない</option></select></label><label class="studio-field">切り替え方<select id="switchFx"><option value="fade">ふわっと（0.25秒）</option><option value="cut">パッと</option></select></label></div>
-<label class="studio-field"><input id="charBreath" type="checkbox"> 待機中も呼吸のようにゆっくり揺れる</label><label class="studio-field"><input id="charTrim" type="checkbox" checked> 透明な余白を自動で詰めて、人物の部分を基準に大きさを決める（おすすめ）</label>
+<div class="studio-inline" data-not="3d"><label class="studio-field" id="charTalkWrap">話すときの動き<select id="charTalk"><option value="hop">弾む</option><option value="sway">左右に揺れる</option><option value="none">動かない</option></select></label><label class="studio-field">切り替え方<select id="switchFx"><option value="fade">ふわっと（0.25秒）</option><option value="cut">パッと</option></select></label></div>
+<label class="studio-field" data-not="3d"><input id="charBreath" type="checkbox"> 待機中も呼吸のようにゆっくり揺れる</label><label class="studio-field" data-not="3d"><input id="charTrim" type="checkbox" checked> 透明な余白を自動で詰めて、人物の部分を基準に大きさを決める（おすすめ）</label>
 <div class="studio-inline"><label class="studio-field">このキャラクターの背景<select id="charBg"><option value="inherit">全体の背景設定に従う</option><option value="own">このキャラクター専用の背景画像</option><option value="cafe">喫茶のグラデーション</option><option value="transparent">透過</option><option value="green">クロマキー / 緑</option><option value="blue">クロマキー / 青</option><option value="black">黒</option></select></label><label class="studio-field">別の名義へ移す<select id="charMove"></select></label></div>
 <div class="studio-field">専用の背景画像（登録すると「専用の背景画像」に切り替わります）<label class="bg-pick"><input type="file" id="charBgFile" accept="image/png,image/webp,image/jpeg" aria-label="このキャラクターの背景画像"></label><span class="png-name" id="charBgName">未登録</span><button type="button" id="charBgRemove" class="fx-remove" hidden>専用の背景画像を外す</button></div>
-<p class="studio-note">口が開く音量・口を閉じるまで・まばたき・位置と大きさ・動きの大きさは、キャラクターごとに保存されます。</p>
+<p class="studio-note" data-not="3d">口が開く音量・口を閉じるまで・まばたき・位置と大きさ・動きの大きさは、キャラクターごとに保存されます。</p>
 </div>
 <label class="studio-field">口が開く音量 <output id="thresholdValue">−38 dB</output><input type="range" id="studioThreshold" min="-65" max="-5" step="1" value="-38"></label>
-<label class="studio-field">口を閉じるまで <output id="holdValue">140 ms</output><input type="range" id="studioHold" min="40" max="600" step="10" value="140"></label>
-<div class="studio-inline"><label class="studio-field">口の動き<select id="studioMouthMode"><option value="hold">声が出ているあいだ開けたまま</option><option value="flap">声が出ているあいだパクパクを繰り返す</option></select></label></div><div class="studio-inline"><label class="studio-field">パクパクの長さ（いちばん短いとき） <output id="flapMinValue">80 ms</output><input type="range" id="studioFlapMin" min="40" max="400" step="10" value="80"></label><label class="studio-field">パクパクの長さ（いちばん長いとき） <output id="flapMaxValue">220 ms</output><input type="range" id="studioFlapMax" min="40" max="600" step="10" value="220"></label></div><p class="studio-note">「口が開く音量」を超えた声に反応します。パクパクは、開けている時間・閉じている時間を、この範囲の中から毎回ランダムに決めます。映像のなめらかさ（fps）より速くは動けません（10fpsなら100msより短くしても同じ動きです）。</p><label class="studio-field"><input id="studioBlink" type="checkbox" checked> 自動まばたき（約3〜6秒おき）</label><fieldset class="scene-set" data-not="rec"><legend>歌うときの口パク（オケがマイクに混ざるとき）</legend><label class="studio-field"><input id="songThOn" type="checkbox"> 歌うときは、別の「口が開く音量」を使う</label><label class="studio-field">歌うときの口が開く音量 <output id="songThVal">−30 dB</output><input type="range" id="songThDb" min="-65" max="-5" step="1" value="-30"></label><div class="studio-row"><button type="button" id="songThMeasure">オケだけ流して測る（5秒）</button></div><p class="studio-note" id="songThInfo" aria-live="polite"></p><p class="studio-note">AG03 などでオケと声を混ぜていて、オケだけで口が動いてしまうときに使います。本番の「表情」タブの「歌の口パク」を押している間（パソコンで伴奏タブを取り込んでいるときは、歌い始めを見つけている間も）、この音量より大きい声で口が開きます。いつもの「口が開く音量」のほうが大きいときは、そちらを使います。測るときは、マイクを入れて、声を出さずにオケのいちばん大きいところを流してください。</p></fieldset>
-<details><summary>位置・サイズを調整</summary><label class="studio-field">大きさ <output id="scaleVal">85%</output><input id="studioScale" type="range" min="10" max="500" value="85"></label><label class="studio-field">左右<input id="studioX" type="range" min="-300" max="300" value="0"></label><label class="studio-field">上下（大きくした立ち絵の頭が切れるときは右へ動かすと下がります） <output id="yVal">0%</output><input id="studioY" type="range" min="-200" max="500" value="0"></label><label class="studio-field"><input id="studioBounce" type="checkbox" checked> 発話時に少し弾む</label></details><fieldset class="scene-set motion-set"><legend>動きの大きさ・速さ（キャラクターごとに保存。表情に連動した動きは、その表情の欄の値を使います）</legend><label class="studio-field">歌うゆらぎの大きさ <output data-out="studioMotionSing"></output><input id="studioMotionSing" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">歌うゆらぎの速さ <output data-out="studioMotionSingSpeed"></output><input id="studioMotionSingSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">ぴょんぴょんの高さ <output data-out="studioMotionHop"></output><input id="studioMotionHop" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">ぴょんぴょんの速さ <output data-out="studioMotionHopSpeed"></output><input id="studioMotionHopSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">ガタガタの大きさ <output data-out="studioMotionShake"></output><input id="studioMotionShake" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">ガタガタの速さ <output data-out="studioMotionShakeSpeed"></output><input id="studioMotionShakeSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">右往左往の歩く幅 <output data-out="studioMotionWander"></output><input id="studioMotionWander" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">右往左往の速さ <output data-out="studioMotionWanderSpeed"></output><input id="studioMotionWanderSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">いやいやの大きさ <output data-out="studioMotionIya"></output><input id="studioMotionIya" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">いやいやの速さ <output data-out="studioMotionIyaSpeed"></output><input id="studioMotionIyaSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">呼吸・話すときの動きの大きさ <output data-out="studioMotionAmt"></output><input id="studioMotionAmt" type="range" min="0" max="200" step="5" value="100"></label><p class="studio-note">大きさは、画面に見えている立ち絵の高さに合わせて決まるので、立ち絵の大きさを変えても同じ％なら同じくらいに見えます。どの動きも立ち絵の縦横比は変えず、位置の移動と傾きだけで動かします。0%にするとその動きは止まります。動きを切り替えるときは0.3秒ほどかけてなめらかに移ります。</p></fieldset>
+<label class="studio-field" data-not="3d">口を閉じるまで <output id="holdValue">140 ms</output><input type="range" id="studioHold" min="40" max="600" step="10" value="140"></label>
+<div class="studio-inline" data-not="3d"><label class="studio-field">口の動き<select id="studioMouthMode"><option value="hold">声が出ているあいだ開けたまま</option><option value="flap">声が出ているあいだパクパクを繰り返す</option></select></label></div><div class="studio-inline"><label class="studio-field">パクパクの長さ（いちばん短いとき） <output id="flapMinValue">80 ms</output><input type="range" id="studioFlapMin" min="40" max="400" step="10" value="80"></label><label class="studio-field">パクパクの長さ（いちばん長いとき） <output id="flapMaxValue">220 ms</output><input type="range" id="studioFlapMax" min="40" max="600" step="10" value="220"></label></div><p class="studio-note">「口が開く音量」を超えた声に反応します。パクパクは、開けている時間・閉じている時間を、この範囲の中から毎回ランダムに決めます。映像のなめらかさ（fps）より速くは動けません（10fpsなら100msより短くしても同じ動きです）。</p><label class="studio-field"><input id="studioBlink" type="checkbox" checked> 自動まばたき（約3〜6秒おき）</label><fieldset class="scene-set" data-not="rec"><legend>歌うときの口パク（オケがマイクに混ざるとき）</legend><label class="studio-field"><input id="songThOn" type="checkbox"> 歌うときは、別の「口が開く音量」を使う</label><label class="studio-field">歌うときの口が開く音量 <output id="songThVal">−30 dB</output><input type="range" id="songThDb" min="-65" max="-5" step="1" value="-30"></label><div class="studio-row"><button type="button" id="songThMeasure">オケだけ流して測る（5秒）</button></div><p class="studio-note" id="songThInfo" aria-live="polite"></p><p class="studio-note">AG03 などでオケと声を混ぜていて、オケだけで口が動いてしまうときに使います。本番の「表情」タブの「歌の口パク」を押している間（パソコンで伴奏タブを取り込んでいるときは、歌い始めを見つけている間も）、この音量より大きい声で口が開きます。いつもの「口が開く音量」のほうが大きいときは、そちらを使います。測るときは、マイクを入れて、声を出さずにオケのいちばん大きいところを流してください。</p></fieldset>
+<details data-not="3d"><summary>位置・サイズを調整</summary><label class="studio-field">大きさ <output id="scaleVal">85%</output><input id="studioScale" type="range" min="10" max="500" value="85"></label><label class="studio-field">左右<input id="studioX" type="range" min="-300" max="300" value="0"></label><label class="studio-field">上下（大きくした立ち絵の頭が切れるときは右へ動かすと下がります） <output id="yVal">0%</output><input id="studioY" type="range" min="-200" max="500" value="0"></label><label class="studio-field"><input id="studioBounce" type="checkbox" checked> 発話時に少し弾む</label></details><fieldset class="scene-set motion-set"><legend>動きの大きさ・速さ（キャラクターごとに保存。表情に連動した動きは、その表情の欄の値を使います）</legend><label class="studio-field">歌うゆらぎの大きさ <output data-out="studioMotionSing"></output><input id="studioMotionSing" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">歌うゆらぎの速さ <output data-out="studioMotionSingSpeed"></output><input id="studioMotionSingSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">ぴょんぴょんの高さ <output data-out="studioMotionHop"></output><input id="studioMotionHop" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">ぴょんぴょんの速さ <output data-out="studioMotionHopSpeed"></output><input id="studioMotionHopSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">ガタガタの大きさ <output data-out="studioMotionShake"></output><input id="studioMotionShake" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">ガタガタの速さ <output data-out="studioMotionShakeSpeed"></output><input id="studioMotionShakeSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">右往左往の歩く幅 <output data-out="studioMotionWander"></output><input id="studioMotionWander" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">右往左往の速さ <output data-out="studioMotionWanderSpeed"></output><input id="studioMotionWanderSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">いやいやの大きさ <output data-out="studioMotionIya"></output><input id="studioMotionIya" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">いやいやの速さ <output data-out="studioMotionIyaSpeed"></output><input id="studioMotionIyaSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">呼吸・話すときの動きの大きさ <output data-out="studioMotionAmt"></output><input id="studioMotionAmt" type="range" min="0" max="200" step="5" value="100"></label><p class="studio-note">大きさは、画面に見えている立ち絵の高さに合わせて決まるので、立ち絵の大きさを変えても同じ％なら同じくらいに見えます。どの動きも立ち絵の縦横比は変えず、位置の移動と傾きだけで動かします。0%にするとその動きは止まります。動きを切り替えるときは0.3秒ほどかけてなめらかに移ります。</p></fieldset>
 <hr class="studio-divider">
 <label class="studio-field">季節の演出・画像のプリセット（量・速さ・大きさ・濃さは、季節とプリセットごとに保存。名義・キャラクターを切り替えても変わりません）<select id="studioEffect"><option value="none">なし</option></select></label><div class="fx-preset"><div class="studio-row"><button type="button" id="fxPresetNew">＋ 画像のプリセットを作る</button><button type="button" id="fxPresetDup" class="fxp-only">複製</button><button type="button" id="fxPresetDel" class="fxp-only">このプリセットを削除</button></div><label class="studio-field fxp-only">プリセットの名前<input id="fxPresetName" type="text" maxlength="30" placeholder="例：彼岸花／マカロン"></label></div>
 <div class="studio-field fxp-only">このプリセットの画像（最大6枚・登録した画像を混ぜて降らせます）<div class="png-grid fx-grid" id="particleSlots"></div></div>
@@ -2040,44 +2087,6 @@ lookPaint(look);
 <p class="studio-note">動画の透過保持は保証しません。背景を抜く収録・配信には緑／青を選んでください。</p>
 </aside>
 </div></section>
-<section class="studio-card vrm-card grp-visual" data-modes="stream video" id="vrmPanel" data-only="3d"><p class="studio-kicker">3D / VRM</p><h2>3D の立ち絵（VRM）</h2>
-<p class="studio-note">VRoid などで作った VRM を、立ち絵の代わりに動かします。衣装ごとに書き出した VRM を足しておくと、本番の「👗 表情」タブで着替えられます。VRM はこのブラウザの中にだけ保存し、設定ファイル（.live）には入りません（ほかの端末では、もう一度足します）。</p>
-<label class="studio-field"><input type="checkbox" id="vrmOn"> 立ち絵を 3D（VRM）にする（切ると、いつもの立ち絵に戻ります）</label>
-<div class="studio-row"><label class="ghost-btn vrm-file">＋ VRM を足す（衣装ごとに1つずつ・まとめて選べます）<input type="file" id="vrmFile" accept=".vrm" multiple hidden></label></div>
-<ol class="vrm-list" id="vrmList"></ol>
-<p class="studio-mini" id="vrmStatus" aria-live="polite"></p>
-<details class="scene-details" id="vrmPosBox" open><summary>位置・大きさ・体の向き（いまの映像の向きごとに覚えます）</summary>
-<div class="studio-row"><button type="button" class="ghost-btn" data-vrm-preset="full">全身</button><button type="button" class="ghost-btn" data-vrm-preset="waist">腰から上</button><button type="button" class="ghost-btn" data-vrm-preset="bust">胸から上</button></div>
-<label class="studio-field">左右 <output id="vrmXVal"></output><input id="vrmX" type="range" min="-60" max="60" step="0.5"></label>
-<label class="studio-field">上下（足もとの高さ） <output id="vrmYVal"></output><input id="vrmY" type="range" min="-600" max="100" step="0.5"></label>
-<label class="studio-field">大きさ <output id="vrmSizeVal"></output><input id="vrmSize" type="range" min="20" max="800" step="1"></label>
-<label class="studio-field">体の向き <output id="vrmTurnVal"></output><input id="vrmTurn" type="range" min="-60" max="60" step="1"></label>
-</details>
-<details class="scene-details" id="vrmCamBox"><summary>カメラで顔を読み取る（顔の向き・まばたき・口・目線）</summary>
-<label class="studio-field"><input type="checkbox" id="vrmCam"> 顔を読み取る</label>
-<label class="studio-field">カメラ <select id="vrmCamDev"><option value="">いつものカメラ</option></select></label>
-<label class="studio-field"><input type="checkbox" id="vrmMirror"> 鏡のように動かす（自分が右を向くと、画面の中でも右を向く。入れ替えるのは動きの値だけで、絵は反転しません）</label>
-<label class="studio-field">口の動き <select id="vrmMouth"><option value="both">カメラとマイクの両方（声が出ているのに口が小さいときは、マイクで開く）</option><option value="cam">カメラだけ</option><option value="mic">マイクだけ（口パク）</option></select></label>
-<label class="studio-field">動きのなめらかさ <output id="vrmSmoothVal"></output><input id="vrmSmooth" type="range" min="0" max="90" step="5"></label>
-<label class="studio-field">頭の動きの大きさ <output id="vrmHeadVal"></output><input id="vrmHead" type="range" min="0" max="150" step="5"></label>
-<label class="studio-field">読み取る回数（1秒あたり） <select id="vrmFps"><option value="10">10回（軽い）</option><option value="15">15回</option><option value="20">20回</option><option value="30">30回（なめらか・重い）</option></select></label>
-<label class="studio-field"><input type="checkbox" id="vrmEyes"> 目線も読み取る（切ると、いつもカメラを見ます）</label>
-<label class="studio-field"><input type="checkbox" id="vrmEyeLink"> まばたきを両目でそろえる（片目だけのウインクは、差が大きいときだけ）</label>
-<label class="studio-field"><input type="checkbox" id="vrmGpu"> グラフィックの力を使って読み取る（使えない端末では、自動でパソコンの力に切り替えます）</label>
-<label class="studio-field"><input type="checkbox" id="vrmFlipV"> 上下が逆に動くときは、ここを入れる</label>
-<div class="studio-row"><button type="button" id="vrmZero" class="ghost-btn">いまの顔の向きを正面にする</button><button type="button" id="vrmZeroClear" class="ghost-btn">正面を元に戻す</button></div>
-<label class="studio-field"><input type="checkbox" id="vrmPrev"> カメラの映像をここに小さく出す（確かめるときだけ。左右はそのまま）</label>
-<p class="studio-mini" id="vrmCamInfo" aria-live="polite"></p>
-<p class="studio-note">顔の読み取りには Google の MediaPipe（Face Landmarker）を使います。部品と顔のモデルは、はじめて使うときに jsdelivr と Google の配信元から読み込みます。読み取りはこのブラウザの中で行い、オトノハがカメラの映像をどこかへ送ることはありません。重いときは、読み取る回数を下げるか、口の動きを「マイクだけ」にして、顔の読み取りを切ります。</p>
-</details>
-<details class="scene-details" id="vrmLookBox"><summary>見た目・軽さ</summary>
-<label class="studio-field">明るさ <output id="vrmLightVal"></output><input id="vrmLight" type="range" min="30" max="200" step="5"></label>
-<label class="studio-field">腕を下ろす角度 <output id="vrmArmVal"></output><input id="vrmArm" type="range" min="30" max="85" step="1"></label>
-<label class="studio-field">表情ボタンの強さ <output id="vrmExprAmtVal"></output><input id="vrmExprAmt" type="range" min="0" max="100" step="5"></label>
-<label class="studio-field">3D の描画の細かさ <select id="vrmQuality"><option value="50">50%（いちばん軽い）</option><option value="75">75%</option><option value="100">100%（くっきり・重い）</option></select></label>
-<label class="studio-field"><input type="checkbox" id="vrmSpring"> 髪・服の揺れを動かす（切ると軽くなります）</label>
-</details>
-</section>
 <section class="studio-card mascot-card grp-visual" data-modes="stream video" id="mascotPanel"><p class="studio-kicker">MASCOT</p><h2>マスコット・ミニキャラ</h2><div class="msc-owner"><span class="studio-mini">表示する名義</span><span id="mscOwner" class="char-chips"></span></div><p class="studio-note">立ち絵とは別に、小さな画像を名義ごとに最大30体まで登録できます（いま選んでいる名義のものが並びます）。種類は「マスコット」と「ミニキャラ（自分）」から選べます。ミニキャラは、話者が「本人」のときに自分の声で動きます。画面に出すのは名義ごとに4体までで、下の「この名義で画面に出すもの」で選びます。別の名義に入ってしまったものは、編集欄の「名義」か、下の「すべての名義をまとめて見る」で移せます。マスコットは立ち絵の後ろに表示します。位置はここか、配信画面のプレビューをドラッグして動かします。「話者ボタンに出す」をオンにすると、配信画面の話者ボタンでそのマスコットを選んでいるあいだ、マイクの声に合わせてマスコットがぴこぴこ動き、立ち絵の口パクは止まります。</p><div class="msc-pick"><strong>この名義で画面に出すもの（4体まで）</strong><div class="studio-row mascot-bar" role="group" aria-label="画面に出すマスコット" id="mascotBar"></div></div><div class="studio-mini">登録したマスコット・ミニキャラ（押すと下で編集）</div><div id="mascotChips" class="char-chips"></div><div class="studio-row"><button type="button" id="mascotAdd">＋ 追加</button><button type="button" id="mascotDel">これを削除</button></div><details class="msc-all" id="mscAll"><summary>すべての名義をまとめて見る（<span id="mscAllCount">0体</span>）・名義を移す</summary><p class="studio-mini">右の欄で名義を選ぶと、その名義へ移ります。移した先では「画面に出さない」状態になります。</p><ul id="mscAllList" class="sb-list msc-all-list"></ul></details><div id="mascotEdit"><div class="studio-inline"><label class="studio-field">名前<input id="mscName" type="text" maxlength="20"></label><label class="studio-field">種類<select id="mscKind"><option value="mascot">マスコット</option><option value="mini">ミニキャラ（自分）</option></select></label><label class="studio-field">名義<select id="mscOwnerSel" aria-label="このマスコットの名義"></select></label><div class="studio-field">画像<label class="bg-pick"><input type="file" id="mscFile" accept="image/png,image/webp,image/jpeg" aria-label="マスコットの画像"></label><span class="png-name" id="mscFileName">未登録</span></div></div><div class="studio-inline"><label class="studio-field"><input type="checkbox" id="mscShow"> この名義で画面に出す（4体まで）</label><label class="studio-field"><input type="checkbox" id="mscTalk"> <span id="mscTalkText">話者ボタンに出す（声でぴこぴこ）</span></label></div><label class="studio-field">動き<select id="mscMotion"><option value="float">ふわふわ浮遊</option><option value="sway">ゆらゆら揺れる</option><option value="hop">ぴょこぴょこ跳ねる</option><option value="play">ぴょんぴょん戯れる</option><option value="walk">お散歩（跳ねながらあちこちへ）</option><option value="run">画面中を走り回る</option><option value="shake">がくがく</option><option value="still">静止</option></select></label><div class="studio-inline"><label class="studio-field">ふわふわの度合い（動きの大きさ） <output id="mscAmpVal"></output><input id="mscAmp" type="range" min="0" max="200" step="5"></label><label class="studio-field">動きの速さ <output id="mscSpeedVal"></output><input id="mscSpeed" type="range" min="20" max="300" step="5"></label></div><label class="studio-field">大きさ <output id="mscSizeVal"></output><input id="mscSize" type="range" min="3" max="90" step="1"></label><div class="studio-inline"><label class="studio-field">傾き <output id="mscTiltVal">0°</output><input id="mscTilt" type="range" min="-180" max="180" step="1" title="ダブルクリックで0°に戻します"></label><label class="studio-field">左右<input id="mscX" type="range" min="-100" max="100" step="1"></label><label class="studio-field">上下<input id="mscY" type="range" min="-100" max="100" step="1"></label></div></div></section>
 <section class="studio-card scene-card grp-audio" data-modes="stream"><details class="scene-details" id="studioSinkBox"><summary>配信に届く音（配信用の出力先）</summary>
 <p class="studio-note">配信モードでは、マイクの声はこのアプリから出しません（口パクの判定にだけ使います）。OBSではマイク（AG03など）を直接取り込み、このアプリの音はブラウザの音として取り込みます。下の出力先は、効果音・BGMだけを仮想オーディオ機器へ分けて送りたいときに使います。動画モードでは、マイク＋効果音・BGM・環境音のミックスを送ります。</p><p class="studio-note">配信用の出力先を選ぶと、そのミックス（ダッキング・リミッター・ミュート反映済み）を、その音声機器へ別に送ります。仮想オーディオ機器を選び、配信ソフトではその機器だけを音声として取り込む構成を想定しています。普段のイヤホン・ヘッドホンを選ぶと、自分の声が遅れて聞こえます。</p>
@@ -8364,7 +8373,7 @@ function sanitize(v){
   function vrmClean(v){
     v=v&&typeof v==='object'?v:{};
     const N=(x,lo,hi,d)=>{const n=Number(x);return Number.isFinite(n)?Math.max(lo,Math.min(hi,n)):d},B=(x,d)=>typeof x==='boolean'?x:d,S=(x,n)=>String(x??'').slice(0,n),id=x=>/^[a-z0-9]{1,16}$/.test(x)?x:'';
-    const o={on:B(v.on,false),models:[],sel:'',pos:{},quality:[50,75,100].includes(v.quality)?v.quality:75,light:N(v.light,30,200,100),arm:N(v.arm,30,85,65),spring:B(v.spring,true),exprAmt:N(v.exprAmt,0,100,100)};
+    const o={on:true,models:[],sel:'',pos:{},quality:[50,75,100].includes(v.quality)?v.quality:75,light:N(v.light,30,200,100),arm:N(v.arm,30,85,65),spring:B(v.spring,true),exprAmt:N(v.exprAmt,0,100,100)};
     if(Array.isArray(v.models))for(const m of v.models.slice(0,40)){
       if(!m||typeof m!=='object'||!id(m.id)||o.models.some(x=>x.id===m.id))continue;
       const x={id:m.id,name:S(m.name,40)||'VRM',size:Math.max(0,Math.floor(Number(m.size)||0)),at:S(m.at,10)};
@@ -8373,11 +8382,13 @@ function sanitize(v){
     }
     o.sel=o.models.some(x=>x.id===v.sel)?v.sel:(o.models[0]?.id||'');
     if(v.pos&&typeof v.pos==='object')for(const a of ['landscape','portrait','x34']){
-      const p=v.pos[a];if(!p||typeof p!=='object')continue;
-      o.pos[a]={x:N(p.x,-60,60,0),y:N(p.y,-600,100,0),size:N(p.size,20,800,100),turn:N(p.turn,-60,60,0)}
+      // v:2（0.12.1）：y は頭のてっぺんの位置（画面の上から％）。0.12.0 の y（足もとの高さ）は意味が違うので読み捨てる
+      const p=v.pos[a];if(!p||typeof p!=='object'||p.v!==2)continue;
+      o.pos[a]={v:2,x:N(p.x,-60,60,0),y:N(p.y,-60,120,8),size:N(p.size,20,800,100),turn:N(p.turn,-60,60,0)}
     }
     const c=v.cam&&typeof v.cam==='object'?v.cam:{},z=c.zero&&typeof c.zero==='object'?c.zero:{};
     o.cam={on:B(c.on,false),dev:S(c.dev,200),mirror:B(c.mirror,true),mouth:['cam','mic','both'].includes(c.mouth)?c.mouth:'both',smooth:N(c.smooth,0,90,40),fps:[10,15,20,30].includes(c.fps)?c.fps:20,gpu:B(c.gpu,true),head:N(c.head,0,150,100),eyes:B(c.eyes,true),eyeLink:B(c.eyeLink,true),flipV:B(c.flipV,false),prev:B(c.prev,false),
+      mouthGain:N(c.mouthGain,10,150,70),mouthDead:N(c.mouthDead,0,40,12),vowel:B(c.vowel,true),blinkSens:N(c.blinkSens,0,100,50),gaze:N(c.gaze,0,150,100),
       zero:{yaw:N(z.yaw,-1,1,0),pitch:N(z.pitch,-1,1,0),roll:N(z.roll,-1,1,0)}};
     return o
   }
@@ -15447,9 +15458,23 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
     sm:{yaw:0,pitch:0,roll:0,gx:0,gy:0},raw:null,
     face:{lm:null,lmP:null,lmGpu:null,stream:null,starting:false,err:'',errAt:0,last:0,ms:0,cur:null,seen:0,devs:null,n:0}};
 
-  function vrmCfg(){return state.vrm||(state.vrm=vrmClean(null))}
+  // 0.12.1：3D の設定は、オトノハ全体の設定とは別の保存場所（localStorage の VRM_LS）に置く。
+  // 同じ設定を index.html などの別のタブが開いていると、そのタブの古い写しで上書きされ、位置が戻ってしまっていたため。
+  // 0.12.0 で全体の設定（state.vrm）に入れたものは、はじめの一度だけ読み込む
+  const VRM_LS='otonoha-vrm-v1';
+  let vrmC=null,vrmSaveTm=0;
+  function vrmCfg(){
+    if(!vrmC){let raw=null;try{raw=JSON.parse(localStorage.getItem(VRM_LS)||'null')}catch(_){}vrmC=vrmClean(raw||state.vrm)}
+    return vrmC
+  }
+  function vrmSave(now){
+    clearTimeout(vrmSaveTm);
+    const w=()=>{try{localStorage.setItem(VRM_LS,JSON.stringify(vrmCfg()))}catch(_){toast('3D の設定を保存できませんでした（ブラウザの保存の空きが足りないのかもしれません）',5000)}};
+    if(now)w();else vrmSaveTm=setTimeout(w,300)
+  }
   function vrmModel(id){return vrmCfg().models.find(x=>x.id===id)||null}
-  function vrmWanted(){const c=vrmCfg();return OTONOHA_TARGET==='3d'&&c.on&&vrmModel(c.sel)?c.sel:''}
+  // 3d.html は VRM とマスコットだけ（0.12.1）。いつもの立ち絵（PNG）には戻さない
+  function vrmWanted(){const c=vrmCfg();return OTONOHA_TARGET==='3d'&&vrmModel(c.sel)?c.sel:''}
   function vrmId(){let id;do id=Math.random().toString(36).slice(2,10);while(vrmModel(id));return id}
   const vrmClamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
 
@@ -15529,7 +15554,7 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
       p.push('クレジット表記：'+({required:'必要',unnecessary:'不要'}[m.creditNotation]||'記載なし'),'再配布：'+yn(m.allowRedistribution),'改変：'+({prohibited:'不可',allowModification:'可',allowModificationRedistribution:'可（改変したものの再配布も可）'}[m.modification]||'記載なし'));
     }
     x.meta={t:String((m.metaVersion==='0'?m.title:m.name)||'').slice(0,80),a:String((m.metaVersion==='0'?m.author:(m.authors||[]).join('、'))||'').slice(0,80),v:m.metaVersion==='0'?'0':'1',p};
-    save()
+    vrmSave()
   }
 
   // ---- 位置（いまの映像の向きごと）
@@ -15543,12 +15568,13 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
       s=Math.min((kind==='full'?.9:.84)*vh/Math.max(.1,m.top-lo),.92*vw/Math.max(.1,(m.top-m.bot)*.5)),
       yw=kind==='full'?-vh/2+vh*.03-m.bot*s:vh/2-vh*.07-m.top*s,
       r=v=>Math.round(v*10)/10;
-    return {x:0,y:vrmClamp(r((yw+vh/2)/vh*100),-600,100),size:vrmClamp(r(s/base*100),20,800),turn:0}
+    // y：頭のてっぺんの位置（画面の上から％）
+    return {v:2,x:0,y:vrmClamp(r((vh/2-(yw+m.top*s))/vh*100),-60,120),size:vrmClamp(r(s/base*100),20,800),turn:0}
   }
   function vrmPos(){
     const c=vrmCfg(),a=state.aspect;
     if(!c.pos[a]&&V.m)c.pos[a]=vrmPresetPos(a==='landscape'?'waist':'waist');
-    return c.pos[a]||{x:0,y:0,size:100,turn:0}
+    return c.pos[a]||{v:2,x:0,y:8,size:100,turn:0}
   }
 
   // ---- カメラと顔の読み取り
@@ -15634,42 +15660,56 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
     if(mir){yaw=-yaw;roll=-roll}
     V.raw={yaw,pitch,roll};
     yaw=vrmClamp(yaw-c.zero.yaw,-.9,.9);pitch=vrmClamp(pitch-c.zero.pitch,-.7,.7);roll=vrmClamp(roll-c.zero.roll,-.6,.6);
-    const g=k=>b[k]||0,eye=v=>vrmClamp((v-.12)/.5,0,1);
+    // まばたきの感度：高いほど、少し目を細めただけで閉じる
+    const g=k=>b[k]||0,lo=.5-c.blinkSens/100*.4,eye=v=>vrmClamp((v-lo)/.3,0,1);
     // アバターの左目（画面では右）：鏡なら本人の右目、鏡でなければ本人の左目
     let bl=eye(g(mir?'eyeBlinkRight':'eyeBlinkLeft')),br=eye(g(mir?'eyeBlinkLeft':'eyeBlinkRight'));
     if(c.eyeLink&&Math.abs(bl-br)<.35)bl=br=(bl+br)/2;
     const jaw=g('jawOpen'),fun=g('mouthFunnel'),puck=g('mouthPucker'),smile=(g('mouthSmileLeft')+g('mouthSmileRight'))/2,str=(g('mouthStretchLeft')+g('mouthStretchRight'))/2;
-    const mouth={
-      aa:vrmClamp(jaw*1.7-fun*.6-puck*.4,0,1),
-      oh:vrmClamp(fun*1.5,0,1)*vrmClamp(jaw*3,0,1),
-      ou:vrmClamp(puck*1.5-jaw*.5,0,1),
-      ee:vrmClamp(str*2+smile*.4-fun,0,1)*vrmClamp(.3+jaw*3,0,1),
-      ih:vrmClamp(smile*.8-jaw,0,1)*.6};
+    V.sens={jaw,fun,puck,smile,str,bl:g('eyeBlinkLeft'),br:g('eyeBlinkRight')};
+    const mouth=vrmMouthFrom(jaw,fun,puck,smile,str,c);
     // 目線：本人から見て右を見ているとき gy>0。鏡なら画面の右（+x）、鏡でなければアバター自身の右（画面の左）
     const gy=(g('eyeLookInLeft')-g('eyeLookOutLeft')+g('eyeLookOutRight')-g('eyeLookInRight'))/2,
       gp=(g('eyeLookUpLeft')+g('eyeLookUpRight')-g('eyeLookDownLeft')-g('eyeLookDownRight'))/2;
     return {yaw,pitch,roll,bl,br,mouth,gx:mir?gy:-gy,gy:gp}
   }
+  // 0.12.1：口は「どれだけ開くか」を先に決め（遊びを引いて、大きさを掛ける）、その量を あ・い・う・え・お に分ける。
+  // 合わせて開きの量を超えないので、母音が重なって口の形が崩れることがない。口を閉じているときの小さな揺れは、遊びで消す
+  function vrmMouthFrom(jaw,fun,puck,smile,str,c){
+    const dead=c.mouthDead/100,gain=c.mouthGain/100,
+      open=vrmClamp((jaw-dead)/Math.max(.1,.55-dead),0,1),
+      round=vrmClamp((puck-Math.max(.3,dead+.2))/.4,0,1),
+      amt=vrmClamp(Math.max(open,round*.55)*gain,0,1),
+      z={aa:0,ih:0,ou:0,ee:0,oh:0};
+    if(amt<.01)return z;
+    if(!c.vowel){z.aa=amt;return z}
+    const rO=vrmClamp((fun-.15)/.4,0,1),rE=vrmClamp((str*1.5+smile*.5-.15)/.4,0,1)*(1-rO),rU=round*(1-open);
+    const wa=Math.max(.15,1-Math.max(rO,rE,rU)),sum=wa+rO+rE+rU;
+    z.aa=amt*wa/sum;z.oh=amt*rO/sum;z.ou=amt*rU/sum;
+    const e=amt*rE/sum;z.ee=e*open;z.ih=e*(1-open);
+    return z
+  }
   // 声だけで口を動かす（カメラを使わないとき・カメラの口が小さいとき）
   function vrmMicMouth(now,lv){
     if(lv<.02)return {aa:0,ih:0,ou:0,ee:0,oh:0};
-    const ph=now/150;
-    return {aa:lv*(.75+.25*Math.sin(ph)),oh:lv*Math.max(0,Math.sin(ph*.7+1))*.35,ih:lv*Math.max(0,Math.sin(ph*1.3+2))*.25,ou:0,ee:0}
+    const ph=now/150,a=vrmClamp(lv*vrmCfg().cam.mouthGain/100,0,1);
+    return {aa:a*(.75+.25*Math.sin(ph)),oh:a*Math.max(0,Math.sin(ph*.7+1))*.35,ih:a*Math.max(0,Math.sin(ph*1.3+2))*.25,ou:0,ee:0}
   }
 
   // ---- 1フレームぶん（drawAvatar から呼ぶ）。描いた（または読み込み中で、わざと描かない）ときは true
   function vrmFrame(now,talking,blink){
     const want=vrmWanted();
-    if(!want){if(V.face.stream)vrmCamStop();return false}
+    if(OTONOHA_TARGET!=='3d')return false;
+    if(!want){if(V.face.stream)vrmCamStop();avHead=null;V.box=null;return true}
     if(V.id!==want&&V.loadingId!==want&&V.failId!==want)vrmLoad(want);
-    if(!V.vrm)return !(V.failId===want&&!V.loadingId);
+    if(!V.vrm){avHead=null;V.box=null;return true}
     const c=vrmCfg(),dt=V.t?vrmClamp((now-V.t)/1000,0,.25):1/30;V.t=now;
     const q=c.quality/100,h=Math.max(2,Math.round(H*q)),w=Math.max(2,Math.round(h*W/H)),cv=V.r.domElement;
     if(cv.width!==w||cv.height!==h)V.r.setSize(w,h,false);
     if(V.cam.aspect!==W/H){V.cam.aspect=W/H;V.cam.updateProjectionMatrix()}
     const {vh,vw}=vrmVis(),p=vrmPos(),s=vrmBase()*p.size/100;
     V.root.scale.setScalar(s);
-    V.root.position.set(p.x/100*vw,-vh/2+p.y/100*vh,0);
+    V.root.position.set(p.x/100*vw,vh/2-p.y/100*vh-V.m.top*s,0);
     V.root.rotation.y=p.turn*Math.PI/180;
     V.light.intensity=Math.PI*c.light/100;V.amb.intensity=.35*c.light/100;
     vrmPose(now,dt,blink);
@@ -15700,17 +15740,20 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
     set('leftUpperArm',0,0,-ar);set('rightUpperArm',0,0,ar);
     set('leftLowerArm',0,-.12,0);set('rightLowerArm',0,.12,0);
     // 目線：読み取っていればその向き、なければカメラ
-    const eyes=tr&&c.cam.eyes,cp=V.cam.position;
-    V.gaze.position.set(cp.x+(eyes?sm.gx*2.2:0),cp.y+(eyes?sm.gy*1.4:0),cp.z);
+    const eyes=tr&&c.cam.eyes,cp=V.cam.position,ga=c.cam.gaze/100;
+    V.gaze.position.set(cp.x+(eyes?sm.gx*2.2*ga:0),cp.y+(eyes?sm.gy*1.4*ga:0),cp.z);
     const em=vrm.expressionManager;if(!em)return;
     const w={};
     if(V.expr)w[V.expr]=c.exprAmt/100;
-    const lv=selfSpeak()?talkEnv:0;
-    let mo=tr&&c.cam.mouth!=='mic'?tr.mouth:null;
-    if(!mo||c.cam.mouth==='both'&&lv*.8>mo.aa+mo.oh)mo=vrmMicMouth(now,lv);
+    // 口：カメラだけ＝カメラの口（顔が見えなければ閉じる）。マイクだけ＝声。両方＝顔が見えないか、声のほうが大きいときは声
+    const lv=typeof window.__vrmFakeLevel==='number'?window.__vrmFakeLevel:selfSpeak()?talkEnv:0,mode=c.cam.on?c.cam.mouth:'mic',z={aa:0,ih:0,ou:0,ee:0,oh:0};
+    let mo;
+    if(mode==='mic')mo=vrmMicMouth(now,lv);
+    else if(mode==='cam')mo=tr?tr.mouth:z;
+    else{mo=tr?tr.mouth:z;const mm=vrmMicMouth(now,lv);if(mm.aa>mo.aa+mo.oh+mo.ee+mo.ih+mo.ou+.05)mo=mm}
     Object.assign(w,mo);
     if(tr){w.blinkLeft=tr.bl;w.blinkRight=tr.br}else w.blink=blinkOn?1:0;
-    const ke=1-Math.exp(-dt*20);
+    const ke=1-Math.exp(-dt*16);
     for(const n of new Set([...Object.keys(V.w),...Object.keys(w)])){
       const t=w[n]||0,cur=V.w[n]||0,v=n.startsWith('blink')&&!tr?t:cur+(t-cur)*ke;
       V.w[n]=v;em.setValue(n,v)
@@ -15733,14 +15776,17 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
     top.x=hp.x;
     const sc=v=>{v.project(V.cam);return {x:(v.x+1)/2*W,y:(1-v.y)/2*H}},t=sc(top),b=sc(bot);
     const h=Math.hypot(t.x-b.x,t.y-b.y);
-    avHead={x:t.x,y:t.y,h,w:h*.3,rot:0}
+    avHead={x:t.x,y:t.y,h,w:h*.3,rot:0};
+    // つかめる範囲（頭のてっぺんから足もとまで、身長の 0.45 の幅）
+    const cxp=sc(V.root.localToWorld(new THREE.Vector3(0,V.m.top*.5,0))).x;
+    V.box={x:cxp-h*.225,y:t.y,w:h*.45,h:Math.max(20,b.y-t.y)}
   }
 
   // ---- 画面
   function vrmStatus(){
     const el=E('vrmStatus');if(!el)return;
     const c=vrmCfg(),m=vrmModel(c.sel);
-    el.textContent=OTONOHA_TARGET!=='3d'?'':!c.models.length?'まだ VRM がありません。「＋ VRM を足す」から入れてください。':!c.on?'いまは、いつもの立ち絵です。':
+    el.textContent=OTONOHA_TARGET!=='3d'?'':!c.models.length?'まだ VRM がありません。「＋ VRM を足す」から入れてください（3d.html は VRM とマスコットだけで、いつもの立ち絵は出しません）。':
       V.loadingId?'「'+(vrmModel(V.loadingId)?.name||'VRM')+'」を読み込んでいます…（大きいファイルは数秒かかります）':V.err?V.err:V.vrm&&m?'「'+m.name+'」を着ています。':''
   }
   function renderVrmInfo(){
@@ -15748,7 +15794,9 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
     let s='';
     if(c.on)s=F.err?F.err:F.starting?'カメラを開いています…':F.lmP?'顔の読み取りの部品を読み込んでいます…（はじめては少し時間がかかります）':F.cur&&performance.now()-F.seen<700?'顔を読み取っています（1回 '+Math.round(F.ms)+'ミリ秒'+(F.lmCpu?'・パソコンの力で':'')+'）':F.stream||window.__vrmFakeFace?'顔が見つかりません（カメラに顔が映っているか、明るさをご確認ください）':'';
     if(t)t.textContent=s;
-    if(ci)ci.textContent=s
+    if(ci)ci.textContent=s;
+    const sn=E('vrmSensNow'),x=V.sens;
+    if(sn)sn.textContent=c.on&&x&&F.cur?'いま読み取った値（0〜100）：あごの開き '+Math.round(x.jaw*100)+'　口すぼめ '+Math.round(x.puck*100)+'　口をとがらせる '+Math.round(x.fun*100)+'　まばたき 左'+Math.round(x.bl*100)+'・右'+Math.round(x.br*100)+'（口を閉じているときの「あごの開き」より、遊びを少し大きくすると、口の揺れが止まります）':''
   }
   function renderVrmCam(){
     const c=vrmCfg().cam,b=E('vrmCamQuick');
@@ -15762,21 +15810,20 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
   function renderVrm(){
     if(OTONOHA_TARGET!=='3d')return;
     const c=vrmCfg(),bar=E('vrmBar');
-    if(bar)bar.hidden=!c.on||!c.models.length;
-    E('vrmOn').checked=c.on;
+    if(bar)bar.hidden=!c.models.length;
     // 衣装の一覧（設定）
     const list=E('vrmList');
     list.replaceChildren(...c.models.map((m,i)=>{
       const li=document.createElement('li');li.className='vrm-item'+(m.id===c.sel?' selected':'');
       const nm=document.createElement('input');nm.type='text';nm.maxLength=40;nm.value=m.name;nm.setAttribute('aria-label','衣装の名前');
-      nm.onchange=()=>{m.name=nm.value.trim().slice(0,40)||'VRM';save();renderVrmBar();vrmStatus()};
-      const wear=vrmChip(m.id===c.sel?'着ています':'着る',m.id===c.sel,()=>{c.sel=m.id;V.failId='';saveNow();renderVrm()});
-      const up=document.createElement('button');up.type='button';up.textContent='◀ 前へ';up.disabled=i===0;up.onclick=()=>{c.models.splice(i,1);c.models.splice(i-1,0,m);save();renderVrm()};
+      nm.onchange=()=>{m.name=nm.value.trim().slice(0,40)||'VRM';vrmSave();renderVrmBar();vrmStatus()};
+      const wear=vrmChip(m.id===c.sel?'着ています':'着る',m.id===c.sel,()=>{c.sel=m.id;V.failId='';vrmSave(true);renderVrm()});
+      const up=document.createElement('button');up.type='button';up.textContent='◀ 前へ';up.disabled=i===0;up.onclick=()=>{c.models.splice(i,1);c.models.splice(i-1,0,m);vrmSave();renderVrm()};
       const del=document.createElement('button');del.type='button';del.textContent='削除';
       del.onclick=e=>armed(e.currentTarget,'もう一度押すと削除',async()=>{
         c.models=c.models.filter(x=>x!==m);if(c.sel===m.id)c.sel=c.models[0]?.id||'';
         try{await deleteAsset('vrm:'+m.id)}catch(_){}
-        saveNow();renderVrm()});
+        vrmSave(true);renderVrm()});
       const info=document.createElement('small');info.className='studio-mini';
       info.textContent=[m.meta&&m.meta.t?'モデル名：'+m.meta.t:'',m.meta&&m.meta.a?'作者：'+m.meta.a:'',m.meta?'VRM '+(m.meta.v==='0'?'0.x':'1.0'):'',m.size?Math.round(m.size/1048576*10)/10+'MB':''].filter(Boolean).join('　');
       const row=document.createElement('div');row.className='studio-row';row.append(nm,wear,up,del);
@@ -15788,23 +15835,34 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
   }
   function renderVrmBar(){
     const c=vrmCfg(),d=E('vrmDress'),x=E('vrmExpr');if(!d)return;
-    d.replaceChildren(...c.models.map(m=>vrmChip(m.name,m.id===c.sel,()=>{if(c.sel===m.id)return;c.sel=m.id;V.failId='';saveNow();renderVrm()})));
+    d.replaceChildren(...c.models.map(m=>vrmChip(m.name,m.id===c.sel,()=>{if(c.sel===m.id)return;c.sel=m.id;V.failId='';vrmSave(true);renderVrm()})));
     const names=['',...V.exprNames];
     x.replaceChildren(...names.map(n=>vrmChip(n?VRM_EXPR_JA[n]||n:'ふつう',V.expr===n,()=>{V.expr=n;renderVrmBar()},n&&VRM_EXPR_JA[n]?n:'')))
   }
   function renderVrmPos(){
-    const c=vrmCfg(),p=c.pos[state.aspect]||(V.m?vrmPos():{x:0,y:0,size:100,turn:0});
+    const c=vrmCfg(),p=c.pos[state.aspect]||(V.m?vrmPos():{v:2,x:0,y:8,size:100,turn:0});
     const put=(id,v,txt)=>{const i=E(id);if(i&&document.activeElement!==i)i.value=v;const o=E(id+'Val');if(o)o.textContent=txt};
     put('vrmX',p.x,p.x+'%');put('vrmY',p.y,p.y+'%');put('vrmSize',p.size,Math.round(p.size)+'%');put('vrmTurn',p.turn,p.turn+'°');
     put('vrmSmooth',c.cam.smooth,c.cam.smooth+'');put('vrmHead',c.cam.head,c.cam.head+'%');
+    put('vrmMouthGain',c.cam.mouthGain,c.cam.mouthGain+'%');put('vrmMouthDead',c.cam.mouthDead,c.cam.mouthDead+'');put('vrmBlinkSens',c.cam.blinkSens,c.cam.blinkSens+'');put('vrmGaze',c.cam.gaze,c.cam.gaze+'%');
     put('vrmLight',c.light,c.light+'%');put('vrmArm',c.arm,c.arm+'°');put('vrmExprAmt',c.exprAmt,c.exprAmt+'%');
-    for(const [id,k] of [['vrmMirror','mirror'],['vrmEyes','eyes'],['vrmEyeLink','eyeLink'],['vrmGpu','gpu'],['vrmFlipV','flipV'],['vrmPrev','prev'],['vrmCam','on']])E(id).checked=c.cam[k];
+    for(const [id,k] of [['vrmMirror','mirror'],['vrmEyes','eyes'],['vrmEyeLink','eyeLink'],['vrmGpu','gpu'],['vrmFlipV','flipV'],['vrmPrev','prev'],['vrmCam','on'],['vrmVowel','vowel']])E(id).checked=c.cam[k];
     E('vrmMouth').value=c.cam.mouth;E('vrmFps').value=String(c.cam.fps);E('vrmQuality').value=String(c.quality);E('vrmSpring').checked=c.spring
   }
 
+  // 位置を変えて、保存して、表示を合わせる（drag＝つかんでいるあいだは保存をまとめる）
+  function vrmPosSet(o,drag){
+    const p={...vrmPos(),...o,v:2};
+    p.x=vrmClamp(p.x,-60,60);p.y=vrmClamp(p.y,-60,120);p.size=vrmClamp(p.size,20,800);p.turn=vrmClamp(p.turn,-60,60);
+    vrmCfg().pos[state.aspect]=p;
+    if(!drag)vrmSave();
+    renderVrmPos()
+  }
+  // 配信画面（ステージ）でのドラッグ（83-tuning-drag.js から）
+  function vrmHit(p){const b=V.box;return !!(V.vrm&&b&&p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)}
+
   if(OTONOHA_TARGET==='3d'){
     const c=()=>vrmCfg();
-    E('vrmOn').onchange=e=>{c().on=e.target.checked;V.failId='';saveNow();renderVrm()};
     E('vrmFile').onchange=async e=>{
       const files=[...e.target.files];e.target.value='';
       const first=!c().models.length;let n=0;
@@ -15817,35 +15875,46 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
         c().models.push({id,name:f.name.replace(/\.vrm$/i,'').slice(0,40)||'VRM',size:f.size,at:new Date().toISOString().slice(0,10)});n++;
         if(!c().sel)c().sel=id
       }
-      if(n){if(first){c().on=true;c().sel=c().models[0].id}toast('VRM を'+n+'個足しました',2500)}
-      V.failId='';saveNow();renderVrm()
+      if(n){if(first)c().sel=c().models[0].id;toast('VRM を'+n+'個足しました',2500)}
+      V.failId='';vrmSave(true);renderVrm()
     };
     for(const b of document.querySelectorAll('[data-vrm-preset]'))b.onclick=()=>{
       if(!V.m){toast('VRM を読み込んでから押してください',3000);return}
-      c().pos[state.aspect]=vrmPresetPos(b.dataset.vrmPreset);save();renderVrmPos()};
-    for(const [id,k] of [['vrmX','x'],['vrmY','y'],['vrmSize','size'],['vrmTurn','turn']])E(id).oninput=e=>{const p=vrmPos();p[k]=Number(e.target.value);c().pos[state.aspect]={...p};save();renderVrmPos()};
-    for(const [id,k] of [['vrmSmooth','smooth'],['vrmHead','head']])E(id).oninput=e=>{c().cam[k]=Number(e.target.value);save();renderVrmPos()};
-    for(const [id,k] of [['vrmLight','light'],['vrmArm','arm'],['vrmExprAmt','exprAmt']])E(id).oninput=e=>{c()[k]=Number(e.target.value);save();renderVrmPos()};
-    for(const [id,k] of [['vrmMirror','mirror'],['vrmEyes','eyes'],['vrmEyeLink','eyeLink'],['vrmGpu','gpu'],['vrmFlipV','flipV'],['vrmPrev','prev']])E(id).onchange=e=>{c().cam[k]=e.target.checked;save();renderVrmCam()};
-    const camSet=on=>{c().cam.on=on;V.face.err='';if(!on)vrmCamStop();saveNow();renderVrmPos();renderVrmCam()};
+      c().pos[state.aspect]=vrmPresetPos(b.dataset.vrmPreset);vrmSave();renderVrmPos()};
+    for(const [id,k] of [['vrmX','x'],['vrmY','y'],['vrmSize','size'],['vrmTurn','turn']])E(id).oninput=e=>{vrmPosSet({[k]:Number(e.target.value)})};
+    for(const [id,k] of [['vrmSmooth','smooth'],['vrmHead','head'],['vrmMouthGain','mouthGain'],['vrmMouthDead','mouthDead'],['vrmBlinkSens','blinkSens'],['vrmGaze','gaze']])E(id).oninput=e=>{c().cam[k]=Number(e.target.value);vrmSave();renderVrmPos()};
+    for(const [id,k] of [['vrmLight','light'],['vrmArm','arm'],['vrmExprAmt','exprAmt']])E(id).oninput=e=>{c()[k]=Number(e.target.value);vrmSave();renderVrmPos()};
+    for(const [id,k] of [['vrmMirror','mirror'],['vrmEyes','eyes'],['vrmEyeLink','eyeLink'],['vrmGpu','gpu'],['vrmFlipV','flipV'],['vrmPrev','prev'],['vrmVowel','vowel']])E(id).onchange=e=>{c().cam[k]=e.target.checked;vrmSave();renderVrmCam()};
+    // 設定のプレビューの上で、VRM をつかんで動かす・ホイール（2本指の上下）で大きさを変える
+    const pv=E('settingsPreview');let pd=null;
+    const pvPt=e=>{const r=pv.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H),ox=(r.width-W*s)/2,oy=(r.height-H*s)/2;return {x:(e.clientX-r.left-ox)/s,y:(e.clientY-r.top-oy)/s}};
+    pv.addEventListener('pointerdown',e=>{if(e.button!==0||!V.vrm||pd)return;const p=pvPt(e),q=vrmPos();pd={id:e.pointerId,p,x:q.x,y:q.y};pv.setPointerCapture(e.pointerId);e.preventDefault()});
+    pv.addEventListener('pointermove',e=>{if(!pd||e.pointerId!==pd.id)return;const p=pvPt(e);vrmPosSet({x:Math.round((pd.x+(p.x-pd.p.x)/W*100)*2)/2,y:Math.round((pd.y+(p.y-pd.p.y)/H*100)*2)/2},true)});
+    const pvEnd=e=>{if(!pd||e&&e.pointerId!==pd.id)return;if(pv.hasPointerCapture(pd.id))pv.releasePointerCapture(pd.id);pd=null;vrmSave()};
+    pv.addEventListener('pointerup',pvEnd);pv.addEventListener('pointercancel',pvEnd);
+    pv.addEventListener('wheel',e=>{if(!V.vrm)return;e.preventDefault();const q=vrmPos();vrmPosSet({size:Math.round(q.size*Math.exp(-e.deltaY*.0015))})},{passive:false});
+    const camSet=on=>{c().cam.on=on;V.face.err='';if(!on)vrmCamStop();vrmSave(true);renderVrmPos();renderVrmCam()};
     E('vrmCam').onchange=e=>camSet(e.target.checked);
     E('vrmCamQuick').onclick=()=>camSet(!c().cam.on);
-    E('vrmCamDev').onchange=e=>{c().cam.dev=e.target.value;save();if(V.face.stream){vrmCamStop()}};
-    E('vrmMouth').onchange=e=>{c().cam.mouth=e.target.value;save()};
-    E('vrmFps').onchange=e=>{c().cam.fps=Number(e.target.value);save()};
-    E('vrmQuality').onchange=e=>{c().quality=Number(e.target.value);save()};
-    E('vrmSpring').onchange=e=>{c().spring=e.target.checked;save()};
-    const zero=()=>{if(!V.raw||!V.face.cur){toast('顔を読み取っているときに押してください',3000);return}c().cam.zero={...V.raw};save();toast('いまの顔の向きを正面にしました',2000)};
+    E('vrmCamDev').onchange=e=>{c().cam.dev=e.target.value;vrmSave();if(V.face.stream){vrmCamStop()}};
+    E('vrmMouth').onchange=e=>{c().cam.mouth=e.target.value;vrmSave()};
+    E('vrmFps').onchange=e=>{c().cam.fps=Number(e.target.value);vrmSave()};
+    E('vrmQuality').onchange=e=>{c().quality=Number(e.target.value);vrmSave()};
+    E('vrmSpring').onchange=e=>{c().spring=e.target.checked;vrmSave()};
+    const zero=()=>{if(!V.raw||!V.face.cur){toast('顔を読み取っているときに押してください',3000);return}c().cam.zero={...V.raw};vrmSave();toast('いまの顔の向きを正面にしました',2000)};
     E('vrmZero').onclick=zero;E('vrmZeroQuick').onclick=zero;
-    E('vrmZeroClear').onclick=()=>{c().cam.zero={yaw:0,pitch:0,roll:0};save();toast('正面を元に戻しました',2000)};
+    E('vrmZeroClear').onclick=()=>{c().cam.zero={yaw:0,pitch:0,roll:0};vrmSave();toast('正面を元に戻しました',2000)};
     E('vrmCamBox').addEventListener('toggle',()=>{if(E('vrmCamBox').open)vrmCamDevices()});
     // 映像の向きを変えたら、その向きの位置を出し直す
     E('studioAspect').addEventListener('change',()=>setTimeout(renderVrmPos,0));
-    window.addEventListener('pagehide',vrmCamStop);
+    window.addEventListener('pagehide',()=>{vrmCamStop();if(vrmSaveTm)vrmSave(true)});
+    // ほかの 3d.html のタブで変えたら、こちらも合わせる
+    window.addEventListener('storage',e=>{if(e.key===VRM_LS&&e.newValue&&e.storageArea===localStorage){try{vrmC=vrmClean(JSON.parse(e.newValue));renderVrm()}catch(_){}}});
     renderVrm()
   }
 
   // 試験・確かめ用（見るだけ）
+  window.__otonohaVrmCfg=()=>vrmCfg();
   window.__otonohaVrm=()=>({want:vrmWanted(),id:V.id,loading:V.loadingId,err:V.err,ready:!!V.vrm,meta:V.vrm?vrmModel(V.id)?.meta||null:null,expr:V.expr,exprNames:V.exprNames.slice(),
     w:{...V.w},pos:vrmCfg().pos[state.aspect]||null,face:{on:vrmCfg().cam.on,seen:!!V.face.cur&&performance.now()-V.face.seen<700,n:V.face.n,err:V.face.err},
     head:V.vrm?(b=>b?{x:+b.rotation.x.toFixed(3),y:+b.rotation.y.toFixed(3),z:+b.rotation.z.toFixed(3)}:null)(V.vrm.humanoid.getNormalizedBoneNode('head')):null,
@@ -18384,7 +18453,9 @@ const QT=[['studioThreshold','口が開く音量',' dB'],['studioMouthMode','口
       }
     }
     for(const m of [...myMascots()].reverse())if(m._box&&p.x>=m._box.x&&p.x<=m._box.x+m._box.w&&p.y>=m._box.y&&p.y<=m._box.y+m._box.h){target=m;break}
-    if(!target&&sceneAvatar()){const gg=avatarGeom();if(p.x>=gg.cx-gg.w/2&&p.x<=gg.cx+gg.w/2&&p.y>=gg.bottom-gg.h&&p.y<=gg.bottom)target='avatar'}
+    // 3d.html：VRM（31-vrm.js）。左右・上下は画面の％
+    if(!target&&sceneAvatar()&&typeof vrmHit==='function'&&vrmHit(p)){const q=vrmPos();drag={pointerId:e.pointerId,target:'vrm',p0:p,ox:q.x,oy:q.y};canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');e.preventDefault();return}
+    if(!target&&sceneAvatar()&&OTONOHA_TARGET!=='3d'){const gg=avatarGeom();if(p.x>=gg.cx-gg.w/2&&p.x<=gg.cx+gg.w/2&&p.y>=gg.bottom-gg.h&&p.y<=gg.bottom)target='avatar'}
     if(!target)return;
     drag={pointerId:e.pointerId,target,p0:p,ox:target==='avatar'?state.x:target.x,oy:target==='avatar'?state.y:target.y};
     if(target!=='avatar'){mscSel=target.id;renderMascotUI()}
@@ -18396,6 +18467,8 @@ const QT=[['studioThreshold','口が開く音量',' dB'],['studioMouthMode','口
     if(drag.target.play){
       playLaySet(drag.target.play,{x:drag.ox+dx/W*100,y:drag.oy+dy/H*100,s:drag.s});
       if(E('layKind').value===drag.target.play)renderLay()
+    }else if(drag.target==='vrm'){
+      vrmPosSet({x:Math.round((drag.ox+dx/W*100)*2)/2,y:Math.round((drag.oy+dy/H*100)*2)/2},true)
     }else if(drag.target==='avatar'){
       state.x=Math.max(-300,Math.min(300,Math.round(drag.ox+dx/W*100)));
       state.y=Math.max(-200,Math.min(500,Math.round(drag.oy+dy/H*100)));

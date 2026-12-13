@@ -6,7 +6,8 @@
      頭の向きは顔の変換行列から、まばたき・口・目線は blendshape（ARKit と同じ52の名前）から。
    - 画像は反転しない。「鏡のように動かす」は、読み取った動きの値（左右の向き・傾き・左右の目）だけを入れ替える。
    - VRM 0.x は向きが逆なので、three-vrm の rotateVRM0 で回し、骨の回転の x と z の符号を反対にする（three-vrm-animation と同じ扱い）。
-   - VRM の実体は IndexedDB の assets の 'vrm:<id>'。設定は state.vrm（点検は 01-sanitize.js の vrmClean）。.live には入れない。 */
+   - VRM の実体は IndexedDB の assets の 'vrm:<id>'。設定は localStorage の VRM_LS（0.12.1。点検は 01-sanitize.js の vrmClean）。.live には入れない。
+   - 3d.html は VRM とマスコットだけ（0.12.1）。いつもの立ち絵（PNG）は出さず、PNG の設定・表情・動きのボタンは隠す（data-not="3d"）。 */
 
   const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
     VRM_MP_MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
@@ -19,9 +20,23 @@
     sm:{yaw:0,pitch:0,roll:0,gx:0,gy:0},raw:null,
     face:{lm:null,lmP:null,lmGpu:null,stream:null,starting:false,err:'',errAt:0,last:0,ms:0,cur:null,seen:0,devs:null,n:0}};
 
-  function vrmCfg(){return state.vrm||(state.vrm=vrmClean(null))}
+  // 0.12.1：3D の設定は、オトノハ全体の設定とは別の保存場所（localStorage の VRM_LS）に置く。
+  // 同じ設定を index.html などの別のタブが開いていると、そのタブの古い写しで上書きされ、位置が戻ってしまっていたため。
+  // 0.12.0 で全体の設定（state.vrm）に入れたものは、はじめの一度だけ読み込む
+  const VRM_LS='otonoha-vrm-v1';
+  let vrmC=null,vrmSaveTm=0;
+  function vrmCfg(){
+    if(!vrmC){let raw=null;try{raw=JSON.parse(localStorage.getItem(VRM_LS)||'null')}catch(_){}vrmC=vrmClean(raw||state.vrm)}
+    return vrmC
+  }
+  function vrmSave(now){
+    clearTimeout(vrmSaveTm);
+    const w=()=>{try{localStorage.setItem(VRM_LS,JSON.stringify(vrmCfg()))}catch(_){toast('3D の設定を保存できませんでした（ブラウザの保存の空きが足りないのかもしれません）',5000)}};
+    if(now)w();else vrmSaveTm=setTimeout(w,300)
+  }
   function vrmModel(id){return vrmCfg().models.find(x=>x.id===id)||null}
-  function vrmWanted(){const c=vrmCfg();return OTONOHA_TARGET==='3d'&&c.on&&vrmModel(c.sel)?c.sel:''}
+  // 3d.html は VRM とマスコットだけ（0.12.1）。いつもの立ち絵（PNG）には戻さない
+  function vrmWanted(){const c=vrmCfg();return OTONOHA_TARGET==='3d'&&vrmModel(c.sel)?c.sel:''}
   function vrmId(){let id;do id=Math.random().toString(36).slice(2,10);while(vrmModel(id));return id}
   const vrmClamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
 
@@ -101,7 +116,7 @@
       p.push('クレジット表記：'+({required:'必要',unnecessary:'不要'}[m.creditNotation]||'記載なし'),'再配布：'+yn(m.allowRedistribution),'改変：'+({prohibited:'不可',allowModification:'可',allowModificationRedistribution:'可（改変したものの再配布も可）'}[m.modification]||'記載なし'));
     }
     x.meta={t:String((m.metaVersion==='0'?m.title:m.name)||'').slice(0,80),a:String((m.metaVersion==='0'?m.author:(m.authors||[]).join('、'))||'').slice(0,80),v:m.metaVersion==='0'?'0':'1',p};
-    save()
+    vrmSave()
   }
 
   // ---- 位置（いまの映像の向きごと）
@@ -115,12 +130,13 @@
       s=Math.min((kind==='full'?.9:.84)*vh/Math.max(.1,m.top-lo),.92*vw/Math.max(.1,(m.top-m.bot)*.5)),
       yw=kind==='full'?-vh/2+vh*.03-m.bot*s:vh/2-vh*.07-m.top*s,
       r=v=>Math.round(v*10)/10;
-    return {x:0,y:vrmClamp(r((yw+vh/2)/vh*100),-600,100),size:vrmClamp(r(s/base*100),20,800),turn:0}
+    // y：頭のてっぺんの位置（画面の上から％）
+    return {v:2,x:0,y:vrmClamp(r((vh/2-(yw+m.top*s))/vh*100),-60,120),size:vrmClamp(r(s/base*100),20,800),turn:0}
   }
   function vrmPos(){
     const c=vrmCfg(),a=state.aspect;
     if(!c.pos[a]&&V.m)c.pos[a]=vrmPresetPos(a==='landscape'?'waist':'waist');
-    return c.pos[a]||{x:0,y:0,size:100,turn:0}
+    return c.pos[a]||{v:2,x:0,y:8,size:100,turn:0}
   }
 
   // ---- カメラと顔の読み取り
@@ -206,42 +222,56 @@
     if(mir){yaw=-yaw;roll=-roll}
     V.raw={yaw,pitch,roll};
     yaw=vrmClamp(yaw-c.zero.yaw,-.9,.9);pitch=vrmClamp(pitch-c.zero.pitch,-.7,.7);roll=vrmClamp(roll-c.zero.roll,-.6,.6);
-    const g=k=>b[k]||0,eye=v=>vrmClamp((v-.12)/.5,0,1);
+    // まばたきの感度：高いほど、少し目を細めただけで閉じる
+    const g=k=>b[k]||0,lo=.5-c.blinkSens/100*.4,eye=v=>vrmClamp((v-lo)/.3,0,1);
     // アバターの左目（画面では右）：鏡なら本人の右目、鏡でなければ本人の左目
     let bl=eye(g(mir?'eyeBlinkRight':'eyeBlinkLeft')),br=eye(g(mir?'eyeBlinkLeft':'eyeBlinkRight'));
     if(c.eyeLink&&Math.abs(bl-br)<.35)bl=br=(bl+br)/2;
     const jaw=g('jawOpen'),fun=g('mouthFunnel'),puck=g('mouthPucker'),smile=(g('mouthSmileLeft')+g('mouthSmileRight'))/2,str=(g('mouthStretchLeft')+g('mouthStretchRight'))/2;
-    const mouth={
-      aa:vrmClamp(jaw*1.7-fun*.6-puck*.4,0,1),
-      oh:vrmClamp(fun*1.5,0,1)*vrmClamp(jaw*3,0,1),
-      ou:vrmClamp(puck*1.5-jaw*.5,0,1),
-      ee:vrmClamp(str*2+smile*.4-fun,0,1)*vrmClamp(.3+jaw*3,0,1),
-      ih:vrmClamp(smile*.8-jaw,0,1)*.6};
+    V.sens={jaw,fun,puck,smile,str,bl:g('eyeBlinkLeft'),br:g('eyeBlinkRight')};
+    const mouth=vrmMouthFrom(jaw,fun,puck,smile,str,c);
     // 目線：本人から見て右を見ているとき gy>0。鏡なら画面の右（+x）、鏡でなければアバター自身の右（画面の左）
     const gy=(g('eyeLookInLeft')-g('eyeLookOutLeft')+g('eyeLookOutRight')-g('eyeLookInRight'))/2,
       gp=(g('eyeLookUpLeft')+g('eyeLookUpRight')-g('eyeLookDownLeft')-g('eyeLookDownRight'))/2;
     return {yaw,pitch,roll,bl,br,mouth,gx:mir?gy:-gy,gy:gp}
   }
+  // 0.12.1：口は「どれだけ開くか」を先に決め（遊びを引いて、大きさを掛ける）、その量を あ・い・う・え・お に分ける。
+  // 合わせて開きの量を超えないので、母音が重なって口の形が崩れることがない。口を閉じているときの小さな揺れは、遊びで消す
+  function vrmMouthFrom(jaw,fun,puck,smile,str,c){
+    const dead=c.mouthDead/100,gain=c.mouthGain/100,
+      open=vrmClamp((jaw-dead)/Math.max(.1,.55-dead),0,1),
+      round=vrmClamp((puck-Math.max(.3,dead+.2))/.4,0,1),
+      amt=vrmClamp(Math.max(open,round*.55)*gain,0,1),
+      z={aa:0,ih:0,ou:0,ee:0,oh:0};
+    if(amt<.01)return z;
+    if(!c.vowel){z.aa=amt;return z}
+    const rO=vrmClamp((fun-.15)/.4,0,1),rE=vrmClamp((str*1.5+smile*.5-.15)/.4,0,1)*(1-rO),rU=round*(1-open);
+    const wa=Math.max(.15,1-Math.max(rO,rE,rU)),sum=wa+rO+rE+rU;
+    z.aa=amt*wa/sum;z.oh=amt*rO/sum;z.ou=amt*rU/sum;
+    const e=amt*rE/sum;z.ee=e*open;z.ih=e*(1-open);
+    return z
+  }
   // 声だけで口を動かす（カメラを使わないとき・カメラの口が小さいとき）
   function vrmMicMouth(now,lv){
     if(lv<.02)return {aa:0,ih:0,ou:0,ee:0,oh:0};
-    const ph=now/150;
-    return {aa:lv*(.75+.25*Math.sin(ph)),oh:lv*Math.max(0,Math.sin(ph*.7+1))*.35,ih:lv*Math.max(0,Math.sin(ph*1.3+2))*.25,ou:0,ee:0}
+    const ph=now/150,a=vrmClamp(lv*vrmCfg().cam.mouthGain/100,0,1);
+    return {aa:a*(.75+.25*Math.sin(ph)),oh:a*Math.max(0,Math.sin(ph*.7+1))*.35,ih:a*Math.max(0,Math.sin(ph*1.3+2))*.25,ou:0,ee:0}
   }
 
   // ---- 1フレームぶん（drawAvatar から呼ぶ）。描いた（または読み込み中で、わざと描かない）ときは true
   function vrmFrame(now,talking,blink){
     const want=vrmWanted();
-    if(!want){if(V.face.stream)vrmCamStop();return false}
+    if(OTONOHA_TARGET!=='3d')return false;
+    if(!want){if(V.face.stream)vrmCamStop();avHead=null;V.box=null;return true}
     if(V.id!==want&&V.loadingId!==want&&V.failId!==want)vrmLoad(want);
-    if(!V.vrm)return !(V.failId===want&&!V.loadingId);
+    if(!V.vrm){avHead=null;V.box=null;return true}
     const c=vrmCfg(),dt=V.t?vrmClamp((now-V.t)/1000,0,.25):1/30;V.t=now;
     const q=c.quality/100,h=Math.max(2,Math.round(H*q)),w=Math.max(2,Math.round(h*W/H)),cv=V.r.domElement;
     if(cv.width!==w||cv.height!==h)V.r.setSize(w,h,false);
     if(V.cam.aspect!==W/H){V.cam.aspect=W/H;V.cam.updateProjectionMatrix()}
     const {vh,vw}=vrmVis(),p=vrmPos(),s=vrmBase()*p.size/100;
     V.root.scale.setScalar(s);
-    V.root.position.set(p.x/100*vw,-vh/2+p.y/100*vh,0);
+    V.root.position.set(p.x/100*vw,vh/2-p.y/100*vh-V.m.top*s,0);
     V.root.rotation.y=p.turn*Math.PI/180;
     V.light.intensity=Math.PI*c.light/100;V.amb.intensity=.35*c.light/100;
     vrmPose(now,dt,blink);
@@ -272,17 +302,20 @@
     set('leftUpperArm',0,0,-ar);set('rightUpperArm',0,0,ar);
     set('leftLowerArm',0,-.12,0);set('rightLowerArm',0,.12,0);
     // 目線：読み取っていればその向き、なければカメラ
-    const eyes=tr&&c.cam.eyes,cp=V.cam.position;
-    V.gaze.position.set(cp.x+(eyes?sm.gx*2.2:0),cp.y+(eyes?sm.gy*1.4:0),cp.z);
+    const eyes=tr&&c.cam.eyes,cp=V.cam.position,ga=c.cam.gaze/100;
+    V.gaze.position.set(cp.x+(eyes?sm.gx*2.2*ga:0),cp.y+(eyes?sm.gy*1.4*ga:0),cp.z);
     const em=vrm.expressionManager;if(!em)return;
     const w={};
     if(V.expr)w[V.expr]=c.exprAmt/100;
-    const lv=selfSpeak()?talkEnv:0;
-    let mo=tr&&c.cam.mouth!=='mic'?tr.mouth:null;
-    if(!mo||c.cam.mouth==='both'&&lv*.8>mo.aa+mo.oh)mo=vrmMicMouth(now,lv);
+    // 口：カメラだけ＝カメラの口（顔が見えなければ閉じる）。マイクだけ＝声。両方＝顔が見えないか、声のほうが大きいときは声
+    const lv=typeof window.__vrmFakeLevel==='number'?window.__vrmFakeLevel:selfSpeak()?talkEnv:0,mode=c.cam.on?c.cam.mouth:'mic',z={aa:0,ih:0,ou:0,ee:0,oh:0};
+    let mo;
+    if(mode==='mic')mo=vrmMicMouth(now,lv);
+    else if(mode==='cam')mo=tr?tr.mouth:z;
+    else{mo=tr?tr.mouth:z;const mm=vrmMicMouth(now,lv);if(mm.aa>mo.aa+mo.oh+mo.ee+mo.ih+mo.ou+.05)mo=mm}
     Object.assign(w,mo);
     if(tr){w.blinkLeft=tr.bl;w.blinkRight=tr.br}else w.blink=blinkOn?1:0;
-    const ke=1-Math.exp(-dt*20);
+    const ke=1-Math.exp(-dt*16);
     for(const n of new Set([...Object.keys(V.w),...Object.keys(w)])){
       const t=w[n]||0,cur=V.w[n]||0,v=n.startsWith('blink')&&!tr?t:cur+(t-cur)*ke;
       V.w[n]=v;em.setValue(n,v)
@@ -305,14 +338,17 @@
     top.x=hp.x;
     const sc=v=>{v.project(V.cam);return {x:(v.x+1)/2*W,y:(1-v.y)/2*H}},t=sc(top),b=sc(bot);
     const h=Math.hypot(t.x-b.x,t.y-b.y);
-    avHead={x:t.x,y:t.y,h,w:h*.3,rot:0}
+    avHead={x:t.x,y:t.y,h,w:h*.3,rot:0};
+    // つかめる範囲（頭のてっぺんから足もとまで、身長の 0.45 の幅）
+    const cxp=sc(V.root.localToWorld(new THREE.Vector3(0,V.m.top*.5,0))).x;
+    V.box={x:cxp-h*.225,y:t.y,w:h*.45,h:Math.max(20,b.y-t.y)}
   }
 
   // ---- 画面
   function vrmStatus(){
     const el=E('vrmStatus');if(!el)return;
     const c=vrmCfg(),m=vrmModel(c.sel);
-    el.textContent=OTONOHA_TARGET!=='3d'?'':!c.models.length?'まだ VRM がありません。「＋ VRM を足す」から入れてください。':!c.on?'いまは、いつもの立ち絵です。':
+    el.textContent=OTONOHA_TARGET!=='3d'?'':!c.models.length?'まだ VRM がありません。「＋ VRM を足す」から入れてください（3d.html は VRM とマスコットだけで、いつもの立ち絵は出しません）。':
       V.loadingId?'「'+(vrmModel(V.loadingId)?.name||'VRM')+'」を読み込んでいます…（大きいファイルは数秒かかります）':V.err?V.err:V.vrm&&m?'「'+m.name+'」を着ています。':''
   }
   function renderVrmInfo(){
@@ -320,7 +356,9 @@
     let s='';
     if(c.on)s=F.err?F.err:F.starting?'カメラを開いています…':F.lmP?'顔の読み取りの部品を読み込んでいます…（はじめては少し時間がかかります）':F.cur&&performance.now()-F.seen<700?'顔を読み取っています（1回 '+Math.round(F.ms)+'ミリ秒'+(F.lmCpu?'・パソコンの力で':'')+'）':F.stream||window.__vrmFakeFace?'顔が見つかりません（カメラに顔が映っているか、明るさをご確認ください）':'';
     if(t)t.textContent=s;
-    if(ci)ci.textContent=s
+    if(ci)ci.textContent=s;
+    const sn=E('vrmSensNow'),x=V.sens;
+    if(sn)sn.textContent=c.on&&x&&F.cur?'いま読み取った値（0〜100）：あごの開き '+Math.round(x.jaw*100)+'　口すぼめ '+Math.round(x.puck*100)+'　口をとがらせる '+Math.round(x.fun*100)+'　まばたき 左'+Math.round(x.bl*100)+'・右'+Math.round(x.br*100)+'（口を閉じているときの「あごの開き」より、遊びを少し大きくすると、口の揺れが止まります）':''
   }
   function renderVrmCam(){
     const c=vrmCfg().cam,b=E('vrmCamQuick');
@@ -334,21 +372,20 @@
   function renderVrm(){
     if(OTONOHA_TARGET!=='3d')return;
     const c=vrmCfg(),bar=E('vrmBar');
-    if(bar)bar.hidden=!c.on||!c.models.length;
-    E('vrmOn').checked=c.on;
+    if(bar)bar.hidden=!c.models.length;
     // 衣装の一覧（設定）
     const list=E('vrmList');
     list.replaceChildren(...c.models.map((m,i)=>{
       const li=document.createElement('li');li.className='vrm-item'+(m.id===c.sel?' selected':'');
       const nm=document.createElement('input');nm.type='text';nm.maxLength=40;nm.value=m.name;nm.setAttribute('aria-label','衣装の名前');
-      nm.onchange=()=>{m.name=nm.value.trim().slice(0,40)||'VRM';save();renderVrmBar();vrmStatus()};
-      const wear=vrmChip(m.id===c.sel?'着ています':'着る',m.id===c.sel,()=>{c.sel=m.id;V.failId='';saveNow();renderVrm()});
-      const up=document.createElement('button');up.type='button';up.textContent='◀ 前へ';up.disabled=i===0;up.onclick=()=>{c.models.splice(i,1);c.models.splice(i-1,0,m);save();renderVrm()};
+      nm.onchange=()=>{m.name=nm.value.trim().slice(0,40)||'VRM';vrmSave();renderVrmBar();vrmStatus()};
+      const wear=vrmChip(m.id===c.sel?'着ています':'着る',m.id===c.sel,()=>{c.sel=m.id;V.failId='';vrmSave(true);renderVrm()});
+      const up=document.createElement('button');up.type='button';up.textContent='◀ 前へ';up.disabled=i===0;up.onclick=()=>{c.models.splice(i,1);c.models.splice(i-1,0,m);vrmSave();renderVrm()};
       const del=document.createElement('button');del.type='button';del.textContent='削除';
       del.onclick=e=>armed(e.currentTarget,'もう一度押すと削除',async()=>{
         c.models=c.models.filter(x=>x!==m);if(c.sel===m.id)c.sel=c.models[0]?.id||'';
         try{await deleteAsset('vrm:'+m.id)}catch(_){}
-        saveNow();renderVrm()});
+        vrmSave(true);renderVrm()});
       const info=document.createElement('small');info.className='studio-mini';
       info.textContent=[m.meta&&m.meta.t?'モデル名：'+m.meta.t:'',m.meta&&m.meta.a?'作者：'+m.meta.a:'',m.meta?'VRM '+(m.meta.v==='0'?'0.x':'1.0'):'',m.size?Math.round(m.size/1048576*10)/10+'MB':''].filter(Boolean).join('　');
       const row=document.createElement('div');row.className='studio-row';row.append(nm,wear,up,del);
@@ -360,23 +397,34 @@
   }
   function renderVrmBar(){
     const c=vrmCfg(),d=E('vrmDress'),x=E('vrmExpr');if(!d)return;
-    d.replaceChildren(...c.models.map(m=>vrmChip(m.name,m.id===c.sel,()=>{if(c.sel===m.id)return;c.sel=m.id;V.failId='';saveNow();renderVrm()})));
+    d.replaceChildren(...c.models.map(m=>vrmChip(m.name,m.id===c.sel,()=>{if(c.sel===m.id)return;c.sel=m.id;V.failId='';vrmSave(true);renderVrm()})));
     const names=['',...V.exprNames];
     x.replaceChildren(...names.map(n=>vrmChip(n?VRM_EXPR_JA[n]||n:'ふつう',V.expr===n,()=>{V.expr=n;renderVrmBar()},n&&VRM_EXPR_JA[n]?n:'')))
   }
   function renderVrmPos(){
-    const c=vrmCfg(),p=c.pos[state.aspect]||(V.m?vrmPos():{x:0,y:0,size:100,turn:0});
+    const c=vrmCfg(),p=c.pos[state.aspect]||(V.m?vrmPos():{v:2,x:0,y:8,size:100,turn:0});
     const put=(id,v,txt)=>{const i=E(id);if(i&&document.activeElement!==i)i.value=v;const o=E(id+'Val');if(o)o.textContent=txt};
     put('vrmX',p.x,p.x+'%');put('vrmY',p.y,p.y+'%');put('vrmSize',p.size,Math.round(p.size)+'%');put('vrmTurn',p.turn,p.turn+'°');
     put('vrmSmooth',c.cam.smooth,c.cam.smooth+'');put('vrmHead',c.cam.head,c.cam.head+'%');
+    put('vrmMouthGain',c.cam.mouthGain,c.cam.mouthGain+'%');put('vrmMouthDead',c.cam.mouthDead,c.cam.mouthDead+'');put('vrmBlinkSens',c.cam.blinkSens,c.cam.blinkSens+'');put('vrmGaze',c.cam.gaze,c.cam.gaze+'%');
     put('vrmLight',c.light,c.light+'%');put('vrmArm',c.arm,c.arm+'°');put('vrmExprAmt',c.exprAmt,c.exprAmt+'%');
-    for(const [id,k] of [['vrmMirror','mirror'],['vrmEyes','eyes'],['vrmEyeLink','eyeLink'],['vrmGpu','gpu'],['vrmFlipV','flipV'],['vrmPrev','prev'],['vrmCam','on']])E(id).checked=c.cam[k];
+    for(const [id,k] of [['vrmMirror','mirror'],['vrmEyes','eyes'],['vrmEyeLink','eyeLink'],['vrmGpu','gpu'],['vrmFlipV','flipV'],['vrmPrev','prev'],['vrmCam','on'],['vrmVowel','vowel']])E(id).checked=c.cam[k];
     E('vrmMouth').value=c.cam.mouth;E('vrmFps').value=String(c.cam.fps);E('vrmQuality').value=String(c.quality);E('vrmSpring').checked=c.spring
   }
 
+  // 位置を変えて、保存して、表示を合わせる（drag＝つかんでいるあいだは保存をまとめる）
+  function vrmPosSet(o,drag){
+    const p={...vrmPos(),...o,v:2};
+    p.x=vrmClamp(p.x,-60,60);p.y=vrmClamp(p.y,-60,120);p.size=vrmClamp(p.size,20,800);p.turn=vrmClamp(p.turn,-60,60);
+    vrmCfg().pos[state.aspect]=p;
+    if(!drag)vrmSave();
+    renderVrmPos()
+  }
+  // 配信画面（ステージ）でのドラッグ（83-tuning-drag.js から）
+  function vrmHit(p){const b=V.box;return !!(V.vrm&&b&&p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)}
+
   if(OTONOHA_TARGET==='3d'){
     const c=()=>vrmCfg();
-    E('vrmOn').onchange=e=>{c().on=e.target.checked;V.failId='';saveNow();renderVrm()};
     E('vrmFile').onchange=async e=>{
       const files=[...e.target.files];e.target.value='';
       const first=!c().models.length;let n=0;
@@ -389,35 +437,46 @@
         c().models.push({id,name:f.name.replace(/\.vrm$/i,'').slice(0,40)||'VRM',size:f.size,at:new Date().toISOString().slice(0,10)});n++;
         if(!c().sel)c().sel=id
       }
-      if(n){if(first){c().on=true;c().sel=c().models[0].id}toast('VRM を'+n+'個足しました',2500)}
-      V.failId='';saveNow();renderVrm()
+      if(n){if(first)c().sel=c().models[0].id;toast('VRM を'+n+'個足しました',2500)}
+      V.failId='';vrmSave(true);renderVrm()
     };
     for(const b of document.querySelectorAll('[data-vrm-preset]'))b.onclick=()=>{
       if(!V.m){toast('VRM を読み込んでから押してください',3000);return}
-      c().pos[state.aspect]=vrmPresetPos(b.dataset.vrmPreset);save();renderVrmPos()};
-    for(const [id,k] of [['vrmX','x'],['vrmY','y'],['vrmSize','size'],['vrmTurn','turn']])E(id).oninput=e=>{const p=vrmPos();p[k]=Number(e.target.value);c().pos[state.aspect]={...p};save();renderVrmPos()};
-    for(const [id,k] of [['vrmSmooth','smooth'],['vrmHead','head']])E(id).oninput=e=>{c().cam[k]=Number(e.target.value);save();renderVrmPos()};
-    for(const [id,k] of [['vrmLight','light'],['vrmArm','arm'],['vrmExprAmt','exprAmt']])E(id).oninput=e=>{c()[k]=Number(e.target.value);save();renderVrmPos()};
-    for(const [id,k] of [['vrmMirror','mirror'],['vrmEyes','eyes'],['vrmEyeLink','eyeLink'],['vrmGpu','gpu'],['vrmFlipV','flipV'],['vrmPrev','prev']])E(id).onchange=e=>{c().cam[k]=e.target.checked;save();renderVrmCam()};
-    const camSet=on=>{c().cam.on=on;V.face.err='';if(!on)vrmCamStop();saveNow();renderVrmPos();renderVrmCam()};
+      c().pos[state.aspect]=vrmPresetPos(b.dataset.vrmPreset);vrmSave();renderVrmPos()};
+    for(const [id,k] of [['vrmX','x'],['vrmY','y'],['vrmSize','size'],['vrmTurn','turn']])E(id).oninput=e=>{vrmPosSet({[k]:Number(e.target.value)})};
+    for(const [id,k] of [['vrmSmooth','smooth'],['vrmHead','head'],['vrmMouthGain','mouthGain'],['vrmMouthDead','mouthDead'],['vrmBlinkSens','blinkSens'],['vrmGaze','gaze']])E(id).oninput=e=>{c().cam[k]=Number(e.target.value);vrmSave();renderVrmPos()};
+    for(const [id,k] of [['vrmLight','light'],['vrmArm','arm'],['vrmExprAmt','exprAmt']])E(id).oninput=e=>{c()[k]=Number(e.target.value);vrmSave();renderVrmPos()};
+    for(const [id,k] of [['vrmMirror','mirror'],['vrmEyes','eyes'],['vrmEyeLink','eyeLink'],['vrmGpu','gpu'],['vrmFlipV','flipV'],['vrmPrev','prev'],['vrmVowel','vowel']])E(id).onchange=e=>{c().cam[k]=e.target.checked;vrmSave();renderVrmCam()};
+    // 設定のプレビューの上で、VRM をつかんで動かす・ホイール（2本指の上下）で大きさを変える
+    const pv=E('settingsPreview');let pd=null;
+    const pvPt=e=>{const r=pv.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H),ox=(r.width-W*s)/2,oy=(r.height-H*s)/2;return {x:(e.clientX-r.left-ox)/s,y:(e.clientY-r.top-oy)/s}};
+    pv.addEventListener('pointerdown',e=>{if(e.button!==0||!V.vrm||pd)return;const p=pvPt(e),q=vrmPos();pd={id:e.pointerId,p,x:q.x,y:q.y};pv.setPointerCapture(e.pointerId);e.preventDefault()});
+    pv.addEventListener('pointermove',e=>{if(!pd||e.pointerId!==pd.id)return;const p=pvPt(e);vrmPosSet({x:Math.round((pd.x+(p.x-pd.p.x)/W*100)*2)/2,y:Math.round((pd.y+(p.y-pd.p.y)/H*100)*2)/2},true)});
+    const pvEnd=e=>{if(!pd||e&&e.pointerId!==pd.id)return;if(pv.hasPointerCapture(pd.id))pv.releasePointerCapture(pd.id);pd=null;vrmSave()};
+    pv.addEventListener('pointerup',pvEnd);pv.addEventListener('pointercancel',pvEnd);
+    pv.addEventListener('wheel',e=>{if(!V.vrm)return;e.preventDefault();const q=vrmPos();vrmPosSet({size:Math.round(q.size*Math.exp(-e.deltaY*.0015))})},{passive:false});
+    const camSet=on=>{c().cam.on=on;V.face.err='';if(!on)vrmCamStop();vrmSave(true);renderVrmPos();renderVrmCam()};
     E('vrmCam').onchange=e=>camSet(e.target.checked);
     E('vrmCamQuick').onclick=()=>camSet(!c().cam.on);
-    E('vrmCamDev').onchange=e=>{c().cam.dev=e.target.value;save();if(V.face.stream){vrmCamStop()}};
-    E('vrmMouth').onchange=e=>{c().cam.mouth=e.target.value;save()};
-    E('vrmFps').onchange=e=>{c().cam.fps=Number(e.target.value);save()};
-    E('vrmQuality').onchange=e=>{c().quality=Number(e.target.value);save()};
-    E('vrmSpring').onchange=e=>{c().spring=e.target.checked;save()};
-    const zero=()=>{if(!V.raw||!V.face.cur){toast('顔を読み取っているときに押してください',3000);return}c().cam.zero={...V.raw};save();toast('いまの顔の向きを正面にしました',2000)};
+    E('vrmCamDev').onchange=e=>{c().cam.dev=e.target.value;vrmSave();if(V.face.stream){vrmCamStop()}};
+    E('vrmMouth').onchange=e=>{c().cam.mouth=e.target.value;vrmSave()};
+    E('vrmFps').onchange=e=>{c().cam.fps=Number(e.target.value);vrmSave()};
+    E('vrmQuality').onchange=e=>{c().quality=Number(e.target.value);vrmSave()};
+    E('vrmSpring').onchange=e=>{c().spring=e.target.checked;vrmSave()};
+    const zero=()=>{if(!V.raw||!V.face.cur){toast('顔を読み取っているときに押してください',3000);return}c().cam.zero={...V.raw};vrmSave();toast('いまの顔の向きを正面にしました',2000)};
     E('vrmZero').onclick=zero;E('vrmZeroQuick').onclick=zero;
-    E('vrmZeroClear').onclick=()=>{c().cam.zero={yaw:0,pitch:0,roll:0};save();toast('正面を元に戻しました',2000)};
+    E('vrmZeroClear').onclick=()=>{c().cam.zero={yaw:0,pitch:0,roll:0};vrmSave();toast('正面を元に戻しました',2000)};
     E('vrmCamBox').addEventListener('toggle',()=>{if(E('vrmCamBox').open)vrmCamDevices()});
     // 映像の向きを変えたら、その向きの位置を出し直す
     E('studioAspect').addEventListener('change',()=>setTimeout(renderVrmPos,0));
-    window.addEventListener('pagehide',vrmCamStop);
+    window.addEventListener('pagehide',()=>{vrmCamStop();if(vrmSaveTm)vrmSave(true)});
+    // ほかの 3d.html のタブで変えたら、こちらも合わせる
+    window.addEventListener('storage',e=>{if(e.key===VRM_LS&&e.newValue&&e.storageArea===localStorage){try{vrmC=vrmClean(JSON.parse(e.newValue));renderVrm()}catch(_){}}});
     renderVrm()
   }
 
   // 試験・確かめ用（見るだけ）
+  window.__otonohaVrmCfg=()=>vrmCfg();
   window.__otonohaVrm=()=>({want:vrmWanted(),id:V.id,loading:V.loadingId,err:V.err,ready:!!V.vrm,meta:V.vrm?vrmModel(V.id)?.meta||null:null,expr:V.expr,exprNames:V.exprNames.slice(),
     w:{...V.w},pos:vrmCfg().pos[state.aspect]||null,face:{on:vrmCfg().cam.on,seen:!!V.face.cur&&performance.now()-V.face.seen<700,n:V.face.n,err:V.face.err},
     head:V.vrm?(b=>b?{x:+b.rotation.x.toFixed(3),y:+b.rotation.y.toFixed(3),z:+b.rotation.z.toFixed(3)}:null)(V.vrm.humanoid.getNormalizedBoneNode('head')):null,

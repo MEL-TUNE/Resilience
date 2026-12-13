@@ -631,3 +631,14 @@
 - 設定：state.vrm（01-sanitize.js の vrmClean。全ページの sanitize が通すので、index.html で保存しても消えない。tests/checks.cjs の取り出す関数に vrmClean を足した）。VRM の実体は IndexedDB の assets 'vrm:<id>'。.live には入らない。モデルごとに meta（名前・作者・VRM の版・利用条件の短い言葉）を控える。
 - テスト：t0139（pixiv の見本 VRM1_Constraint_Twist_Sample.vrm を tests の vrm/ に。swiftshader の WebGL。顔の読み取りは window.__vrmFakeFace でまねる。26件）。run.sh は 3d.html と ../vendor を srv へ写す。
 - 未確認：作者の VRM（VRoid、VRM 0.x か 1.0 か）での見た目と腕・頭の向き（VRM 0.x の見本がなく、0.x の符号は three-vrm の扱いに合わせただけ）、本物のカメラ・MediaPipe での向きの符号・左右の目の対応、低スペック機・OBS での重さと見え方、Android・iPhone での WebGL と読み取り。
+
+## 2026-12-13 追記（STUDIO 0.12.1：3d.html を VRM とマスコットだけに、位置・口の直し）
+
+- 作者の依頼と報告：3d.html から PNGTuber の機能をなくす。上下の値がめちゃくちゃで、開き直すとリセットされる。設定の VRM の欄ではプレビューが見切れて使えない。表情（口の開き）の反応を調整したい。カメラだけでも口がぱくぱくする。
+- PNG を隠す：base.css に html[data-target="3d"] [data-not~="3d"]。exprBar・char-bar・songThBar・motion-bar・quickTune、設定のキャラクターの一覧・道具・名前・studioSlots・表情差分・話すときの動き・呼吸・余白・口を閉じるまで・口の動き・位置サイズ。vrmFrame は 3d では常に true（VRM がなければ何も描かない。avHead・V.box は null）。vrmOn（立ち絵を 3D にする）はなくした（vrmClean は on:true）。83-tuning-drag.js：3d では PNG の立ち絵を当たり判定にせず、vrmHit で VRM をつかむ（target 'vrm'、vrmPosSet）。
+- 位置が戻る原因（Playwright で再現）：3d.html で位置を変えたあと、別のタブの index.html が保存すると、90-startup.js の adoptSaved が「saveTm があるあいだは取り込まない」ため、そのタブの古い state.vrm で上書きしていた。3D の設定を localStorage の 'otonoha-vrm-v1'（31-vrm.js の VRM_LS・vrmSave）へ移した。初回だけ state.vrm から読む。31-vrm.js の中で save() を vrmSave() に置き換えたとき、g.save()（canvas）まで置き換えて動かなくなったので戻した（正規表現での一括置換に注意）。
+- pos は v:2。y は頭のてっぺんの位置（画面の上から％、-60〜120）。v:2 でないもの（0.12.0 の足もとの高さ）は読み捨てる。
+- 設定の 3D の欄（#vrmPanel）を、#studioSettings の aside（.char-panel の前）へ移した。.ss-prev が sticky なので、プレビューを見ながら合わせられる。#settingsPreview の上で pointer のドラッグ（左右・上下）と wheel（大きさ）。
+- 口：vrmMouthFrom。開き＝(jawOpen−遊び)/(0.55−遊び)、口すぼめだけのときは「う」（遊び+0.2 以上）。合計＝開き×口の開きの大きさ。母音の割合（mouthFunnel→お、mouthStretch・smile→え・い、すぼめ→う、残り→あ）で分ける。cam.mouthGain（70）・mouthDead（12）・vowel・blinkSens（50。目の閉じ始め＝0.5−感度×0.4）・gaze（100）。カメラだけのとき、顔が見えなければ口を閉じる（前はマイクの口パクに切り替わっていた）。#vrmSensNow にいまの値。
+- テスト：t0139 を 37件に（口の遊び・カメラだけ・両方・合計の上限・大きさ・母音なし、プレビューのドラッグとホイール、開き直し、PNG を隠す、VRM が読めないとき PNG を描かない）。試験用に window.__vrmFakeLevel（声の大きさのまね）と window.__otonohaVrmCfg。
+- 未確認：本物のカメラでの値の目安（遊び 12 が作者の顔・カメラで合うか）、作者の VRoid のモデル。

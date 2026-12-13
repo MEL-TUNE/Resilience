@@ -57,7 +57,9 @@
       }
     }
     for(const m of [...myMascots()].reverse())if(m._box&&p.x>=m._box.x&&p.x<=m._box.x+m._box.w&&p.y>=m._box.y&&p.y<=m._box.y+m._box.h){target=m;break}
-    if(!target&&sceneAvatar()){const gg=avatarGeom();if(p.x>=gg.cx-gg.w/2&&p.x<=gg.cx+gg.w/2&&p.y>=gg.bottom-gg.h&&p.y<=gg.bottom)target='avatar'}
+    // 3d.html：VRM（31-vrm.js）。左右・上下は画面の％
+    if(!target&&sceneAvatar()&&typeof vrmHit==='function'&&vrmHit(p)){const q=vrmPos();drag={pointerId:e.pointerId,target:'vrm',p0:p,ox:q.x,oy:q.y};canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');e.preventDefault();return}
+    if(!target&&sceneAvatar()&&OTONOHA_TARGET!=='3d'){const gg=avatarGeom();if(p.x>=gg.cx-gg.w/2&&p.x<=gg.cx+gg.w/2&&p.y>=gg.bottom-gg.h&&p.y<=gg.bottom)target='avatar'}
     if(!target)return;
     drag={pointerId:e.pointerId,target,p0:p,ox:target==='avatar'?state.x:target.x,oy:target==='avatar'?state.y:target.y};
     if(target!=='avatar'){mscSel=target.id;renderMascotUI()}
@@ -69,6 +71,8 @@
     if(drag.target.play){
       playLaySet(drag.target.play,{x:drag.ox+dx/W*100,y:drag.oy+dy/H*100,s:drag.s});
       if(E('layKind').value===drag.target.play)renderLay()
+    }else if(drag.target==='vrm'){
+      vrmPosSet({x:Math.round((drag.ox+dx/W*100)*2)/2,y:Math.round((drag.oy+dy/H*100)*2)/2},true)
     }else if(drag.target==='avatar'){
       state.x=Math.max(-300,Math.min(300,Math.round(drag.ox+dx/W*100)));
       state.y=Math.max(-200,Math.min(500,Math.round(drag.oy+dy/H*100)));
