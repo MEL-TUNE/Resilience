@@ -25,7 +25,7 @@ NOOP = lambda names: '\n'.join('function %s(){}' % n for n in names)
 # 3d.html だけに入れるファイル（ほかのページでは外す）。3D の立ち絵（VRM）
 ONLY_3D = ['js/visual/31-vrm.js']
 # 3d.html の <head> に足すもの。three.js と three-vrm は Haishin/vendor/ の写しを読む（ページと同じ場所から）
-HEAD_3D = '''<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/","@pixiv/three-vrm":"./vendor/three-vrm/three-vrm.module.min.js"}}</script>'''
+HEAD_3D = '''<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/","@pixiv/three-vrm":"./vendor/three-vrm/three-vrm.module.min.js","@pixiv/three-vrm-animation":"./vendor/three-vrm-animation/three-vrm-animation.module.min.js"}}</script>'''
 TARGETS = {
     'index.html': None,
     'obs.html': {

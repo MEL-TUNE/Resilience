@@ -652,3 +652,13 @@
 - 区切り：動画ごとに localStorage の otonoha-yt-level-v1 に、種類ごとのいちばん大きかった段（floor(n/step)）。初めて見た段は覚えるだけで出さない。段が上がったときだけ出す。自動は celeb.cool 秒の間をあけ、待っているあいだは最後の候補（高評価を優先）を YT.pend に。
 - 試験：t0140（21件。googleapis への問い合わせを差し替えて、数・区切り・付け直し・開き直し・間・手で出す・上限の知らせ）。
 - 未確認：本物の API キーと配信での動き（数字の遅れ、同時視聴者が出ない配信設定）。わんコメのようなコメントの読み取りはしていない（コメントを閉じた枠という作者の運用もあり、今回は数字だけ）。
+
+## 2026-12-13 追記（STUDIO 0.13.1：VRM の動き・表情・大感謝の札・人形座の表記）
+
+- 作者の依頼：VRM モーションの追加。カメラで手の動き（今回は見送り、作者へ説明）。表情のバリエーションと名前の編集。YouTube API は有償か（無料・割り当て制と説明）。大感謝は「視聴回数／+100／大感謝！」の3段。人形座の「（PNGTuber）」表記、PNG だけの設定（がたがた等）、漫符の「このキャラクター」を外す。
+- VRMA：vendor/three-vrm-animation（3.6.1、MIT）を足し、importmap に @pixiv/three-vrm-animation。31-vrm.js：vrmMotionGet（IndexedDB 'vrma:<id>'、VRMAnimationLoaderPlugin）、vrmMotionPlay（createVRMAnimationClip、AnimationMixer、LoopOnce/LoopRepeat、VRMLookAtQuaternionProxy を一度だけ足す）、vrmMotionStep（idle の姿勢を正規化した骨ごとに控え → mixer.update → 強さ V.mo.w で slerp。hips は位置も lerp。首・頭にはカメラの向きを w の分だけ重ねる。LoopOnce は終わり0.3秒前から戻す）。着替えたら止める。state は otonoha-vrm-v1 の motions[{id,name,loop}]。
+- 表情：V.expr は ''／'r:<表情名>'／'m:<組み合わせid>'。labels{表情名:名前}・hide[表情名]・exprs[{id,name,w{表情名:0〜100}}]。口・まばたきは max で重ねる（組み合わせに blink や aa があっても、カメラ・マイクと重なる）。
+- 大感謝：celebrate({label,num,kind})。celeb の tLikes 等をやめ、lLikes・lViews・lViewers・num（plus｜total）・free（手で出すときの見出し）。増えた数は「前に出した段からの差×区切り」。手で出す数は #celebManNum。
+- 人形座：navLive と設定の説明（#setNoteVideo）の「PNGTuber」を、31-vrm.js が 3d のときだけ「3D」に書き換える（span で出し分けると textContent に両方が入り、t0201 が落ちたため）。fieldset.motion-set・charBg の行・専用背景・口パクの説明に data-not="3d"。漫符の見出しの「（このキャラクター：…）」は data-not="3d"、3d 用の説明文を data-only="3d" で。
+- テスト：t0141（17件：表記、表情の名前・隠す・組み合わせ・開き直し、VRMA の再生・腕が動く・止める・戻る・自然に終わる）。t0139・t0140 を新しい形に合わせた。見本の動きは three-vrm の examples/models/test.vrma（tests の vrm/）。
+- 未確認：作者の VRoid モデルでの動きの見え方、手に入れた VRMA（VRoid の公式の動きなど）との相性。

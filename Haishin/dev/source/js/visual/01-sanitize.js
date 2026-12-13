@@ -212,7 +212,7 @@
       ticker:{on:B(T.on,false),text:S(T.text,1000,LIVE_TICKER),pos:P(T.pos,['top','bottom'],'bottom'),speed:N(T.speed,20,300,80),size:N(T.size,50,200,100)},
       stats:{on:B(St.on,false),likes:B(St.likes,true),viewers:B(St.viewers,true),views:B(St.views,false),pos:P(St.pos,['tl','tr','bl','br'],'tr'),size:N(St.size,50,200,100)},
       celeb:{auto:B(C.auto,true),cool:N(C.cool,0,600,60),likes:N(C.likes,0,100000,10),views:N(C.views,0,1000000,100),viewers:N(C.viewers,0,100000,0),
-        tLikes:S(C.tLikes,60,'高評価 {n} 突破！'),tViews:S(C.tViews,60,'視聴回数 {n} 回！'),tViewers:S(C.tViewers,60,'同時視聴 {n} 人！'),big:S(C.big,30,'大感謝！'),free:S(C.free,60,'ありがとうございます！'),size:N(C.size,50,200,100),sec:N(C.sec,2,10,5)}
+        lLikes:S(C.lLikes,30,'高評価'),lViews:S(C.lViews,30,'視聴回数'),lViewers:S(C.lViewers,30,'同時視聴者'),num:P(C.num,['plus','total'],'plus'),big:S(C.big,30,'大感謝！'),free:S(C.free,30,'いつもありがとう'),size:N(C.size,50,200,100),sec:N(C.sec,2,10,5)}
     }
   }
   // 3D の立ち絵（VRM）の設定（0.12.0）。3d.html だけが使うが、ほかのページで保存しても消えないよう、ここで点検する（31-vrm.js は 3d.html だけ）
@@ -227,6 +227,12 @@
       o.models.push(x)
     }
     o.sel=o.models.some(x=>x.id===v.sel)?v.sel:(o.models[0]?.id||'');
+    // 0.13.1：表情の名前・ボタンに出さない表情・組み合わせの表情、動き（VRMA）
+    const en=x=>typeof x==='string'&&/^[\w .\-]{1,40}$/.test(x);
+    o.labels={};if(v.labels&&typeof v.labels==='object')for(const [k,x] of Object.entries(v.labels).slice(0,80))if(en(k)&&typeof x==='string'&&x.trim())o.labels[k]=x.slice(0,20);
+    o.hide=Array.isArray(v.hide)?[...new Set(v.hide.filter(en))].slice(0,80):[];
+    o.exprs=[];if(Array.isArray(v.exprs))for(const e of v.exprs.slice(0,40)){if(!e||!id(e.id)||o.exprs.some(x=>x.id===e.id))continue;const w={};if(e.w&&typeof e.w==='object')for(const [k,x] of Object.entries(e.w).slice(0,80))if(en(k))w[k]=N(x,0,100,0);o.exprs.push({id:e.id,name:S(e.name,20)||'表情',w})}
+    o.motions=[];if(Array.isArray(v.motions))for(const m of v.motions.slice(0,40)){if(!m||!id(m.id)||o.motions.some(x=>x.id===m.id))continue;o.motions.push({id:m.id,name:S(m.name,30)||'動き',loop:B(m.loop,false)})}
     if(v.pos&&typeof v.pos==='object')for(const a of ['landscape','portrait','x34']){
       // v:2（0.12.1）：y は頭のてっぺんの位置（画面の上から％）。0.12.0 の y（足もとの高さ）は意味が違うので読み捨てる
       const p=v.pos[a];if(!p||typeof p!=='object'||p.v!==2)continue;
