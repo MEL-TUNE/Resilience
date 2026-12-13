@@ -199,7 +199,7 @@
   function vrmClean(v){
     v=v&&typeof v==='object'?v:{};
     const N=(x,lo,hi,d)=>{const n=Number(x);return Number.isFinite(n)?Math.max(lo,Math.min(hi,n)):d},B=(x,d)=>typeof x==='boolean'?x:d,S=(x,n)=>String(x??'').slice(0,n),id=x=>/^[a-z0-9]{1,16}$/.test(x)?x:'';
-    const o={on:B(v.on,false),models:[],sel:'',pos:{},quality:[50,75,100].includes(v.quality)?v.quality:75,light:N(v.light,30,200,100),arm:N(v.arm,30,85,65),spring:B(v.spring,true),exprAmt:N(v.exprAmt,0,100,100)};
+    const o={on:true,models:[],sel:'',pos:{},quality:[50,75,100].includes(v.quality)?v.quality:75,light:N(v.light,30,200,100),arm:N(v.arm,30,85,65),spring:B(v.spring,true),exprAmt:N(v.exprAmt,0,100,100)};
     if(Array.isArray(v.models))for(const m of v.models.slice(0,40)){
       if(!m||typeof m!=='object'||!id(m.id)||o.models.some(x=>x.id===m.id))continue;
       const x={id:m.id,name:S(m.name,40)||'VRM',size:Math.max(0,Math.floor(Number(m.size)||0)),at:S(m.at,10)};
@@ -208,11 +208,13 @@
     }
     o.sel=o.models.some(x=>x.id===v.sel)?v.sel:(o.models[0]?.id||'');
     if(v.pos&&typeof v.pos==='object')for(const a of ['landscape','portrait','x34']){
-      const p=v.pos[a];if(!p||typeof p!=='object')continue;
-      o.pos[a]={x:N(p.x,-60,60,0),y:N(p.y,-600,100,0),size:N(p.size,20,800,100),turn:N(p.turn,-60,60,0)}
+      // v:2（0.12.1）：y は頭のてっぺんの位置（画面の上から％）。0.12.0 の y（足もとの高さ）は意味が違うので読み捨てる
+      const p=v.pos[a];if(!p||typeof p!=='object'||p.v!==2)continue;
+      o.pos[a]={v:2,x:N(p.x,-60,60,0),y:N(p.y,-60,120,8),size:N(p.size,20,800,100),turn:N(p.turn,-60,60,0)}
     }
     const c=v.cam&&typeof v.cam==='object'?v.cam:{},z=c.zero&&typeof c.zero==='object'?c.zero:{};
     o.cam={on:B(c.on,false),dev:S(c.dev,200),mirror:B(c.mirror,true),mouth:['cam','mic','both'].includes(c.mouth)?c.mouth:'both',smooth:N(c.smooth,0,90,40),fps:[10,15,20,30].includes(c.fps)?c.fps:20,gpu:B(c.gpu,true),head:N(c.head,0,150,100),eyes:B(c.eyes,true),eyeLink:B(c.eyeLink,true),flipV:B(c.flipV,false),prev:B(c.prev,false),
+      mouthGain:N(c.mouthGain,10,150,70),mouthDead:N(c.mouthDead,0,40,12),vowel:B(c.vowel,true),blinkSens:N(c.blinkSens,0,100,50),gaze:N(c.gaze,0,150,100),
       zero:{yaw:N(z.yaw,-1,1,0),pitch:N(z.pitch,-1,1,0),roll:N(z.roll,-1,1,0)}};
     return o
   }
