@@ -75,7 +75,7 @@
         typeof renderBgList==='function'&&renderBgList,typeof renderCharUI==='function'&&renderCharUI,
         typeof renderSongs==='function'&&renderSongs,typeof renderDeckSet==='function'&&renderDeckSet,
         typeof renderTelop==='function'&&renderTelop,typeof renderTopics==='function'&&renderTopics,
-        typeof renderPlays==='function'&&renderPlays,typeof renderKk==='function'&&renderKk])
+        typeof renderPlays==='function'&&renderPlays,typeof renderKk==='function'&&renderKk,typeof renderLive==='function'&&renderLive])
         if(typeof f==='function')try{f()}catch(_){}
     }finally{stateAdopting=false}
     // 別のページで増えたマスコット・キャラクターの画像を読み込む

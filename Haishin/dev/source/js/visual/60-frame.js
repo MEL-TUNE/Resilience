@@ -143,7 +143,7 @@
     }else appLayerEmpty=true;
     drawSceneImage(now);
     effects(dt,now,'front');
-    if(scene==='live'){caption();drawPlays(now);drawTelops(now);drawDeco(now);drawSetlist()}else sceneCaption();
+    if(scene==='live'){caption();drawPlays(now);drawTelops(now);drawDeco(now);drawSetlist();drawLive(now)}else sceneCaption();
     drawAudience(now);
     if(outputWindow&&!outputWindow.closed&&outContext){
       try{

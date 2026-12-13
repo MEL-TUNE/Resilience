@@ -88,6 +88,7 @@
 | 21-character-ui.js | キャラクター・名義の編集画面 |
 | 22-stage-controls.js | 表示モード・マイク・全画面・配信用ウインドウ |
 | 23-kakeai.js | AIキャラ・声の「リオと掛け合い（文字と手渡し）」：人格・口調（state.ai）、依頼文、返答を字幕の行に分ける（kkSplit）、字幕（play.serif）、本番の #kkLive、会話の記録（IndexedDB ai:キャラ:企画）、Claude・ChatGPT の API にそのまま送る（kkCall。キーは localStorage だけ） |
+| 28-live.js | 0.13.0：流れるテロップ（drawTicker）、YouTube の数字（YouTube Data API の videos.list。API キーと URL は localStorage の otonoha-yt-v1、区切りは otonoha-yt-level-v1）、大感謝の演出（celebrate・drawCeleb）、お品書きと共通の色（livePal・liveBox）。毎フレームは drawLive(now)。四隅の使った高さ liveOcc・帯の高さ liveBand で重ならないようにする。設定は state.live（01-sanitize.js の liveClean） |
 | 29-autumn-art.js | 秋・冬の演出の絵 |
 | 30-drawing.js | 立ち絵の位置と動き（avatarGeom／avatarPose／drawAvatar）、降らせる演出、背景 |
 | 31-vrm.js | 3D の立ち絵（VRM）。3d.html だけ。VRM の読み込み・着替え（IndexedDB の `vrm:ID`）、見えない WebGL の画面に描いて drawAvatar の段で配信画面へ写す、顔の読み取り（MediaPipe Face Landmarker）、表情・衣装のボタン（#vrmBar）、設定（#vrmPanel）。設定は localStorage の `otonoha-vrm-v1`（0.12.1。全体の設定 state とは別。点検は 01-sanitize.js の vrmClean）。3d.html は VRM とマスコットだけ（PNG の部分は data-not="3d" で隠す） |

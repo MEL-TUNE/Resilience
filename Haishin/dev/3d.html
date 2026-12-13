@@ -1521,7 +1521,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.12.1 / 3d.html を VRM とマスコットだけに</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.0 / お品書き・流れるテロップ・大感謝</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1792,7 +1792,10 @@ lookPaint(look);
 <p class="studio-mini" id="songSrcInfo" aria-live="polite"></p>
 <details class="sb-legend"><summary>ボタンの印の見方</summary><p class="studio-mini">音源のボタンは、提供者の略称で出します（歌枠管理シートの「提供者」タブの「略称」。空欄なら自動で短くします）。📁 は音源ファイル、🗒️ は歌詞ページ（シートの「歌詞ページのURL」が入っている曲だけ）です。ブラウザがポップアップを止めると「まとめて開く」は1件だけになり、開けなかった分はリンクの一覧で出ます。</p></details>
 <details class="sb-add sb-gacha" id="sbGacha"><summary>🎲 歌枠ガチャ（ラベルでしぼってランダムで1曲・ラベルから選出）</summary><div id="gachaBody" class="sb-gacha-body"></div></details>
-<h3 class="kara-h" id="sbH2">② 本番：歌唱の記録</h3><div class="sb-sess-bar"><button id="singSessBtn" class="sb-sess-btn" type="button">● 歌唱の記録を始める</button><span id="singSessState" class="studio-state"></span></div><p class="studio-mini sb-now" id="singNow"></p><div class="studio-row sb-undo-row"><button id="singUndo" type="button" hidden>直前の記録を取り消す</button></div><p class="studio-note">OBSで配信・録画を始めたときに「歌唱の記録を始める」を押し、歌い始めるたびにセトリか曲リストの「♪ 歌い始め」を押すと、記録を始めてからの経過時間つきで残ります。押し忘れても、最初の「♪ 歌い始め」で記録が始まります。「▶」で開いた音源も一緒に残ります。</p>
+<h3 class="kara-h" id="sbH2">② 本番：歌唱の記録</h3><div class="sb-sess-bar"><button id="singSessBtn" class="sb-sess-btn" type="button">● 歌唱の記録を始める</button><span id="singSessState" class="studio-state"></span></div>
+<div class="sb-live" id="sbLive"><label class="studio-field">枠のテーマ（お品書きのいちばん上に出ます。枠の途中でも書き換えられます）<input id="setlistThemeLive" type="text" maxlength="80" placeholder="例：坂本真綾さん縛り／2000年代少年漫画アニソン"></label>
+<div class="studio-row"><button type="button" id="tickerQuick" aria-pressed="false">流れるテロップ：オフ</button><button type="button" id="celebLikes">🎉 高評価に大感謝</button><button type="button" id="celebViews">🎉 視聴に大感謝</button><button type="button" id="celebFree">🎉 大感謝！</button></div>
+<p class="studio-mini" id="ytQuick" aria-live="polite"></p></div><p class="studio-mini sb-now" id="singNow"></p><div class="studio-row sb-undo-row"><button id="singUndo" type="button" hidden>直前の記録を取り消す</button></div><p class="studio-note">OBSで配信・録画を始めたときに「歌唱の記録を始める」を押し、歌い始めるたびにセトリか曲リストの「♪ 歌い始め」を押すと、記録を始めてからの経過時間つきで残ります。押し忘れても、最初の「♪ 歌い始め」で記録が始まります。「▶」で開いた音源も一緒に残ります。</p>
 <h3 class="kara-h" id="sbH3">③ 曲リスト <small id="repCount"></small></h3>
 <div class="sb-find"><input id="repFilter" class="sb-filter" type="search" placeholder="曲名・アーティスト・音源・メモで探す" aria-label="曲リストを探す"><label class="studio-field sb-sort">並び<select id="repSort"><option value="recent">最近歌った順</option><option value="name">曲名順</option><option value="count">よく歌う順</option></select></label></div>
 <details class="sb-add" id="sbAdd"><summary>＋ 曲を登録する（曲名・アーティスト・作品名・ラベル・音源）</summary>
@@ -1826,14 +1829,43 @@ lookPaint(look);
 <p class="studio-mini" id="sheetPasteInfo" aria-live="polite"></p>
 </div></details>
 <details class="sb-opts" id="sbOpts"><summary>配信画面に曲名を出す・概要欄の見出し</summary>
-<div class="studio-inline"><label class="studio-field">配信画面（PNGTuber画面）に出す<select id="setlistShow"><option value="off">出さない</option><option value="now">いま歌っている曲</option><option value="list">これまでの曲（最新8曲）</option></select></label>
+<div class="studio-inline"><label class="studio-field">配信画面（PNGTuber画面）に出す<select id="setlistShow"><option value="off">出さない</option><option value="now">いま歌っている曲</option><option value="list">これまでの曲（最新8曲）</option><option value="menu">お品書き（見出し・枠のテーマ・これまでの曲）</option></select></label>
 <label class="studio-field">位置<select id="setlistPos"><option value="tl">左上</option><option value="tr">右上</option><option value="bl">左下</option><option value="br">右下</option></select></label></div>
 <div class="studio-inline"><label class="studio-field">出しておく時間（いま歌っている曲）<select id="setlistTime"><option value="0">歌い終えるまで（次の曲まで）</option><option value="15">歌い始めから15秒</option><option value="30">歌い始めから30秒</option><option value="60">歌い始めから1分</option><option value="120">歌い始めから2分</option></select></label>
 <label class="studio-field">文字の大きさ <output id="setlistSizeVal">100%</output><input id="setlistSize" type="range" min="50" max="200" step="10"></label></div>
+<div class="sb-menu-opts" id="setlistMenuOpts"><div class="studio-inline"><label class="studio-field">お品書きの見出し<input id="setlistHead" type="text" maxlength="40" placeholder="本日のお品書き"></label><label class="studio-field">出す曲の数（多いときは新しい曲から） <output id="setlistMaxVal"></output><input id="setlistMax" type="range" min="3" max="20" step="1"></label></div>
+<label class="studio-field">枠のテーマ<input id="setlistTheme" type="text" maxlength="80" placeholder="例：坂本真綾さん縛り／2000年代少年漫画アニソン"></label></div>
+<div class="studio-inline"><label class="studio-field">お品書き・流れるテロップ・数字・大感謝の色<select id="liveColor"><option value="classic">スロットと同じ色（ビスケット）</option><option value="theme">オトノハの着せ替えの色に合わせる</option><option value="custom">自分で選ぶ</option></select></label></div>
+<div class="studio-inline" id="liveColors" hidden><label class="studio-field">外枠<input type="color" id="liveC0"></label><label class="studio-field">内側<input type="color" id="liveC1"></label><label class="studio-field">いまの曲・テーマの帯<input type="color" id="liveC2"></label><label class="studio-field">飾り（四隅・見出し）<input type="color" id="liveC3"></label><label class="studio-field">文字<input type="color" id="liveC4"></label></div>
 <div class="studio-row"><button type="button" id="setlistHideBtn">画面の曲名をいったん消す</button></div>
 <p class="studio-mini">「♪ 歌い始め」を押すと、曲名と歌手名が配信画面・配信用ウインドウ・収録する動画に出ます。文字は「準備中・離席中の画面」と同じフォントです。</p>
 <div class="studio-inline"><label class="studio-field">概要欄の見出し<input id="descHead" type="text" maxlength="200"></label>
 <label class="studio-field">時刻を入れていない曲<select id="descEmpty"><option value="rec">記録した時刻を使う</option><option value="blank">曲名だけ載せる</option><option value="skip">載せない</option></select></label></div>
+</details>
+<details class="sb-opts" id="tickerBox"><summary>流れるテロップ（画面の上か下を、1行で流れる文字）</summary>
+<label class="studio-field"><input type="checkbox" id="tickerOn"> 配信画面に流す</label>
+<label class="studio-field">流す文（改行すると、すこし間をあけて続けて流します）<textarea id="tickerText" class="studio-textarea" rows="3" maxlength="1000"></textarea></label>
+<div class="studio-inline"><label class="studio-field">位置<select id="tickerPos"><option value="bottom">画面の下</option><option value="top">画面の上</option></select></label><label class="studio-field">流れる速さ <output id="tickerSpeedVal"></output><input id="tickerSpeed" type="range" min="20" max="300" step="10"></label><label class="studio-field">文字の大きさ <output id="tickerSizeVal"></output><input id="tickerSize" type="range" min="50" max="200" step="10"></label></div>
+<p class="studio-mini">色は「お品書き・流れるテロップ・数字・大感謝の色」と同じです。お品書きや数字と同じ側に出すときは、重ならないようにずらします。</p>
+</details>
+<details class="sb-opts" id="ytBox"><summary>📈 YouTube の高評価・視聴者数と、大感謝の演出</summary>
+<p class="studio-note">YouTube Data API で、配信の高評価の数・同時視聴者数・視聴回数を、決めた間隔で読み取ります。使うには、Google Cloud で「YouTube Data API v3」を有効にした API キーが要ります（読み取り1回で、1日 10,000 のうち 1 を使います。30秒ごとなら3時間で約360）。API キーと配信の URL は、このブラウザの中だけに保存し、設定ファイル（.live）には入りません。</p>
+<div class="studio-inline"><label class="studio-field">API キー<input id="ytKey" type="password" maxlength="100" autocomplete="off"></label><label class="studio-field">配信（動画）の URL<input id="ytUrl" type="url" maxlength="300" placeholder="https://www.youtube.com/live/… または https://youtu.be/…"></label></div>
+<div class="studio-inline"><label class="studio-field">読み取る間隔<select id="ytEvery"><option value="15">15秒ごと</option><option value="30">30秒ごと</option><option value="60">60秒ごと</option><option value="120">2分ごと</option></select></label></div>
+<div class="studio-row"><button type="button" id="ytStart" class="accent">読み取りを始める</button><button type="button" id="ytStop">止める</button><button type="button" id="ytForget">API キーと URL を消す</button></div>
+<p class="studio-mini" id="ytInfo" aria-live="polite"></p>
+<h4 class="sb-h4">配信画面に数字を出す</h4>
+<label class="studio-field"><input type="checkbox" id="statsOn"> 出す</label>
+<div class="studio-row"><label class="studio-field"><input type="checkbox" id="statsLikes"> 高評価</label><label class="studio-field"><input type="checkbox" id="statsViewers"> 同時視聴者</label><label class="studio-field"><input type="checkbox" id="statsViews"> 視聴回数</label></div>
+<div class="studio-inline"><label class="studio-field">位置<select id="statsPos"><option value="tl">左上</option><option value="tr">右上</option><option value="bl">左下</option><option value="br">右下</option></select></label><label class="studio-field">文字の大きさ <output id="statsSizeVal"></output><input id="statsSize" type="range" min="50" max="200" step="10"></label></div>
+<h4 class="sb-h4">大感謝の演出</h4>
+<label class="studio-field"><input type="checkbox" id="celebAuto"> 数字が区切りを超えたら、自動で出す（読み取っているときだけ）</label>
+<div class="studio-inline"><label class="studio-field">高評価（ごと。0 で出さない）<input id="celebStepLikes" type="number" min="0" max="100000" step="1"></label><label class="studio-field">視聴回数（ごと）<input id="celebStepViews" type="number" min="0" max="1000000" step="10"></label><label class="studio-field">同時視聴者（ごと）<input id="celebStepViewers" type="number" min="0" max="100000" step="1"></label></div>
+<div class="studio-inline"><label class="studio-field">続けて出すときの間（秒） <output id="celebCoolVal"></output><input id="celebCool" type="range" min="0" max="600" step="10"></label><label class="studio-field">出している時間（秒） <output id="celebSecVal"></output><input id="celebSec" type="range" min="2" max="10" step="1"></label><label class="studio-field">大きさ <output id="celebSizeVal"></output><input id="celebSize" type="range" min="50" max="200" step="10"></label></div>
+<div class="studio-inline"><label class="studio-field">大きな文字<input id="celebBig" type="text" maxlength="30"></label><label class="studio-field">「🎉 大感謝！」のときの文<input id="celebFreeText" type="text" maxlength="60"></label></div>
+<div class="studio-inline"><label class="studio-field">高評価のときの文（{n} が数）<input id="celebTLikes" type="text" maxlength="60"></label><label class="studio-field">視聴回数のときの文<input id="celebTViews" type="text" maxlength="60"></label><label class="studio-field">同時視聴者のときの文<input id="celebTViewers" type="text" maxlength="60"></label></div>
+<p class="studio-mini">高評価の連打への備え：区切りごとに一度だけ出します。高評価を外して付け直しても、同じ区切りでは出ません（その配信でいちばん大きかった数を覚えています）。読み取りを始めたときにすでに超えている区切りでは出しません。区切りを続けて超えたときは「続けて出すときの間」をあけて、いちばん大きい区切りを1回だけ出します。YouTube の数字は、画面の数字より少し遅れて変わることがあります。</p>
+<p class="studio-mini">読み取らなくても、歌枠ノートの「② 本番」の「🎉」のボタンで、いつでも手で出せます。</p>
 </details>
 </div></div>
 <div class="kara-block" id="karaBlock">
@@ -7983,6 +8015,9 @@ window.addEventListener('storage',e=>{
     setlistTime:0,
     setlistSize:100,
     setlistHide:'',
+    setlistHead:'本日のお品書き',
+    setlistTheme:'',
+    setlistMax:10,
     apps:[],
     aud:null,
     slot:null,
@@ -8255,11 +8290,15 @@ function sanitize(v){
     {const d=v.deco&&typeof v.deco==='object'?v.deco:{};const R=(x,a,b,df)=>Number.isFinite(Number(x))?Math.max(a,Math.min(b,Math.round(Number(x)))):df;out.deco={n:[1,3,5,8,12].includes(d.n)?d.n:5,sec:[3,5,8].includes(d.sec)?d.sec:5,sing:d.sing!==false,msize:R(d.msize,30,300,100),mamt:['few','mid','many'].includes(d.mamt)?d.mamt:'mid',mx:R(d.mx,-300,300,0),my:R(d.my,-300,300,0),rsize:R(d.rsize,50,200,100)};
     // 0.10.15：草・ハートは、それぞれ数・大きさ・秒数を持つ（前の版の共通の値を初めの値に）
     {const r=d.r&&typeof d.r==='object'?d.r:{},RK=(m,dsec)=>{m=m&&typeof m==='object'?m:{};return {n:[1,3,5,8,12].includes(m.n)?m.n:out.deco.n,s:[50,75,100,130,160,200].includes(m.s)?m.s:([50,75,100,130,160,200].includes(out.deco.rsize)?out.deco.rsize:100),sec:[3,5,8,12].includes(m.sec)?m.sec:dsec}};out.deco.r={grass:RK(r.grass,5),heart:RK(r.heart,out.deco.sec)}}}
-    if(['off','now','list'].includes(v.setlistShow))out.setlistShow=v.setlistShow;
+    if(['off','now','list','menu'].includes(v.setlistShow))out.setlistShow=v.setlistShow;
     if(['tl','tr','bl','br'].includes(v.setlistPos))out.setlistPos=v.setlistPos;
     if([0,15,30,60,120].includes(v.setlistTime))out.setlistTime=v.setlistTime;
     out.setlistSize=Math.max(50,Math.min(200,Math.round(Number(v.setlistSize)||100)));
     out.setlistHide=S(v.setlistHide,16);
+    // 0.13.0：お品書き（見出し・枠のテーマ・出す曲の数）
+    out.setlistHead=typeof v.setlistHead==='string'?v.setlistHead.slice(0,40):'本日のお品書き';
+    out.setlistTheme=S(v.setlistTheme,80);
+    out.setlistMax=Math.max(3,Math.min(20,Math.round(Number(v.setlistMax)||10)));
     if(Array.isArray(v.apps))out.apps=v.apps.filter(a=>a&&/^[a-z0-9]{1,16}$/.test(a.id)&&(a.kind==='file'||(a.kind==='url'&&/^https?:\/\//.test(a.url)))).slice(0,12).map(a=>({id:a.id,kind:a.kind,name:S(a.name,40)||'アプリ',...(a.kind==='url'?{url:S(a.url,2000)}:{file:S(a.file,120),store:a.store!==false})}));
     out.apps.forEach((a,i)=>{const s=v.apps.find(x=>x&&x.id===a.id)||{};a.bridge=s.bridge!==false;a.bridgeMore=s.bridgeMore===true});
     out.appSel=out.apps.some(a=>a.id===v.appSel)?v.appSel:'';
@@ -8366,8 +8405,24 @@ function sanitize(v){
     if(['fade','cut'].includes(v.switchFx))out.switchFx=v.switchFx;
     if(['s','m','l'].includes(v.padSize))out.padSize=v.padSize;
     out.vrm=vrmClean(v.vrm);
+    out.live=liveClean(v.live);
     out.fmt=STATE_FMT;
     return out
+  }
+  // 0.13.0：流れるテロップ・YouTube の数字・大感謝の演出・お品書きの色（28-live.js）
+  function liveClean(v){
+    const LIVE_TICKER='コメントを閉じ、ご視聴に特化したお歌枠をお送りしております❄もしも応援いただける場合は、ぜひ「チャンネル登録」「高評価」を賜われますと幸せです🍀';
+    v=v&&typeof v==='object'?v:{};
+    const N=(x,lo,hi,d)=>{const n=Number(x);return Number.isFinite(n)?Math.round(Math.max(lo,Math.min(hi,n))):d},B=(x,d)=>typeof x==='boolean'?x:d,S=(x,n,d)=>typeof x==='string'?x.slice(0,n):d,P=(x,a,d)=>a.includes(x)?x:d,
+      hex=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x);
+    const L=v.look&&typeof v.look==='object'?v.look:{},T=v.ticker&&typeof v.ticker==='object'?v.ticker:{},St=v.stats&&typeof v.stats==='object'?v.stats:{},C=v.celeb&&typeof v.celeb==='object'?v.celeb:{};
+    return {
+      look:{color:P(L.color,['classic','theme','custom'],'classic'),colors:Array.isArray(L.colors)&&L.colors.length===5&&L.colors.every(hex)?L.colors.slice():['#e8c984','#fffdf7','#dfb4c3','#a9cfa7','#5e4a43']},
+      ticker:{on:B(T.on,false),text:S(T.text,1000,LIVE_TICKER),pos:P(T.pos,['top','bottom'],'bottom'),speed:N(T.speed,20,300,80),size:N(T.size,50,200,100)},
+      stats:{on:B(St.on,false),likes:B(St.likes,true),viewers:B(St.viewers,true),views:B(St.views,false),pos:P(St.pos,['tl','tr','bl','br'],'tr'),size:N(St.size,50,200,100)},
+      celeb:{auto:B(C.auto,true),cool:N(C.cool,0,600,60),likes:N(C.likes,0,100000,10),views:N(C.views,0,1000000,100),viewers:N(C.viewers,0,100000,0),
+        tLikes:S(C.tLikes,60,'高評価 {n} 突破！'),tViews:S(C.tViews,60,'視聴回数 {n} 回！'),tViewers:S(C.tViewers,60,'同時視聴 {n} 人！'),big:S(C.big,30,'大感謝！'),free:S(C.free,60,'ありがとうございます！'),size:N(C.size,50,200,100),sec:N(C.sec,2,10,5)}
+    }
   }
   // 3D の立ち絵（VRM）の設定（0.12.0）。3d.html だけが使うが、ほかのページで保存しても消えないよう、ここで点検する（31-vrm.js は 3d.html だけ）
   function vrmClean(v){
@@ -9819,12 +9874,19 @@ const SB={
   function renderSongOpts(){
     E('descHead').value=state.descHead;E('descEmpty').value=state.descEmpty;
     E('setlistShow').value=state.setlistShow;E('setlistPos').value=state.setlistPos;E('setlistTime').value=String(state.setlistTime);
-    E('setlistSize').value=state.setlistSize;E('setlistSizeVal').textContent=state.setlistSize+'%'
+    E('setlistSize').value=state.setlistSize;E('setlistSizeVal').textContent=state.setlistSize+'%';
+    const v=(id,x)=>{const i=E(id);if(i&&document.activeElement!==i)i.value=x};
+    v('setlistHead',state.setlistHead);v('setlistTheme',state.setlistTheme);v('setlistThemeLive',state.setlistTheme);
+    E('setlistMax').value=state.setlistMax;E('setlistMaxVal').textContent=state.setlistMax+'曲';
+    E('setlistMenuOpts').hidden=state.setlistShow!=='menu'
   }
   const refreshDescs=()=>{for(const [id,rec] of sessBoxes)if(rec.desc.open){const c=sessOf(id);if(c)descBuild(c,rec)}};
   E('descHead').oninput=e=>{state.descHead=e.target.value.slice(0,200);save();refreshDescs()};
   E('descEmpty').onchange=e=>{state.descEmpty=e.target.value;save();refreshDescs()};
-  E('setlistShow').onchange=e=>{state.setlistShow=e.target.value;state.setlistHide='';save()};
+  E('setlistShow').onchange=e=>{state.setlistShow=e.target.value;state.setlistHide='';save();renderSongOpts()};
+  E('setlistHead').oninput=e=>{state.setlistHead=e.target.value.slice(0,40);save()};
+  for(const id of ['setlistTheme','setlistThemeLive'])E(id).oninput=e=>{state.setlistTheme=e.target.value.slice(0,80);const o=E(id==='setlistTheme'?'setlistThemeLive':'setlistTheme');if(o)o.value=state.setlistTheme;save()};
+  E('setlistMax').oninput=e=>{state.setlistMax=Number(e.target.value)||10;E('setlistMaxVal').textContent=state.setlistMax+'曲';save()};
   E('setlistPos').onchange=e=>{state.setlistPos=e.target.value;save()};
   E('setlistTime').onchange=e=>{state.setlistTime=Number(e.target.value)||0;state.setlistHide='';save()};
   E('setlistSize').oninput=e=>{state.setlistSize=Math.max(50,Math.min(200,Number(e.target.value)||100));E('setlistSizeVal').textContent=state.setlistSize+'%';save()};
@@ -9834,6 +9896,7 @@ const SB={
   function slFit(s,maxW){if(g.measureText(s).width<=maxW)return s;let t=s;while(t.length>1&&g.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'}
   function drawSetlist(){
     const mode=state.setlistShow,ss=state.singSess;
+    if(mode==='menu'){drawSetlistMenu(ss);return}
     if(mode==='off'||!ss)return;
     const items=sessItems(ss.id);
     if(!items.length)return;
@@ -9848,11 +9911,64 @@ const SB={
     g.textBaseline='middle';g.textAlign='left';
     const lines=rows.map(r=>{g.font=sceneFontCss(r.size*k,r.t);const t=slFit((r.mark?'♪ ':'')+r.t,maxW);return {...r,t,w:g.measureText(t).width,h:r.size*k*1.45}});
     const w=Math.max(...lines.map(l=>l.w))+pad*2,h=lines.reduce((a,l)=>a+l.h,0)+pad*1.4;
-    const x=state.setlistPos.endsWith('l')?m:W-m-w,y=state.setlistPos.startsWith('t')?m:H-m-h;
+    const x=state.setlistPos.endsWith('l')?m:W-m-w,y=state.setlistPos.startsWith('t')?m+liveBand('top'):H-m-h-liveBand('bottom');
+    liveOcc[state.setlistPos]+=h+10*k;
     g.fillStyle='rgba(22,34,29,.66)';g.beginPath();g.roundRect(x,y,w,h,14*k);g.fill();
     g.strokeStyle='rgba(255,248,232,.35)';g.lineWidth=1;g.beginPath();g.roundRect(x+5*k,y+5*k,w-10*k,h-10*k,10*k);g.stroke();
     let yy=y+pad*.7;
     for(const l of lines){g.font=sceneFontCss(l.size*k,l.t);g.fillStyle=l.dim?'rgba(251,245,233,.72)':'#fbf5e9';g.fillText(l.t,x+pad,yy+l.h/2);yy+=l.h}
+    g.restore()
+  }
+
+  // 0.13.0：お品書き。いちばん上に見出し（本日のお品書き）、その下に枠のテーマの帯、その下にこれまでの曲が増えていく。
+  // 色は 28-live.js の livePal（スロットと同じ／着せ替え／自分で選ぶ）。曲が多いときは新しい曲から setlistMax 曲
+  function drawSetlistMenu(ss){
+    const items=ss?sessItems(ss.id):[],cur=items.length?(sbLast&&sbLast.sess===ss.id?sbLast:items.at(-1)):null,
+      head=state.setlistHead.trim(),theme=state.setlistTheme.trim();
+    if(!head&&!theme&&!items.length)return;
+    const P=livePal(),k=state.setlistSize/100*Math.min(W,H)/720,port=H>W,
+      w=Math.min(W-40*k,Math.max(300*k,(port?W*.78:W*.31)*state.setlistSize/100)),
+      fsH=21*k,fsT=24*k,fsR=21*k,fsA=15*k,pad=18*k,rowH=fsR*1.95,m=22*k;
+    g.save();g.textBaseline='middle';
+    // テーマは2行まで折り返す
+    let tl=[];
+    if(theme){g.font=sceneFontCss(fsT,theme);tl=wrapLines(theme,w-pad*2-28*k,2)}
+    const max=state.setlistMax,shown=items.slice(-max),more=items.length-shown.length;
+    const hHead=head?fsH*1.8+8*k:0,hTheme=tl.length?tl.length*fsT*1.4+16*k:0,hList=shown.length*rowH+(more?fsA*1.8:0)+(shown.length?8*k:0);
+    const h=14*k+pad*.8+hHead+hTheme+hList+pad*.7,pos=state.setlistPos;
+    const x=pos.endsWith('l')?m:W-m-w,y=pos.startsWith('t')?m+liveBand('top'):H-m-h-liveBand('bottom');
+    const b=liveBox(x,y,w,h,k,P);
+    let yy=b.iy+pad*.8;
+    if(head){
+      g.font=sceneFontCss(fsH,head);g.textAlign='center';
+      const bw=Math.min(b.iw-40*k,g.measureText(head).width+40*k),bh=fsH*1.8;
+      g.fillStyle=P.badge;g.strokeStyle=P.badgeL;g.lineWidth=1.5*k;g.beginPath();g.roundRect(x+(w-bw)/2,yy,bw,bh,bh/2);g.fill();g.stroke();
+      g.fillStyle=P.text;g.fillText(liveFit(head,bw-24*k),x+w/2,yy+bh/2);yy+=bh+8*k
+    }
+    if(tl.length){
+      const th=tl.length*fsT*1.4+8*k,tx=b.ix+12*k,tw=b.iw-24*k;
+      g.fillStyle=P.accIn;g.strokeStyle=P.acc;g.lineWidth=2.5*k;g.beginPath();g.roundRect(tx,yy,tw,th,14*k);g.fill();g.stroke();
+      g.font=sceneFontCss(fsT,theme);g.fillStyle=P.text;g.textAlign='center';
+      tl.forEach((l,i)=>g.fillText(l,x+w/2,yy+4*k+fsT*1.4*(i+.5),tw-16*k));yy+=th+8*k
+    }
+    if(more){g.font=sceneFontCss(fsA,'ほか');g.fillStyle=P.sub;g.textAlign='center';g.fillText('（これより前に '+more+' 曲）',x+w/2,yy+fsA*.9);yy+=fsA*1.8}
+    shown.forEach((it,i)=>{
+      const no=items.length-shown.length+i+1,on=it===cur,rx=b.ix+10*k,rw=b.iw-20*k;
+      if(on){g.fillStyle=P.accIn;g.beginPath();g.roundRect(rx,yy+2*k,rw,rowH-4*k,10*k);g.fill()}
+      // 番号の丸
+      const cr=fsR*.72,cx=rx+cr+6*k,cy=yy+rowH/2;
+      g.fillStyle=on?P.acc:P.badge;g.beginPath();g.arc(cx,cy,cr,0,Math.PI*2);g.fill();
+      g.font=sceneFontCss(fsR*.72,String(no));g.fillStyle=P.text;g.textAlign='center';g.fillText(String(no),cx,cy+.5*k);
+      // 曲名 ／ アーティスト（小さく）
+      const tx=cx+cr+10*k,maxT=rx+rw-tx-8*k,mark=on?'♪ ':'';
+      g.textAlign='left';g.font=sceneFontCss(fsR,it.title);
+      const t=liveFit(mark+it.title,maxT);g.fillStyle=P.text;g.fillText(t,tx,cy);
+      const tw=g.measureText(t).width;
+      if(it.artist&&tw<maxT-30*k){g.font=sceneFontCss(fsA,it.artist);g.fillStyle=P.sub;g.fillText(liveFit('／'+it.artist,maxT-tw-6*k),tx+tw+6*k,cy+1*k)}
+      if(i<shown.length-1&&!on&&shown[i+1]!==cur){g.strokeStyle=P.badgeL;g.lineWidth=1*k;g.setLineDash([3*k,4*k]);g.beginPath();g.moveTo(tx,yy+rowH);g.lineTo(rx+rw-8*k,yy+rowH);g.stroke();g.setLineDash([])}
+      yy+=rowH
+    });
+    liveOcc[pos]+=h+10*k;
     g.restore()
   }
 
@@ -14784,6 +14900,257 @@ const MANPU={sweat:{name:'汗',img:'deco-sweat'},spark:{name:'きらめき（笑
     });
   }
 
+const LIVE_CLASSIC=['#e8c984','#fffdf7','#dfb4c3','#a9cfa7','#5e4a43'],
+    YT_LS='otonoha-yt-v1',YT_LV='otonoha-yt-level-v1';
+  const liveOcc={tl:0,tr:0,bl:0,br:0};
+  function liveCfg(){return state.live||(state.live=liveClean(null))}
+  function liveHex(h){const n=parseInt(String(h).slice(1),16);return [n>>16&255,n>>8&255,n&255]}
+  function liveMix(a,b,t){const x=liveHex(a),y=liveHex(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+  function liveLum(h){const [r,g,b]=liveHex(h);return (r*.299+g*.587+b*.114)/255}
+  function livePal(){
+    const L=liveCfg().look;let base=LIVE_CLASSIC;
+    if(L.color==='custom')base=L.colors;
+    else if(L.color==='theme'&&typeof look!=='undefined'){
+      const inner=look.paper||'#fffdf7',frame=look.accent||'#234c40',deco=look.decor||'#a47c42';
+      base=[frame,inner,liveMix(frame,inner,.35),deco,liveLum(inner)>.35?liveMix(frame,'#000000',.35):liveMix(look.accent||'#ffffff','#ffffff',.6)]
+    }
+    const [frame,inner,acc,deco,text]=base;
+    return {frame,in0:inner,in1:liveMix(inner,frame,.07),acc,accIn:liveMix(acc,inner,.72),deco,decoL:liveMix(deco,'#000000',.2),badge:liveMix(deco,inner,.78),badgeL:liveMix(deco,inner,.35),text,sub:liveMix(text,inner,.38)}
+  }
+  // 筐体（外枠・内側・四隅の鋲）。スロットと同じ作り
+  function liveBox(x,y,w,h,k,P,studs=true){
+    const r=Math.min(26*k,h/2.2);
+    g.fillStyle='rgba(60,40,30,.16)';g.beginPath();g.roundRect(x+5*k,y+6*k,w,h,r);g.fill();
+    g.fillStyle=P.frame;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();
+    const ix=x+7*k,iy=y+7*k,iw=w-14*k,ih=h-14*k,gr=g.createLinearGradient(0,iy,0,iy+ih);
+    gr.addColorStop(0,P.in0);gr.addColorStop(1,P.in1);
+    g.fillStyle=gr;g.beginPath();g.roundRect(ix,iy,iw,ih,Math.max(4,r-7*k));g.fill();
+    if(studs&&ih>40*k)for(const [cx,cy] of [[ix+14*k,iy+14*k],[ix+iw-14*k,iy+14*k],[ix+14*k,iy+ih-14*k],[ix+iw-14*k,iy+ih-14*k]]){
+      g.fillStyle=P.deco;g.strokeStyle=P.decoL;g.lineWidth=1.5*k;g.beginPath();g.arc(cx,cy,7*k,0,Math.PI*2);g.fill();g.stroke();
+      g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(cx-2*k,cy-2*k,2.3*k,0,Math.PI*2);g.fill()
+    }
+    return {ix,iy,iw,ih}
+  }
+  function liveFit(s,maxW){if(g.measureText(s).width<=maxW)return s;let t=s;while(t.length>1&&g.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'}
+
+  // ---- 流れるテロップ
+  function liveTickerH(){const t=liveCfg().ticker;return t.on&&t.text.trim()?Math.round(50*Math.min(W,H)/720*t.size/100):0}
+  function liveBand(side){const t=liveCfg().ticker;return t.pos===side?liveTickerH():0}
+  function drawTicker(now){
+    const t=liveCfg().ticker,h=liveTickerH();
+    if(!h)return;
+    const P=livePal(),k=h/50,y=t.pos==='top'?0:H-h,txt=t.text.split(/\n+/).map(x=>x.trim()).filter(Boolean).join('　　　　');
+    g.save();
+    g.fillStyle=P.frame;g.fillRect(0,y,W,h);
+    const iy=y+5*k,ih=h-10*k;
+    g.fillStyle=P.in0;g.fillRect(0,iy,W,ih);
+    g.fillStyle=P.deco;g.fillRect(0,t.pos==='top'?y+h-3*k:y,W,3*k);
+    g.beginPath();g.rect(0,iy,W,ih);g.clip();
+    g.font=sceneFontCss(24*k,txt);g.textBaseline='middle';g.textAlign='left';g.fillStyle=P.text;
+    const tw=g.measureText(txt).width,gap=Math.max(W*.2,160*k),span=tw+gap,off=(now/1000*t.speed*k)%span;
+    for(let x=W-off;x<W;x+=span){if(x+tw>0)g.fillText(txt,x,iy+ih/2)}
+    for(let x=W-off-span;x+tw>0;x-=span)g.fillText(txt,x,iy+ih/2);
+    g.restore()
+  }
+
+  // ---- YouTube の数字
+  const YT={timer:0,on:false,busy:false,last:null,err:'',vid:'',pend:null,lastAuto:0,n:0};
+  function ytConn(){try{const o=JSON.parse(localStorage.getItem(YT_LS)||'{}');return {key:String(o.key||''),url:String(o.url||''),every:[15,30,60,120].includes(o.every)?o.every:30}}catch(_){return {key:'',url:'',every:30}}}
+  function ytConnSet(o){try{localStorage.setItem(YT_LS,JSON.stringify(o))}catch(_){}}
+  function ytVid(u){
+    u=String(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;
+    const m=u.match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/);return m?m[1]:''
+  }
+  function ytLevels(){try{return JSON.parse(localStorage.getItem(YT_LV)||'{}')||{}}catch(_){return {}}}
+  function ytLevelsSet(o){try{const ks=Object.keys(o);for(const k of ks.slice(0,Math.max(0,ks.length-8)))delete o[k];localStorage.setItem(YT_LV,JSON.stringify(o))}catch(_){}}
+  async function ytPoll(){
+    if(YT.busy)return;
+    const c=ytConn(),vid=ytVid(c.url);
+    if(!c.key||!vid){YT.err='API キーと配信の URL を入れてください';renderYt();return}
+    YT.busy=true;YT.vid=vid;
+    try{
+      const u='https://www.googleapis.com/youtube/v3/videos?part=statistics,liveStreamingDetails&id='+encodeURIComponent(vid)+'&key='+encodeURIComponent(c.key)+'&fields=items(statistics(viewCount,likeCount),liveStreamingDetails(concurrentViewers,actualStartTime,actualEndTime))';
+      const r=await fetch(u),j=await r.json().catch(()=>null);
+      if(!r.ok){
+        const why=j&&j.error&&(j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason||j.error.status)||'',msg=j&&j.error&&j.error.message||'';
+        throw Error(/quota/i.test(why)?'今日の読み取りの上限に達しました（日本時間の夕方、太平洋時間の0時に戻ります）':/keyInvalid|API_KEY_INVALID/i.test(why+msg)?'API キーが正しくありません':/accessNotConfigured|SERVICE_DISABLED/i.test(why+msg)?'この API キーのプロジェクトで「YouTube Data API v3」が有効になっていません':/referer|blocked/i.test(why+msg)?'API キーの制限で、このページからは使えません（キーの「ウェブサイトの制限」をご確認ください）':'読み取れませんでした（'+r.status+' '+(why||msg)+'）')
+      }
+      const it=j&&j.items&&j.items[0];
+      if(!it)throw Error('その URL の動画が見つかりません（限定公開・非公開・削除、または URL の写し間違いかもしれません）');
+      const num=x=>x==null||x===''?null:Number(x),st=it.statistics||{},ls=it.liveStreamingDetails||null;
+      YT.last={likes:num(st.likeCount),views:num(st.viewCount),viewers:ls?num(ls.concurrentViewers):null,live:!!(ls&&ls.actualStartTime&&!ls.actualEndTime),at:Date.now()};
+      YT.err='';YT.n++;
+      ytMilestones()
+    }catch(e){YT.err=String(e&&e.message||e)}
+    finally{YT.busy=false;renderYt()}
+  }
+  function ytStart(){
+    const c=ytConn();
+    if(!c.key||!ytVid(c.url)){YT.err=!c.key?'API キーを入れてください':'配信（動画）の URL を入れてください';renderYt();return}
+    ytStop(true);YT.on=true;YT.last=null;ytPoll();
+    YT.timer=setInterval(ytPoll,c.every*1000);renderYt()
+  }
+  function ytStop(quiet){clearInterval(YT.timer);YT.timer=0;YT.on=false;if(!quiet)renderYt()}
+  // 区切りを超えたか（いちばん大きかった区切りより上だけ）
+  function ytMilestones(){
+    const c=liveCfg().celeb,L=YT.last,lv=ytLevels(),mine=lv[YT.vid]||(lv[YT.vid]={});
+    let best=null;
+    for(const [kind,step,tpl] of [['likes',c.likes,c.tLikes],['views',c.views,c.tViews],['viewers',c.viewers,c.tViewers]]){
+      const n=L[kind];if(!step||n==null||!Number.isFinite(n))continue;
+      const lvl=Math.floor(n/step);
+      if(mine[kind]==null){mine[kind]=lvl;continue}
+      if(lvl>mine[kind]){mine[kind]=lvl;if(lvl>0&&(!best||kind==='likes'))best={kind,text:tpl.replace(/\{n\}/g,(lvl*step).toLocaleString('ja-JP'))}}
+    }
+    ytLevelsSet(lv);
+    if(best&&c.auto){YT.pend=best;livePendCheck()}
+  }
+  function livePendCheck(){
+    if(!YT.pend)return;
+    const now=Date.now();
+    if(YT.lastAuto&&now<YT.lastAuto+liveCfg().celeb.cool*1000)return;
+    celebrate(YT.pend.text,YT.pend.kind);YT.pend=null;YT.lastAuto=now
+  }
+  setInterval(livePendCheck,1000);
+  function ytNumText(){
+    const L=YT.last;if(!L)return '';
+    const f=n=>n==null?'—':n.toLocaleString('ja-JP');
+    return '高評価 '+f(L.likes)+'　同時視聴者 '+(L.live?f(L.viewers):'—')+'　視聴回数 '+f(L.views)
+  }
+  function renderYt(){
+    const info=E('ytInfo'),q=E('ytQuick');
+    const t=YT.err?YT.err:YT.on?(YT.last?ytNumText()+'（'+new Date(YT.last.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'に読み取り'+(YT.last.live?'':'・ライブ配信中ではありません')+'）':'読み取っています…'):'';
+    if(info)info.textContent=t||(ytConn().key?'API キーは入っています。「読み取りを始める」で始まります。':'');
+    if(q)q.textContent=YT.on||YT.err?(YT.err?'YouTube：'+YT.err:'YouTube：'+(YT.last?ytNumText():'読み取っています…')):''
+  }
+
+  function drawStats(){
+    const s=liveCfg().stats,L=YT.last;
+    if(!s.on||!L)return;
+    const f=n=>n==null?'—':n.toLocaleString('ja-JP'),parts=[];
+    if(s.likes)parts.push(['高評価',f(L.likes)]);
+    if(s.viewers)parts.push(['同時視聴',L.live?f(L.viewers):'—']);
+    if(s.views)parts.push(['視聴回数',f(L.views)]);
+    if(!parts.length)return;
+    const P=livePal(),k=Math.min(W,H)/720*s.size/100,fs=20*k,fl=14*k,pad=16*k,gapX=18*k;
+    g.save();g.textBaseline='middle';
+    const ws=parts.map(([a,b])=>{g.font=sceneFontCss(fl,a);const wa=g.measureText(a).width;g.font=sceneFontCss(fs,b);return Math.max(wa,g.measureText(b).width)});
+    const w=ws.reduce((a,b)=>a+b,0)+gapX*(parts.length-1)+pad*2+14*k,h=fs*1.25+fl*1.3+pad*1.3+14*k,m=24*k,pos=s.pos;
+    const x=pos.endsWith('l')?m:W-m-w,top=pos.startsWith('t'),y=top?m+liveBand('top')+liveOcc[pos]:H-m-h-liveBand('bottom')-liveOcc[pos];
+    const b=liveBox(x,y,w,h,k,P,false);
+    let xx=b.ix+pad;
+    parts.forEach(([a,v],i)=>{
+      const cw=ws[i];g.textAlign='center';
+      g.font=sceneFontCss(fl,a);g.fillStyle=P.sub;g.fillText(a,xx+cw/2,b.iy+pad*.55+fl*.65);
+      g.font=sceneFontCss(fs,v);g.fillStyle=P.text;g.fillText(v,xx+cw/2,b.iy+pad*.55+fl*1.3+fs*.62);
+      if(i<parts.length-1){g.fillStyle=P.badgeL;g.fillRect(xx+cw+gapX/2-k*.75,b.iy+pad*.5,1.5*k,b.ih-pad)}
+      xx+=cw+gapX
+    });
+    liveOcc[pos]+=h+10*k;
+    g.restore()
+  }
+
+  // ---- 大感謝の演出（いちどに1つ。手で押したものは次に出す）
+  const CEL={q:[],cur:null};
+  function celebrate(text,kind){
+    CEL.q.push({text:String(text||'').slice(0,80),kind:kind||'free'});
+    if(CEL.q.length>5)CEL.q.splice(0,CEL.q.length-5)
+  }
+  function drawCeleb(now){
+    if(!CEL.cur&&CEL.q.length){
+      const c=CEL.q.shift(),P=livePal(),cols=[P.acc,P.deco,P.frame,P.badgeL];
+      c.at=now;c.bits=Array.from({length:70},(_,i)=>({x:Math.random(),d:Math.random()*.25,v:.35+Math.random()*.45,sw:(Math.random()-.5)*.08,ph:Math.random()*6.3,r:Math.random()*6.3,vr:(Math.random()-.5)*8,c:cols[i%cols.length],s:.6+Math.random()*.8}));
+      CEL.cur=c
+    }
+    const c=CEL.cur;if(!c)return;
+    const C=liveCfg().celeb,dur=C.sec*1000,t=(now-c.at)/dur;
+    if(t>=1){CEL.cur=null;return}
+    const P=livePal(),k=Math.min(W,H)/720*C.size/100,tt=(now-c.at)/1000;
+    g.save();
+    // 紙吹雪（上から降る）
+    for(const b of c.bits){
+      const life=tt-b.d*C.sec;if(life<0)continue;
+      const y=-20*k+life*b.v*H*.6,x=(b.x+Math.sin(b.ph+life*2.2)*b.sw)*W;
+      if(y>H+20*k)continue;
+      g.save();g.translate(x,y);g.rotate(b.r+life*b.vr);g.fillStyle=b.c;g.fillRect(-6*k*b.s,-3.5*k*b.s,12*k*b.s,7*k*b.s);g.restore()
+    }
+    // 札（はじめにぽんと大きくなり、終わりに薄くなる）
+    const pop=t<.1?(()=>{const u=t/.1;return 1+1.70158*Math.pow(u-1,3)+1.70158*.7*Math.pow(u-1,2)})():1,
+      alpha=t>.85?Math.max(0,(1-t)/.15):1;
+    const big=C.big.trim(),fsB=64*k,fsS=30*k;
+    g.textAlign='center';g.textBaseline='middle';
+    g.font=sceneFontCss(fsB,big||'大感謝');const wb=big?g.measureText(big).width:0;
+    g.font=sceneFontCss(fsS,c.text);const ws=c.text?Math.min(W*.8,g.measureText(c.text).width):0;
+    const w=Math.min(W*.9,Math.max(wb,ws)+90*k),h=(big?fsB*1.35:0)+(c.text?fsS*1.6:0)+60*k,cx=W/2,cy=H*.36;
+    g.globalAlpha=alpha;g.translate(cx,cy);g.scale(pop,pop);
+    const b=liveBox(-w/2,-h/2,w,h,k,P);
+    let y=b.iy+24*k;
+    if(big){g.font=sceneFontCss(fsB,big);g.lineWidth=8*k;g.strokeStyle=P.in0;g.lineJoin='round';g.strokeText(big,0,y+fsB*.62,w-60*k);g.fillStyle=P.acc===P.in0?P.text:liveMix(P.acc,P.text,.45);g.fillText(big,0,y+fsB*.62,w-60*k);y+=fsB*1.35}
+    if(c.text){g.font=sceneFontCss(fsS,c.text);g.fillStyle=P.text;g.fillText(c.text,0,y+fsS*.7,w-60*k)}
+    g.restore()
+  }
+
+  // ---- 毎フレーム（drawSetlist の後）
+  function drawLive(now){
+    drawTicker(now);
+    drawStats();
+    drawCeleb(now);
+    liveOcc.tl=liveOcc.tr=liveOcc.bl=liveOcc.br=0
+  }
+
+  // ---- 設定の画面
+  function renderLive(){
+    if(!E('tickerOn'))return;
+    const L=liveCfg(),t=L.ticker,s=L.stats,c=L.celeb,yc=ytConn();
+    const put=(id,v)=>{const i=E(id);if(i&&document.activeElement!==i)i.value=v},chk=(id,v)=>{const i=E(id);if(i)i.checked=v},out=(id,v)=>{const o=E(id);if(o)o.textContent=v};
+    chk('tickerOn',t.on);put('tickerText',t.text);put('tickerPos',t.pos);put('tickerSpeed',t.speed);out('tickerSpeedVal',t.speed+'');put('tickerSize',t.size);out('tickerSizeVal',t.size+'%');
+    const q=E('tickerQuick');q.setAttribute('aria-pressed',String(t.on));q.textContent='流れるテロップ：'+(t.on?'オン':'オフ');q.classList.toggle('on',t.on);
+    put('liveColor',L.look.color);E('liveColors').hidden=L.look.color!=='custom';L.look.colors.forEach((v,i)=>put('liveC'+i,v));
+    chk('statsOn',s.on);chk('statsLikes',s.likes);chk('statsViewers',s.viewers);chk('statsViews',s.views);put('statsPos',s.pos);put('statsSize',s.size);out('statsSizeVal',s.size+'%');
+    chk('celebAuto',c.auto);put('celebStepLikes',c.likes);put('celebStepViews',c.views);put('celebStepViewers',c.viewers);
+    put('celebCool',c.cool);out('celebCoolVal',c.cool+'秒');put('celebSec',c.sec);out('celebSecVal',c.sec+'秒');put('celebSize',c.size);out('celebSizeVal',c.size+'%');
+    put('celebBig',c.big);put('celebFreeText',c.free);put('celebTLikes',c.tLikes);put('celebTViews',c.tViews);put('celebTViewers',c.tViewers);
+    put('ytKey',yc.key);put('ytUrl',yc.url);put('ytEvery',String(yc.every));
+    renderYt()
+  }
+  if(E('tickerOn')){
+    const L=()=>liveCfg();
+    E('tickerOn').onchange=e=>{L().ticker.on=e.target.checked;save();renderLive()};
+    E('tickerQuick').onclick=()=>{L().ticker.on=!L().ticker.on;save();renderLive()};
+    E('tickerText').oninput=e=>{L().ticker.text=e.target.value.slice(0,1000);save()};
+    E('tickerPos').onchange=e=>{L().ticker.pos=e.target.value==='top'?'top':'bottom';save()};
+    for(const [id,k,o,u] of [['tickerSpeed','speed','tickerSpeedVal',''],['tickerSize','size','tickerSizeVal','%']])E(id).oninput=e=>{L().ticker[k]=Number(e.target.value);E(o).textContent=e.target.value+u;save()};
+    E('liveColor').onchange=e=>{L().look.color=e.target.value;save();renderLive()};
+    for(let i=0;i<5;i++)E('liveC'+i).oninput=e=>{L().look.colors[i]=e.target.value;save()};
+    for(const [id,k] of [['statsOn','on'],['statsLikes','likes'],['statsViewers','viewers'],['statsViews','views']])E(id).onchange=e=>{L().stats[k]=e.target.checked;save()};
+    E('statsPos').onchange=e=>{L().stats.pos=e.target.value;save()};
+    E('statsSize').oninput=e=>{L().stats.size=Number(e.target.value);E('statsSizeVal').textContent=e.target.value+'%';save()};
+    E('celebAuto').onchange=e=>{L().celeb.auto=e.target.checked;save()};
+    for(const [id,k,max] of [['celebStepLikes','likes',100000],['celebStepViews','views',1000000],['celebStepViewers','viewers',100000]])E(id).onchange=e=>{L().celeb[k]=Math.max(0,Math.min(max,Math.round(Number(e.target.value)||0)));e.target.value=L().celeb[k];save()};
+    for(const [id,k,o] of [['celebCool','cool','celebCoolVal'],['celebSec','sec','celebSecVal']])E(id).oninput=e=>{L().celeb[k]=Number(e.target.value);E(o).textContent=e.target.value+'秒';save()};
+    E('celebSize').oninput=e=>{L().celeb.size=Number(e.target.value);E('celebSizeVal').textContent=e.target.value+'%';save()};
+    for(const [id,k,n] of [['celebBig','big',30],['celebFreeText','free',60],['celebTLikes','tLikes',60],['celebTViews','tViews',60],['celebTViewers','tViewers',60]])E(id).oninput=e=>{L().celeb[k]=e.target.value.slice(0,n);save()};
+    // 手で出す（数字が読めていればその数、なければ数を入れない文）
+    const manual=(kind)=>{
+      const c=L().celeb,n=YT.last&&YT.last[kind];
+      const tpl=kind==='likes'?c.tLikes:c.tViews;
+      celebrate(n!=null&&Number.isFinite(n)?tpl.replace(/\{n\}/g,n.toLocaleString('ja-JP')):kind==='likes'?'高評価ありがとうございます！':'ご視聴ありがとうございます！',kind)
+    };
+    E('celebLikes').onclick=()=>manual('likes');
+    E('celebViews').onclick=()=>manual('views');
+    E('celebFree').onclick=()=>celebrate(L().celeb.free,'free');
+    // YouTube のつなぎ先
+    const conn=()=>({key:E('ytKey').value.trim(),url:E('ytUrl').value.trim(),every:Number(E('ytEvery').value)||30});
+    E('ytKey').onchange=E('ytUrl').onchange=E('ytEvery').onchange=()=>{ytConnSet(conn());if(YT.on)ytStart();else renderYt()};
+    E('ytStart').onclick=()=>{ytConnSet(conn());ytStart()};
+    E('ytStop').onclick=()=>{ytStop();YT.err='';renderYt()};
+    E('ytForget').onclick=e=>armed(e.currentTarget,'もう一度押すと消す',()=>{ytStop();try{localStorage.removeItem(YT_LS)}catch(_){}YT.err='';YT.last=null;E('ytKey').value='';E('ytUrl').value='';renderYt()});
+    window.addEventListener('pagehide',()=>ytStop(true));
+    renderLive()
+  }
+  // 試験・確かめ用（見るだけ）
+  window.__otonohaLive={yt:()=>({on:YT.on,last:YT.last,err:YT.err,pend:YT.pend,n:YT.n}),cel:()=>({cur:CEL.cur&&CEL.cur.text,q:CEL.q.map(x=>x.text)}),
+    ticker:()=>liveTickerH(),occ:()=>({...liveOcc})};
+
 const autumnPics={leaf:[],nut:[],snow:[]},
     autumnIdx=(p,kind)=>kind==='leaf'?(p.i+Math.floor(p.i/5))%5:Math.floor(p.i/5)%5,
     SNOW_CRYSTAL=[0,3,4,5,6,7,8,9],SNOW_SPARK=[1,2],
@@ -16569,7 +16936,7 @@ let frameToken=0,
     }else appLayerEmpty=true;
     drawSceneImage(now);
     effects(dt,now,'front');
-    if(scene==='live'){caption();drawPlays(now);drawTelops(now);drawDeco(now);drawSetlist()}else sceneCaption();
+    if(scene==='live'){caption();drawPlays(now);drawTelops(now);drawDeco(now);drawSetlist();drawLive(now)}else sceneCaption();
     drawAudience(now);
     if(outputWindow&&!outputWindow.closed&&outContext){
       try{
@@ -18809,7 +19176,7 @@ applyPerf();
         typeof renderBgList==='function'&&renderBgList,typeof renderCharUI==='function'&&renderCharUI,
         typeof renderSongs==='function'&&renderSongs,typeof renderDeckSet==='function'&&renderDeckSet,
         typeof renderTelop==='function'&&renderTelop,typeof renderTopics==='function'&&renderTopics,
-        typeof renderPlays==='function'&&renderPlays,typeof renderKk==='function'&&renderKk])
+        typeof renderPlays==='function'&&renderPlays,typeof renderKk==='function'&&renderKk,typeof renderLive==='function'&&renderLive])
         if(typeof f==='function')try{f()}catch(_){}
     }finally{stateAdopting=false}
     // 別のページで増えたマスコット・キャラクターの画像を読み込む
