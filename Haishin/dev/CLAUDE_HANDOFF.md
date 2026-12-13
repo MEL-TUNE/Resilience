@@ -617,3 +617,17 @@
 - 19s-sheet-edit.js の sxPlanSong：足す音源と同じ名前の音源、またはアーティスト空の曲に付いた同じ動画が別の曲にあれば、kind:'srcset' f={s:sk,(kk)} で移す（sxSyncSrc が曲リスト側も移す）。sk の印がある曲がシートにないときは kind:'gone' を返し、sxAutoPush はお知らせして書かない。
 - シートの手直し（2026-12-09、控え「控え 2026/12/09 曲／音源（Umareru Negai を直す前）」を隠しタブで作成）：音源 321 行目の曲を本当の曲へ、キーの区分を女性キーに。曲タブの動画タイトルの行（56行目）を削除。オトノハの曲リストに残った動画タイトルの曲は、作者が「削除」で消す。
 - テスト：t0138（gas/mock6u.js、8794番）。前の版では 6件が落ちることを確認済み。
+
+## 2026-12-13 追記（STUDIO 0.12.0：3D の立ち絵・VRM、3d.html）
+
+- 作者の依頼：VRM（3D）をオトノハで動かしたい。システムが重くなるなら 3d.html のように分ける。SNS の比率でも撮りたい。いずれ OBS の歌枠でも。VRoid の衣装（購入したクリスマス衣装など）で着替えたい。カメラの顔認識は最初から欲しい（重ければ口パク）。配信と収録の両方。作者の VRM は VRoid で依頼したもの（表情の度合いは調整済み、権利はクリア済み、と作者）。
+- 形：build.py に '3d.html'（全部入り＋ONLY_3D の js/visual/31-vrm.js、<head> に HEAD_3D の importmap）。ほかの3ページは 31-vrm.js を外す。HTML の 3D の欄は data-only="3d"（base.css で 3d 以外では隠す）。theme.js の LOOK_ROOM_OF_TARGET に '3d'（人形座）。
+- 部品：Haishin/vendor/three（r186：three.module.js・three.core.js・addons の GLTFLoader・BufferGeometryUtils・SkeletonUtils）、Haishin/vendor/three-vrm（3.6.1 の three-vrm.module.min.js）。どちらも MIT、中身は変えていない（vendor/README.md）。顔の読み取りは MediaPipe Tasks Vision 0.10.35（jsdelivr）と face_landmarker.task（storage.googleapis.com）を使うときに読む。1.x の README には「API の利用状況を Google に送る・利用者の同意は開発者の責任」とあり、0.10.35 の README には記載がない（送らないことは確かめていない）。版を上げるときは、この点を作者に伝えること。
+- 描き方：drawAvatar の頭で vrmFrame(now,talking,blink)。WebGL（alpha・premultiplied、antialias なし）に W:H の比で描き（細かさ 50/75/100%）、g.drawImage(cv,0,0,W,H)。読み込み中は何も描かず、読めなかったときは false を返していつもの立ち絵。avHead は頭のてっぺんと足もとを射影して入れる（漫符が使う）。
+- 位置：カメラは固定（視野角 20°、距離 4）。state.vrm.pos[向き]={x,y,size,turn}（x：横幅の％、y：足もとの高さ＝画面の高さの％、size：全身が画面の 0.9 に入る大きさを 100）。はじめは「腰から上」。プリセットは高さで合わせ、縦長では横幅（身長×0.5）にも収める。
+- 姿勢：正規化した骨（getNormalizedBoneNode）に spine・chest・neck・head・腕（下ろす角度 state.vrm.arm）。VRM 0.x は rotateVRM0 し、x と z の符号を反対に（three-vrm-animation と同じ）。更新は VRM.update を分けて呼ぶ（揺れものは state.vrm.spring のときだけ）。
+- 顔：detectForVideo（決めた回数ごと）。変換行列を YXZ のオイラー角に。鏡（cam.mirror）のとき yaw・roll の符号、左右の目、目線の左右を入れ替える。上下が逆なら cam.flipV。正面は cam.zero を引く。blendshape → blinkLeft/Right（eyeLink：差が 0.35 未満なら平均）、aa・ih・ou・ee・oh（jawOpen・mouthFunnel・mouthPucker・mouthSmile・mouthStretch から）。口は cam.mouth（both のときは、声の大きさ×0.8 が カメラの「あ＋お」より大きければマイクの口パク）。顔が 0.7 秒見えなければ、正面の小さな揺れとまばたき（いつもの blink）に戻る。
+- カメラの映像は、読み取りのために body の隅に 2px・ほぼ透明で置く（display:none や閉じた details の中だと、ブラウザが絵を進めないことがあるため）。「カメラの映像をここに小さく出す」のときだけ右下に出す（反転しない）。
+- 設定：state.vrm（01-sanitize.js の vrmClean。全ページの sanitize が通すので、index.html で保存しても消えない。tests/checks.cjs の取り出す関数に vrmClean を足した）。VRM の実体は IndexedDB の assets 'vrm:<id>'。.live には入らない。モデルごとに meta（名前・作者・VRM の版・利用条件の短い言葉）を控える。
+- テスト：t0139（pixiv の見本 VRM1_Constraint_Twist_Sample.vrm を tests の vrm/ に。swiftshader の WebGL。顔の読み取りは window.__vrmFakeFace でまねる。26件）。run.sh は 3d.html と ../vendor を srv へ写す。
+- 未確認：作者の VRM（VRoid、VRM 0.x か 1.0 か）での見た目と腕・頭の向き（VRM 0.x の見本がなく、0.x の符号は three-vrm の扱いに合わせただけ）、本物のカメラ・MediaPipe での向きの符号・左右の目の対応、低スペック機・OBS での重さと見え方、Android・iPhone での WebGL と読み取り。

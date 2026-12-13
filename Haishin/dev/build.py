@@ -22,6 +22,10 @@ def read_one(p):
 # 外したファイルのうち、ほかのファイルから呼ばれる関数・値だけ、何もしない代わり（stub）を置く。
 # 保存データを点検する関数（sanitize から呼ぶもの）は外さない（外すと、そのページで保存したときにデータが消えるため）。
 NOOP = lambda names: '\n'.join('function %s(){}' % n for n in names)
+# 3d.html だけに入れるファイル（ほかのページでは外す）。3D の立ち絵（VRM）
+ONLY_3D = ['js/visual/31-vrm.js']
+# 3d.html の <head> に足すもの。three.js と three-vrm は Haishin/vendor/ の写しを読む（ページと同じ場所から）
+HEAD_3D = '''<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/","@pixiv/three-vrm":"./vendor/three-vrm/three-vrm.module.min.js"}}</script>'''
 TARGETS = {
     'index.html': None,
     'obs.html': {
@@ -39,12 +43,16 @@ TARGETS = {
         'stub_visual': NOOP(['audClear', 'audEvent', 'audShow', 'drawAudience', 'renderAud', 'renderVoiceRec',
                              'renderKara', 'drawSetlist', 'renderSongs', 'sing', 'renderKk']) + '\nconst audOn=[];',
     },
+    # 3d.html：index.html と同じ全部入りに、3D の立ち絵（VRM）を足したもの。配信・収録の両方に使う
+    '3d.html': {'exclude': [], 'stub_audio': '', 'stub_visual': '', 'only3d': True},
 }
 
 def read_js(rel, target=None):
     p = SOURCE / rel
     if rel.endswith('/'):
         ex = set(target['exclude']) if target else set()
+        if not (target and target.get('only3d')):
+            ex |= set(ONLY_3D)
         files = [x for x in sorted(p.iterdir()) if x.suffix == '.js' and (rel + x.name) not in ex]
         code = '\n'.join(read_one(x) for x in files)
         if target:
@@ -68,7 +76,9 @@ def build_one(name, target):
     if target:
         t = name.split('.')[0]
         text = text.replace('<script>\n', '<script>\nconst OTONOHA_BUILD_TARGET=%r;\n' % t, 1)
-        title = {'obs': '配信（OBS）', 'rec': '収録'}[t]
+        title = {'obs': '配信（OBS）', 'rec': '収録', '3d': '3D（VRM）'}[t]
+        if target.get('only3d'):
+            text = text.replace('</head>', HEAD_3D + '\n</head>', 1)
         text = re.sub(r'<title>([^<]*)</title>', lambda m: '<title>%s｜%s</title>' % (m.group(1), title), text, count=1)
     (ROOT / name).write_text(text, encoding='utf-8')
     print('%s を生成しました（%.2f MB）。' % (name, len(text.encode('utf-8')) / 1048576))

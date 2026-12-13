@@ -1,6 +1,6 @@
 # 配信処オトノハ：プログラムの地図
 
-編集するのは `source/` の中だけです。`python3 build.py` で、`source/index.html` を元に、CSS と JS を埋め込んだページを3つ作ります：`index.html`（全部入り）、`obs.html`（配信（OBS）用）、`rec.html`（収録用）。分けたページで外すファイルと代わりの関数は build.py の `TARGETS` にあります。秋・冬の演出の絵は `autumn-art.json` として隣に置きます。点検は `node --expose-internals tests/checks.cjs` です。
+編集するのは `source/` の中だけです。`python3 build.py` で、`source/index.html` を元に、CSS と JS を埋め込んだページを4つ作ります：`index.html`（全部入り）、`obs.html`（配信（OBS）用）、`rec.html`（収録用）、`3d.html`（全部入り＋3D の立ち絵・VRM。0.12.0）。`js/visual/31-vrm.js` は `3d.html` だけに入ります（build.py の `ONLY_3D`）。3d.html は `Haishin/vendor/`（three.js r186・three-vrm 3.6.1、MIT）を importmap で読みます（build.py の `HEAD_3D`）。分けたページで外すファイルと代わりの関数は build.py の `TARGETS` にあります。秋・冬の演出の絵は `autumn-art.json` として隣に置きます。点検は `node --expose-internals tests/checks.cjs` です。
 
 ## 守ること（変えないでください）
 
@@ -90,6 +90,7 @@
 | 23-kakeai.js | AIキャラ・声の「リオと掛け合い（文字と手渡し）」：人格・口調（state.ai）、依頼文、返答を字幕の行に分ける（kkSplit）、字幕（play.serif）、本番の #kkLive、会話の記録（IndexedDB ai:キャラ:企画）、Claude・ChatGPT の API にそのまま送る（kkCall。キーは localStorage だけ） |
 | 29-autumn-art.js | 秋・冬の演出の絵 |
 | 30-drawing.js | 立ち絵の位置と動き（avatarGeom／avatarPose／drawAvatar）、降らせる演出、背景 |
+| 31-vrm.js | 3D の立ち絵（VRM）。3d.html だけ。VRM の読み込み・着替え（IndexedDB の `vrm:ID`）、見えない WebGL の画面に描いて drawAvatar の段で配信画面へ写す、顔の読み取り（MediaPipe Face Landmarker）、表情・衣装のボタン（#vrmBar）、設定（#vrmPanel）。設定は state.vrm、点検は 01-sanitize.js の vrmClean（ほかのページで保存しても消えないよう、点検は全ページに入る） |
 | 40-motion-prompt.js | 映像の向きの切り替え、動きのボタン、画像生成 AI 用のプロンプト |
 | 41-aspect-memory.js | 向きごとの、立ち絵とマスコットの位置・大きさ・傾き、場面の画像の大きさ・位置 |
 | 50-scenes.js | 準備中・離席中・配信終了の画面、ミュート、音の出力先 |

@@ -282,6 +282,8 @@
     avHead={x:t.x,y:t.y,h:Math.hypot(t.x-b.x,t.y-b.y),w:w*Math.hypot(m.a,m.b),rot:Math.atan2(m.b,m.a)}
   }
   function drawAvatar(now,talking,blink,cx=g,view=null){
+    // 3d.html で 3D の立ち絵（VRM）を使っているときは、31-vrm.js が描く（読み込み中は何も描かない。読めなかったときは、いつもの立ち絵）
+    if(!view&&cx===g&&typeof vrmFrame==='function'&&vrmFrame(now,talking,blink))return null;
     const __c=curChar(),
       __single=!!(__c&&__c.mode==='single'),
       idx=__single?0:(blink?2:0)+(talking?1:0),

@@ -59,7 +59,7 @@ const LOOK_ROOMS=[
   {key:'yukimi',name:'雪見おとの色（雪の王たちの献立）',presets:['yk_ou','yk_enma','yk_shiki','yk_kou','yk_ten','yk_ryoku','yk_tei','yk_ai']}
 ];
 // 部屋の名前（分けたページの看板の上に出す）
-const LOOK_ROOM_OF_TARGET={obs:{name:'配信処',en:'LIVE STAGE'},rec:{name:'純喫茶',en:'RECORDING ROOM'},ai:{name:'甘味処',en:'AI ATELIER'}};
+const LOOK_ROOM_OF_TARGET={'3d':{name:'人形座',en:'3D STAGE'},obs:{name:'配信処',en:'LIVE STAGE'},rec:{name:'純喫茶',en:'RECORDING ROOM'},ai:{name:'甘味処',en:'AI ATELIER'}};
 
 const LOOK_DEFAULT={title:'配信処オトノハ',subtitle:'',eyebrow:'LIVE＆RADIO',preset:'kissaten',...LOOK_PRESETS.kissaten};
 
