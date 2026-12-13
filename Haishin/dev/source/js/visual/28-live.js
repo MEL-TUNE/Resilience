@@ -100,11 +100,16 @@
   function ytMilestones(){
     const c=liveCfg().celeb,L=YT.last,lv=ytLevels(),mine=lv[YT.vid]||(lv[YT.vid]={});
     let best=null;
-    for(const [kind,step,tpl] of [['likes',c.likes,c.tLikes],['views',c.views,c.tViews],['viewers',c.viewers,c.tViewers]]){
+    for(const [kind,step,label] of [['likes',c.likes,c.lLikes],['views',c.views,c.lViews],['viewers',c.viewers,c.lViewers]]){
       const n=L[kind];if(!step||n==null||!Number.isFinite(n))continue;
       const lvl=Math.floor(n/step);
       if(mine[kind]==null){mine[kind]=lvl;continue}
-      if(lvl>mine[kind]){mine[kind]=lvl;if(lvl>0&&(!best||kind==='likes'))best={kind,text:tpl.replace(/\{n\}/g,(lvl*step).toLocaleString('ja-JP'))}}
+      if(lvl>mine[kind]){
+        // 数の出し方：増えた数（+100。前に出した区切りからの差）か、その区切りの数（1,200）
+        const num=c.num==='total'?(lvl*step).toLocaleString('ja-JP'):'+'+((lvl-mine[kind])*step).toLocaleString('ja-JP');
+        mine[kind]=lvl;
+        if(lvl>0&&(!best||kind==='likes'))best={kind,label,num}
+      }
     }
     ytLevelsSet(lv);
     if(best&&c.auto){YT.pend=best;livePendCheck()}
@@ -113,7 +118,7 @@
     if(!YT.pend)return;
     const now=Date.now();
     if(YT.lastAuto&&now<YT.lastAuto+liveCfg().celeb.cool*1000)return;
-    celebrate(YT.pend.text,YT.pend.kind);YT.pend=null;YT.lastAuto=now
+    celebrate(YT.pend);YT.pend=null;YT.lastAuto=now
   }
   setInterval(livePendCheck,1000);
   function ytNumText(){
@@ -156,8 +161,10 @@
 
   // ---- 大感謝の演出（いちどに1つ。手で押したものは次に出す）
   const CEL={q:[],cur:null};
-  function celebrate(text,kind){
-    CEL.q.push({text:String(text||'').slice(0,80),kind:kind||'free'});
+  // 札は3段：見出し（視聴回数）・数（+100）・大きな文字（大感謝！）。数がないときは2段
+  function celebrate(o){
+    o=o||{};
+    CEL.q.push({label:String(o.label||'').slice(0,30),num:String(o.num||'').slice(0,20),kind:o.kind||'free',text:[o.label,o.num].filter(Boolean).join(' ')});
     if(CEL.q.length>5)CEL.q.splice(0,CEL.q.length-5)
   }
   function drawCeleb(now){
@@ -178,19 +185,34 @@
       if(y>H+20*k)continue;
       g.save();g.translate(x,y);g.rotate(b.r+life*b.vr);g.fillStyle=b.c;g.fillRect(-6*k*b.s,-3.5*k*b.s,12*k*b.s,7*k*b.s);g.restore()
     }
-    // 札（はじめにぽんと大きくなり、終わりに薄くなる）
-    const pop=t<.1?(()=>{const u=t/.1;return 1+1.70158*Math.pow(u-1,3)+1.70158*.7*Math.pow(u-1,2)})():1,
-      alpha=t>.85?Math.max(0,(1-t)/.15):1;
-    const big=C.big.trim(),fsB=64*k,fsS=30*k;
+    // 札：見出し → 数（ぽんと大きく）→ 大きな文字（少し遅れて下から）。終わりに薄くなる
+    const ease=u=>{u=Math.max(0,Math.min(1,u));return 1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2)},
+      alpha=t>.85?Math.max(0,(1-t)/.15):1,sec=tt;
+    const big=C.big.trim(),fsL=32*k,fsN=104*k,fsB=62*k;
+    const rows=[];
+    if(c.label)rows.push({t:c.label,fs:fsL,h:fsL*1.5,col:P.sub,at:0});
+    if(c.num)rows.push({t:c.num,fs:fsN,h:fsN*1.08,col:liveLum(P.acc)>.8?P.text:liveMix(P.acc,P.text,.35),at:.12,pop:true});
+    if(big)rows.push({t:big,fs:fsB,h:fsB*1.35,col:P.text,at:c.num?.35:.15,rise:true});
+    if(!rows.length){g.restore();return}
     g.textAlign='center';g.textBaseline='middle';
-    g.font=sceneFontCss(fsB,big||'大感謝');const wb=big?g.measureText(big).width:0;
-    g.font=sceneFontCss(fsS,c.text);const ws=c.text?Math.min(W*.8,g.measureText(c.text).width):0;
-    const w=Math.min(W*.9,Math.max(wb,ws)+90*k),h=(big?fsB*1.35:0)+(c.text?fsS*1.6:0)+60*k,cx=W/2,cy=H*.36;
-    g.globalAlpha=alpha;g.translate(cx,cy);g.scale(pop,pop);
+    let wmax=0;for(const r of rows){g.font=sceneFontCss(r.fs,r.t);wmax=Math.max(wmax,g.measureText(r.t).width)}
+    const w=Math.min(W*.9,wmax+110*k),h=rows.reduce((a,r)=>a+r.h,0)+56*k,cx=W/2,cy=Math.max(h/2+20*k,H*.38);
+    g.globalAlpha=alpha;g.translate(cx,cy);
+    const s0=ease(sec/.22);g.scale(.7+.3*s0,.7+.3*s0);
     const b=liveBox(-w/2,-h/2,w,h,k,P);
-    let y=b.iy+24*k;
-    if(big){g.font=sceneFontCss(fsB,big);g.lineWidth=8*k;g.strokeStyle=P.in0;g.lineJoin='round';g.strokeText(big,0,y+fsB*.62,w-60*k);g.fillStyle=P.acc===P.in0?P.text:liveMix(P.acc,P.text,.45);g.fillText(big,0,y+fsB*.62,w-60*k);y+=fsB*1.35}
-    if(c.text){g.font=sceneFontCss(fsS,c.text);g.fillStyle=P.text;g.fillText(c.text,0,y+fsS*.7,w-60*k)}
+    let y=b.iy+21*k;
+    for(const r of rows){
+      const u=(sec-r.at)/.3;if(u<=0){y+=r.h;continue}
+      g.save();
+      g.globalAlpha=alpha*Math.min(1,u*1.6);
+      g.translate(0,y+r.h/2+(r.rise?(1-ease(u))*24*k:0));
+      if(r.pop){const ps=.4+.6*ease(u);g.scale(ps,ps)}
+      g.font=sceneFontCss(r.fs,r.t);
+      if(r.fs>=fsB){g.lineWidth=Math.max(4,r.fs*.11);g.lineJoin='round';g.strokeStyle=P.in0;g.strokeText(r.t,0,0,w-50*k)}
+      g.fillStyle=r.col;g.fillText(r.t,0,0,w-50*k);
+      g.restore();
+      y+=r.h
+    }
     g.restore()
   }
 
@@ -213,7 +235,7 @@
     chk('statsOn',s.on);chk('statsLikes',s.likes);chk('statsViewers',s.viewers);chk('statsViews',s.views);put('statsPos',s.pos);put('statsSize',s.size);out('statsSizeVal',s.size+'%');
     chk('celebAuto',c.auto);put('celebStepLikes',c.likes);put('celebStepViews',c.views);put('celebStepViewers',c.viewers);
     put('celebCool',c.cool);out('celebCoolVal',c.cool+'秒');put('celebSec',c.sec);out('celebSecVal',c.sec+'秒');put('celebSize',c.size);out('celebSizeVal',c.size+'%');
-    put('celebBig',c.big);put('celebFreeText',c.free);put('celebTLikes',c.tLikes);put('celebTViews',c.tViews);put('celebTViewers',c.tViewers);
+    put('celebBig',c.big);put('celebFreeText',c.free);put('celebLLikes',c.lLikes);put('celebLViews',c.lViews);put('celebLViewers',c.lViewers);put('celebNum',c.num);
     put('ytKey',yc.key);put('ytUrl',yc.url);put('ytEvery',String(yc.every));
     renderYt()
   }
@@ -233,16 +255,16 @@
     for(const [id,k,max] of [['celebStepLikes','likes',100000],['celebStepViews','views',1000000],['celebStepViewers','viewers',100000]])E(id).onchange=e=>{L().celeb[k]=Math.max(0,Math.min(max,Math.round(Number(e.target.value)||0)));e.target.value=L().celeb[k];save()};
     for(const [id,k,o] of [['celebCool','cool','celebCoolVal'],['celebSec','sec','celebSecVal']])E(id).oninput=e=>{L().celeb[k]=Number(e.target.value);E(o).textContent=e.target.value+'秒';save()};
     E('celebSize').oninput=e=>{L().celeb.size=Number(e.target.value);E('celebSizeVal').textContent=e.target.value+'%';save()};
-    for(const [id,k,n] of [['celebBig','big',30],['celebFreeText','free',60],['celebTLikes','tLikes',60],['celebTViews','tViews',60],['celebTViewers','tViewers',60]])E(id).oninput=e=>{L().celeb[k]=e.target.value.slice(0,n);save()};
-    // 手で出す（数字が読めていればその数、なければ数を入れない文）
-    const manual=(kind)=>{
-      const c=L().celeb,n=YT.last&&YT.last[kind];
-      const tpl=kind==='likes'?c.tLikes:c.tViews;
-      celebrate(n!=null&&Number.isFinite(n)?tpl.replace(/\{n\}/g,n.toLocaleString('ja-JP')):kind==='likes'?'高評価ありがとうございます！':'ご視聴ありがとうございます！',kind)
+    for(const [id,k,n] of [['celebBig','big',30],['celebFreeText','free',30],['celebLLikes','lLikes',30],['celebLViews','lViews',30],['celebLViewers','lViewers',30]])E(id).oninput=e=>{L().celeb[k]=e.target.value.slice(0,n);save()};
+    E('celebNum').onchange=e=>{L().celeb.num=e.target.value==='total'?'total':'plus';save()};
+    // 手で出す：見出しと「大感謝！」（数は、本番の欄に入れたときだけ）
+    const manual=kind=>{
+      const c=L().celeb,num=(E('celebManNum').value||'').trim().slice(0,20);
+      celebrate({label:kind==='likes'?c.lLikes:kind==='views'?c.lViews:c.free,num,kind})
     };
     E('celebLikes').onclick=()=>manual('likes');
     E('celebViews').onclick=()=>manual('views');
-    E('celebFree').onclick=()=>celebrate(L().celeb.free,'free');
+    E('celebFree').onclick=()=>manual('free');
     // YouTube のつなぎ先
     const conn=()=>({key:E('ytKey').value.trim(),url:E('ytUrl').value.trim(),every:Number(E('ytEvery').value)||30});
     E('ytKey').onchange=E('ytUrl').onchange=E('ytEvery').onchange=()=>{ytConnSet(conn());if(YT.on)ytStart();else renderYt()};
@@ -253,5 +275,5 @@
     renderLive()
   }
   // 試験・確かめ用（見るだけ）
-  window.__otonohaLive={yt:()=>({on:YT.on,last:YT.last,err:YT.err,pend:YT.pend,n:YT.n}),cel:()=>({cur:CEL.cur&&CEL.cur.text,q:CEL.q.map(x=>x.text)}),
+  window.__otonohaLive={yt:()=>({on:YT.on,last:YT.last,err:YT.err,pend:YT.pend,n:YT.n}),cel:()=>({cur:CEL.cur&&CEL.cur.text,q:CEL.q.map(x=>x.text),label:CEL.cur&&CEL.cur.label,num:CEL.cur&&CEL.cur.num}),
     ticker:()=>liveTickerH(),occ:()=>({...liveOcc})};

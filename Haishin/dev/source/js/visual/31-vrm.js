@@ -16,7 +16,8 @@
     VRM_NOT_BUTTON=/^(aa|ih|ou|ee|oh|blink|blinkLeft|blinkRight|lookUp|lookDown|lookLeft|lookRight|neutral)$/;
 
   const V={lib:null,libP:null,r:null,scene:null,cam:null,light:null,amb:null,root:null,gaze:null,
-    vrm:null,id:'',loadingId:'',failId:'',err:'',m:null,t:0,expr:'',w:{},exprNames:[],
+    vrm:null,id:'',loadingId:'',failId:'',err:'',m:null,t:0,expr:'',w:{},exprNames:[],exprAll:[],
+    alib:null,alibP:null,anims:new Map(),mixer:null,mixerOf:null,mo:null,
     sm:{yaw:0,pitch:0,roll:0,gx:0,gy:0},raw:null,
     face:{lm:null,lmP:null,lmGpu:null,stream:null,starting:false,err:'',errAt:0,last:0,ms:0,cur:null,seen:0,devs:null,n:0}};
 
@@ -80,12 +81,16 @@
       if(vrm.meta&&vrm.meta.metaVersion==='0')VRMUtils.rotateVRM0(vrm);
       vrm.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
       if(vrm.lookAt){vrm.lookAt.target=V.gaze;vrm.lookAt.autoUpdate=true}
+      // 着替えたら、動きは止める（動きは VRM ごとに作り直す）
+      if(V.mo){try{V.mo.act.stop()}catch(_){}V.mo=null}
+      V.mixer=null;V.mixerOf=null;
       const old=V.vrm;
       V.vrm=vrm;V.id=id;V.root.add(vrm.scene);
       if(old){V.root.remove(old.scene);VRMUtils.deepDispose(old.scene)}
       V.m=vrmMetrics(vrm);V.w={};V.t=0;
-      V.exprNames=vrm.expressionManager?vrm.expressionManager.expressions.map(x=>x.expressionName).filter(n=>!VRM_NOT_BUTTON.test(n)):[];
-      if(V.expr&&!V.exprNames.includes(V.expr))V.expr='';
+      V.exprAll=vrm.expressionManager?vrm.expressionManager.expressions.map(x=>x.expressionName):[];
+      V.exprNames=V.exprAll.filter(n=>!VRM_NOT_BUTTON.test(n));
+      if(V.expr.startsWith('r:')&&!V.exprAll.includes(V.expr.slice(2)))V.expr='';
       vrmMetaSave(id,vrm.meta);
       V.loadingId='';V.failId='';
     }catch(e){
@@ -301,25 +306,78 @@
     const ar=c.arm*Math.PI/180;
     set('leftUpperArm',0,0,-ar);set('rightUpperArm',0,0,ar);
     set('leftLowerArm',0,-.12,0);set('rightLowerArm',0,.12,0);
+    vrmMotionStep(dt,flip,amp,sm);
     // 目線：読み取っていればその向き、なければカメラ
     const eyes=tr&&c.cam.eyes,cp=V.cam.position,ga=c.cam.gaze/100;
     V.gaze.position.set(cp.x+(eyes?sm.gx*2.2*ga:0),cp.y+(eyes?sm.gy*1.4*ga:0),cp.z);
     const em=vrm.expressionManager;if(!em)return;
-    const w={};
-    if(V.expr)w[V.expr]=c.exprAmt/100;
+    const w={},amt=c.exprAmt/100,mx=(k,v)=>{w[k]=Math.max(w[k]||0,v)};
+    if(V.expr.startsWith('r:'))w[V.expr.slice(2)]=amt;
+    else if(V.expr.startsWith('m:')){const x=c.exprs.find(e=>e.id===V.expr.slice(2));if(x)for(const [k,v] of Object.entries(x.w))if(v>0)w[k]=v/100*amt}
     // 口：カメラだけ＝カメラの口（顔が見えなければ閉じる）。マイクだけ＝声。両方＝顔が見えないか、声のほうが大きいときは声
     const lv=typeof window.__vrmFakeLevel==='number'?window.__vrmFakeLevel:selfSpeak()?talkEnv:0,mode=c.cam.on?c.cam.mouth:'mic',z={aa:0,ih:0,ou:0,ee:0,oh:0};
     let mo;
     if(mode==='mic')mo=vrmMicMouth(now,lv);
     else if(mode==='cam')mo=tr?tr.mouth:z;
     else{mo=tr?tr.mouth:z;const mm=vrmMicMouth(now,lv);if(mm.aa>mo.aa+mo.oh+mo.ee+mo.ih+mo.ou+.05)mo=mm}
-    Object.assign(w,mo);
-    if(tr){w.blinkLeft=tr.bl;w.blinkRight=tr.br}else w.blink=blinkOn?1:0;
+    for(const k in mo)mx(k,mo[k]);
+    if(tr){mx('blinkLeft',tr.bl);mx('blinkRight',tr.br)}else mx('blink',blinkOn?1:0);
     const ke=1-Math.exp(-dt*16);
     for(const n of new Set([...Object.keys(V.w),...Object.keys(w)])){
       const t=w[n]||0,cur=V.w[n]||0,v=n.startsWith('blink')&&!tr?t:cur+(t-cur)*ke;
       V.w[n]=v;em.setValue(n,v)
     }
+  }
+  // ---- 動き（VRMA）。いつもの姿勢（idle）を作ったあとで動きを当て、その強さ（V.mo.w）で混ぜる。
+  // 動いているあいだも、首と頭にはカメラの向きを重ねる
+  function vrmAnimLib(){
+    if(V.alib)return Promise.resolve(V.alib);
+    return V.alibP||(V.alibP=import('@pixiv/three-vrm-animation').then(m=>(V.alib=m)).catch(e=>{V.alibP=null;throw Error('動きの部品を読み込めませんでした（'+(e&&e.message||e)+'）')}))
+  }
+  async function vrmMotionGet(id){
+    if(V.anims.has(id))return V.anims.get(id);
+    await vrmLib();await vrmAnimLib();
+    const blob=await getAsset('vrma:'+id);
+    if(!blob)throw Error('動きのファイルがこのブラウザに見つかりません。もう一度足してください');
+    const ld=new V.lib.GLTFLoader();ld.register(p=>new V.alib.VRMAnimationLoaderPlugin(p));
+    const gltf=await ld.parseAsync(await blob.arrayBuffer(),''),a=gltf.userData.vrmAnimations&&gltf.userData.vrmAnimations[0];
+    if(!a)throw Error('VRMA（VRM の動き）として読めませんでした');
+    V.anims.set(id,a);return a
+  }
+  async function vrmMotionPlay(id){
+    if(!V.vrm)return;
+    if(V.mo&&V.mo.id===id&&V.mo.dir>0){vrmMotionStop();return}
+    const m=vrmCfg().motions.find(x=>x.id===id);if(!m)return;
+    try{
+      const a=await vrmMotionGet(id),{THREE}=V.lib,vrm=V.vrm;
+      if(!vrm)return;
+      if(!vrm.scene.getObjectByName('lookAtQuaternionProxy')&&vrm.lookAt&&V.alib.VRMLookAtQuaternionProxy){const px=new V.alib.VRMLookAtQuaternionProxy(vrm.lookAt);px.name='lookAtQuaternionProxy';vrm.scene.add(px)}
+      const clip=V.alib.createVRMAnimationClip(a,vrm);
+      if(!V.mixer||V.mixerOf!==vrm){V.mixer=new THREE.AnimationMixer(vrm.scene);V.mixerOf=vrm}
+      V.mixer.stopAllAction();
+      const act=V.mixer.clipAction(clip);
+      act.reset();act.setLoop(m.loop?THREE.LoopRepeat:THREE.LoopOnce,Infinity);act.clampWhenFinished=true;act.play();
+      V.mo={id,act,w:V.mo?V.mo.w:0,dir:1,loop:m.loop,dur:clip.duration}
+    }catch(e){toast(String(e&&e.message||e),5000)}
+    renderVrmBar()
+  }
+  function vrmMotionStop(){if(V.mo){V.mo.dir=-1;renderVrmBar()}}
+  function vrmMotionStep(dt,flip,amp,sm){
+    const M=V.mo;if(!M||!V.mixer)return;
+    const vrm=V.vrm,{THREE}=V.lib,h=vrm.humanoid,names=Object.keys(h.humanBones||{}),idle=[];
+    for(const n of names){const b=h.getNormalizedBoneNode(n);if(b)idle.push([b,b.quaternion.clone(),n==='hips'?b.position.clone():null])}
+    V.mixer.update(dt);
+    if(!M.loop&&M.dir>0&&M.act.time>=M.dur-.3)M.dir=-1;
+    M.w=vrmClamp(M.w+M.dir*dt/.3,0,1);
+    const w=M.w;
+    for(const [b,q,p] of idle){const aq=b.quaternion.clone();b.quaternion.copy(q).slerp(aq,w);if(p){const ap=b.position.clone();b.position.copy(p).lerp(ap,w)}}
+    // 首・頭：動きの上に、カメラの向きを重ねる
+    if(w>0)for(const [n,f] of [['neck',.35],['head',.55]]){
+      const b=h.getNormalizedBoneNode(n);if(!b)continue;
+      const tq=new THREE.Quaternion().setFromEuler(new THREE.Euler(sm.pitch*f*amp*flip,sm.yaw*f*amp,sm.roll*f*amp*flip));
+      b.quaternion.multiply(new THREE.Quaternion().slerp(tq,w))
+    }
+    if(M.w<=0&&M.dir<0){try{M.act.stop()}catch(_){}V.mo=null;renderVrmBar()}
   }
   function vrmUpdate(dt){
     const vrm=V.vrm,c=vrmCfg();
@@ -393,13 +451,79 @@
       if(m.meta&&m.meta.p&&m.meta.p.length){const d=document.createElement('details');const s=document.createElement('summary');s.textContent='このモデルの利用条件（VRM に書かれているもの）';const p=document.createElement('p');p.className='studio-mini';p.textContent=m.meta.p.join('　／　');d.append(s,p);li.append(d)}
       return li
     }));
-    renderVrmBar();vrmStatus();renderVrmPos();renderVrmCam()
+    renderVrmBar();vrmStatus();renderVrmPos();renderVrmCam();renderVrmLabels();renderVrmMix();renderVrmMotions()
   }
   function renderVrmBar(){
     const c=vrmCfg(),d=E('vrmDress'),x=E('vrmExpr');if(!d)return;
     d.replaceChildren(...c.models.map(m=>vrmChip(m.name,m.id===c.sel,()=>{if(c.sel===m.id)return;c.sel=m.id;V.failId='';vrmSave(true);renderVrm()})));
-    const names=['',...V.exprNames];
-    x.replaceChildren(...names.map(n=>vrmChip(n?VRM_EXPR_JA[n]||n:'ふつう',V.expr===n,()=>{V.expr=n;renderVrmBar()},n&&VRM_EXPR_JA[n]?n:'')))
+    const keys=['',...V.exprNames.filter(n=>!c.hide.includes(n)).map(n=>'r:'+n),...c.exprs.map(e=>'m:'+e.id)];
+    x.replaceChildren(...keys.map(k=>vrmChip(vrmExprLabel(k),V.expr===k,()=>{V.expr=k;renderVrmBar();renderVrmMix()})));
+    const mr=E('vrmMotionRow'),mo=E('vrmMotion');
+    if(mr){
+      mr.hidden=!c.motions.length;
+      mo.replaceChildren(...c.motions.map(m=>vrmChip(m.name+(m.loop?'（くり返す）':''),!!(V.mo&&V.mo.id===m.id&&V.mo.dir>0),()=>vrmMotionPlay(m.id))),
+        ...(V.mo?[vrmChip('■ 止める',false,vrmMotionStop)]:[]))
+    }
+  }
+  function vrmExprLabel(k){
+    if(!k)return 'ふつう';
+    const c=vrmCfg();
+    if(k.startsWith('m:')){const e=c.exprs.find(x=>x.id===k.slice(2));return e?e.name:'？'}
+    const n=k.slice(2);return c.labels[n]||VRM_EXPR_JA[n]||n
+  }
+  // 表情の名前・ボタンに出すか
+  function renderVrmLabels(){
+    const box=E('vrmLabelList');if(!box)return;
+    const c=vrmCfg();
+    if(!V.exprNames.length){box.replaceChildren(Object.assign(document.createElement('p'),{className:'studio-mini',textContent:'VRM を読み込むと、ここに表情が並びます。'}));return}
+    box.replaceChildren(...V.exprNames.map(n=>{
+      const row=document.createElement('div');row.className='vrm-expr-row';
+      const o=document.createElement('span');o.className='vrm-orig';o.textContent=(VRM_EXPR_JA[n]?VRM_EXPR_JA[n]+'（'+n+'）':n);
+      const i=document.createElement('input');i.type='text';i.maxLength=20;i.value=c.labels[n]||'';i.placeholder=VRM_EXPR_JA[n]||n;i.setAttribute('aria-label',n+' の名前');
+      i.oninput=()=>{const v=i.value.trim().slice(0,20);if(v)c.labels[n]=v;else delete c.labels[n];vrmSave();renderVrmBar()};
+      const l=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=!c.hide.includes(n);
+      cb.onchange=()=>{c.hide=cb.checked?c.hide.filter(x=>x!==n):[...c.hide,n];vrmSave();renderVrmBar()};
+      l.append(cb,' ボタンに出す');
+      row.append(o,i,l);return row
+    }))
+  }
+  // 組み合わせの表情（名前と、表情ごとの強さ）
+  function renderVrmMix(){
+    const box=E('vrmMixList');if(!box)return;
+    const c=vrmCfg(),all=V.exprAll.length?V.exprAll:[...new Set(c.exprs.flatMap(e=>Object.keys(e.w)))];
+    box.replaceChildren(...c.exprs.map(e=>{
+      const d=document.createElement('div');d.className='vrm-mix';
+      const nm=document.createElement('input');nm.type='text';nm.maxLength=20;nm.value=e.name;nm.setAttribute('aria-label','組み合わせの表情の名前');
+      nm.oninput=()=>{e.name=nm.value.trim().slice(0,20)||'表情';vrmSave();renderVrmBar()};
+      const on=V.expr==='m:'+e.id;
+      const tryb=vrmChip(on?'いま出しています':'試す（画面に出す）',on,()=>{V.expr=on?'':'m:'+e.id;renderVrmBar();renderVrmMix()});
+      const del=document.createElement('button');del.type='button';del.textContent='削除';
+      del.onclick=ev=>armed(ev.currentTarget,'もう一度押すと削除',()=>{c.exprs=c.exprs.filter(x=>x!==e);if(V.expr==='m:'+e.id)V.expr='';vrmSave();renderVrmBar();renderVrmMix()});
+      const top=document.createElement('div');top.className='studio-row';top.append(nm,tryb,del);
+      const grid=document.createElement('div');grid.className='vrm-mix-grid';
+      for(const n of all){
+        const l=document.createElement('label');const out=document.createElement('output');const r=document.createElement('input');
+        r.type='range';r.min=0;r.max=100;r.step=5;r.value=e.w[n]||0;out.textContent=(e.w[n]||0)+'%';
+        r.oninput=()=>{const v=Number(r.value);if(v>0)e.w[n]=v;else delete e.w[n];out.textContent=v+'%';vrmSave()};
+        l.append(vrmExprLabel('r:'+n)+' ',out,r);grid.append(l)
+      }
+      d.append(top,grid);return d
+    }))
+  }
+  function renderVrmMotions(){
+    const list=E('vrmaList');if(!list)return;
+    const c=vrmCfg();
+    list.replaceChildren(...c.motions.map((m,i)=>{
+      const li=document.createElement('li');li.className='vrm-item';
+      const nm=document.createElement('input');nm.type='text';nm.maxLength=30;nm.value=m.name;nm.setAttribute('aria-label','動きの名前');
+      nm.oninput=()=>{m.name=nm.value.trim().slice(0,30)||'動き';vrmSave();renderVrmBar()};
+      const l=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=m.loop;cb.onchange=()=>{m.loop=cb.checked;vrmSave();renderVrmBar()};l.append(cb,' くり返す');
+      const play=vrmChip('再生',false,()=>vrmMotionPlay(m.id));
+      const up=document.createElement('button');up.type='button';up.textContent='◀ 前へ';up.disabled=i===0;up.onclick=()=>{c.motions.splice(i,1);c.motions.splice(i-1,0,m);vrmSave();renderVrmMotions();renderVrmBar()};
+      const del=document.createElement('button');del.type='button';del.textContent='削除';
+      del.onclick=ev=>armed(ev.currentTarget,'もう一度押すと削除',async()=>{if(V.mo&&V.mo.id===m.id)vrmMotionStop();c.motions=c.motions.filter(x=>x!==m);V.anims.delete(m.id);try{await deleteAsset('vrma:'+m.id)}catch(_){}vrmSave();renderVrmMotions();renderVrmBar()});
+      const row=document.createElement('div');row.className='studio-row';row.append(nm,l,play,up,del);li.append(row);return li
+    }))
   }
   function renderVrmPos(){
     const c=vrmCfg(),p=c.pos[state.aspect]||(V.m?vrmPos():{v:2,x:0,y:8,size:100,turn:0});
@@ -425,6 +549,9 @@
 
   if(OTONOHA_TARGET==='3d'){
     const c=()=>vrmCfg();
+    // 人形座（3d.html）は PNG の立ち絵を使わないので、「PNGTuber」の表記を「3D」にする
+    E('navLive').textContent='動画（3D）';
+    {const n=E('setNoteVideo');if(n)n.textContent='いま表示しているのは「動画（3D）」の設定です。'}
     E('vrmFile').onchange=async e=>{
       const files=[...e.target.files];e.target.value='';
       const first=!c().models.length;let n=0;
@@ -465,6 +592,23 @@
     E('vrmSpring').onchange=e=>{c().spring=e.target.checked;vrmSave()};
     const zero=()=>{if(!V.raw||!V.face.cur){toast('顔を読み取っているときに押してください',3000);return}c().cam.zero={...V.raw};vrmSave();toast('いまの顔の向きを正面にしました',2000)};
     E('vrmZero').onclick=zero;E('vrmZeroQuick').onclick=zero;
+    E('vrmMixAdd').onclick=()=>{
+      const c2=c();if(c2.exprs.length>=40){toast('組み合わせの表情は40個までです',4000);return}
+      const e={id:vrmId(),name:'表情'+(c2.exprs.length+1),w:{}};c2.exprs.push(e);V.expr='m:'+e.id;vrmSave();renderVrmBar();renderVrmMix()
+    };
+    E('vrmaFile').onchange=async e=>{
+      const files=[...e.target.files];e.target.value='';let n=0;
+      for(const f of files){
+        if(!/\.vrma$/i.test(f.name)){toast('「'+f.name+'」は VRMA（.vrma）ではありません',5000);continue}
+        if(f.size>50*1024*1024){toast('「'+f.name+'」は大きすぎます（50MB まで）',5000);continue}
+        if(c().motions.length>=40){toast('動きは40個までです',5000);break}
+        const id=vrmId();
+        try{await putAsset('vrma:'+id,new Blob([await f.arrayBuffer()],{type:'model/gltf-binary'}))}catch(_){toast('「'+f.name+'」を保存できませんでした',5000);continue}
+        c().motions.push({id,name:f.name.replace(/\.vrma$/i,'').slice(0,30)||'動き',loop:false});n++
+      }
+      if(n)toast('動きを'+n+'個足しました',2500);
+      vrmSave();renderVrmMotions();renderVrmBar()
+    };
     E('vrmZeroClear').onclick=()=>{c().cam.zero={yaw:0,pitch:0,roll:0};vrmSave();toast('正面を元に戻しました',2000)};
     E('vrmCamBox').addEventListener('toggle',()=>{if(E('vrmCamBox').open)vrmCamDevices()});
     // 映像の向きを変えたら、その向きの位置を出し直す
@@ -478,6 +622,8 @@
   // 試験・確かめ用（見るだけ）
   window.__otonohaVrmCfg=()=>vrmCfg();
   window.__otonohaVrm=()=>({want:vrmWanted(),id:V.id,loading:V.loadingId,err:V.err,ready:!!V.vrm,meta:V.vrm?vrmModel(V.id)?.meta||null:null,expr:V.expr,exprNames:V.exprNames.slice(),
+    motion:V.mo?{id:V.mo.id,w:+V.mo.w.toFixed(2),dir:V.mo.dir}:null,
+    arm:V.vrm?(b=>b?+b.quaternion.z.toFixed(3):null)(V.vrm.humanoid.getNormalizedBoneNode('rightUpperArm')):null,
     w:{...V.w},pos:vrmCfg().pos[state.aspect]||null,face:{on:vrmCfg().cam.on,seen:!!V.face.cur&&performance.now()-V.face.seen<700,n:V.face.n,err:V.face.err},
     head:V.vrm?(b=>b?{x:+b.rotation.x.toFixed(3),y:+b.rotation.y.toFixed(3),z:+b.rotation.z.toFixed(3)}:null)(V.vrm.humanoid.getNormalizedBoneNode('head')):null,
     canvas:V.r?{w:V.r.domElement.width,h:V.r.domElement.height}:null});
