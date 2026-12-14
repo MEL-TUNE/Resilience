@@ -1393,6 +1393,16 @@ body:not([data-app="live"]) #telopSec{display:none!important}
 .deco-imgs-box summary{cursor:pointer;font-size:13px}
 .deco-img-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
 .deco-img-name{flex:1 1 180px;min-width:0;font-size:13px;overflow-wrap:anywhere}
+/* 0.13.6：本番の「🎉 歌枠の演出」 */
+.live-show .studio-inline,.live-show>.studio-row,.live-celeb{margin-top:8px}
+.live-show button{border:1px solid var(--a-p-45);border-radius:10px;padding:7px 10px;background:var(--paper);font-size:13px;cursor:pointer;color:var(--ink);min-height:40px}
+.live-show button.on,.live-show button[aria-pressed="true"]{background:var(--a-p-12);border-color:var(--accent);font-weight:700}
+.live-celeb .studio-row{align-items:flex-end;gap:6px;margin-top:4px}
+.live-celeb .sb-man-num{margin:0}
+.live-celeb .studio-row{flex-wrap:nowrap}
+.live-celeb .sb-man-num{flex:0 0 9.5em;max-width:9.5em}
+.live-celeb .sb-man-num input{width:100%}
+.live-celeb button{flex:0 0 auto}
 
 </style>
 <script>
@@ -1531,7 +1541,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.5 / YouTube の配信を自動で探す</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.6 / 本番の歌枠の演出・3D の軽さ</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1579,6 +1589,16 @@ lookPaint(look);
 <div class="pon-groups" id="ponGrid" role="group" aria-label="企画"></div>
 <p class="studio-mini" id="ponEmpty" hidden>「🛠 準備」の「企画の準備」でセリフ帳・お題帳・アプリを登録すると、ここにボタンが並びます。</p>
 </section>
+<details class="deck-set live-show" id="liveShow" data-not="rec" open><summary><span>🎉 歌枠の演出（お品書き・テロップ・大感謝・配信時間）</span></summary>
+<div class="studio-inline"><label class="studio-field">配信画面の曲名<select id="setlistShowLive"><option value="off">出さない</option><option value="now">いま歌っている曲</option><option value="list">これまでの曲（最新8曲）</option><option value="menu">お品書き（見出し・枠のテーマ・これまでの曲）</option></select></label>
+<label class="studio-field">枠のテーマ（お品書きのいちばん上に出ます。途中でも書き換えられます）<input id="setlistThemeLive" type="text" maxlength="80" placeholder="例：坂本真綾さん縛り"></label></div>
+<div class="studio-row"><button type="button" id="tickerQuick" aria-pressed="false">流れるテロップ：オフ</button><button type="button" id="timerQuick" aria-pressed="false">⏱ 配信時間：数え始める</button></div>
+<div class="live-celeb"><div class="studio-row"><label class="studio-field sb-man-num">高評価の数<input id="celebNumLikes" type="text" maxlength="20" placeholder="例：+10"></label><button type="button" id="celebLikes">🎉 高評価に大感謝</button></div>
+<div class="studio-row"><label class="studio-field sb-man-num">視聴回数の数<input id="celebNumViews" type="text" maxlength="20" placeholder="例：+100"></label><button type="button" id="celebViews">🎉 視聴に大感謝</button></div>
+<div class="studio-row"><label class="studio-field sb-man-num">数<input id="celebNumFree" type="text" maxlength="20" placeholder="例：1,000"></label><button type="button" id="celebFree">🎉 大感謝！</button></div></div>
+<p class="studio-mini">数は、入れたときだけ札に出します（空なら、見出しと「大感謝！」だけ）。文字や色・画像・YouTube の読み取りは、「🛠 準備」の「🎤 歌枠ノート」の「📈 YouTube の…」で決めます。</p>
+<p class="studio-mini" id="ytQuick" aria-live="polite"></p></details>
+
 <div class="kk-live" id="kkLive" hidden><div class="kk-live-send" id="kkLiveSendBox" hidden><input id="kkLiveIn" type="text" maxlength="2000" placeholder="リオに話しかける（空なら、話を振ってもらう）"><button type="button" id="kkLiveSend" class="accent">送る</button></div><span class="kk-live-say" id="kkLiveSay"></span><button type="button" id="kkLiveNext" class="accent">💬 次の字幕 ▶</button><button type="button" id="kkLiveHide">字幕を消す</button></div>
 <section class="topic-hand" id="topicHand" hidden aria-label="お題の手元カード"><div class="pon-head"><strong id="topicHandTitle">お題</strong><span class="studio-mini">手元だけに表示（配信画面には出ません）</span></div>
 <div class="studio-row topic-hand-rand" id="topicHandRand" hidden><label class="studio-field">しぼりこみ<select id="topicHandPick"></select></label><button type="button" id="topicHandReset">↺ リセット</button></div>
@@ -1612,7 +1632,7 @@ lookPaint(look);
 <div class="rec-panel" aria-label="映像の収録" data-modes="video"><h3>動画の収録</h3><div class="rec-extra"><button id="studioRetake" type="button" disabled title="今の収録を消して、同じBGMを頭から流して録り直します">↺ 録り直し</button><button id="studioDiscard" class="discard" type="button" disabled title="収録を止めて、保存せずに捨てます">✕ 停止して破棄</button></div><h3 class="vid-h">収録した動画</h3><p class="rec-note">止めた動画はこのブラウザの中に残ります。収録中も数秒ごとに書き足しているので、途中で画面が閉じても、次に開いたときに取り戻します。</p><div id="studioVideos" class="studio-tray" aria-label="収録した動画"></div><p class="rec-note" id="studioVideoInfo"></p><h3 class="vid-h">収録の設定</h3><div class="rec-sub"><label class="rec-opt">番組<select id="vidProg" aria-label="番組（初期BGM）"></select></label><label class="rec-opt">形式<select id="vidFormat"><option value="mp4">MP4（写真アプリ向け）</option><option value="webm">WebM</option></select></label><label class="rec-opt">収録のしかた<select id="vidEngine"><option value="auto">自動（おすすめ）</option><option value="xmp4">X 向け MP4（H.264・AAC／端末の部品も使う）</option><option value="webcodecs">崩れにくい方法（1コマずつ圧縮・WebM）</option><option value="mediarecorder">ブラウザ標準（MP4 も選べる）</option></select></label><label class="rec-opt">画質<select id="vidQuality"><option value="8">高画質</option><option value="16">最高画質（容量大）</option><option value="4.5">標準</option><option value="2.5">軽い（容量小・低スペック向け）</option></select></label></div><p class="rec-note" id="vidProgNote"></p><p class="rec-note">「自動」は、X（旧Twitter）にそのまま載せられる MP4（映像 H.264・音 AAC・目次が先頭）で録れるときはそれで録ります。Android では絵が崩れないよう、端末の圧縮の部品を使わずに録れるときだけです。録れないとき（デスクトップの Linux や Firefox など）は、Android は崩れにくい方法（WebM）、ほかはブラウザ標準で録ります。</p></div>
 <div class="live-console" id="liveConsole"><h3>場面</h3><div class="onair-head"><span class="onair-lamp" aria-hidden="true"></span><strong id="studioSceneState" role="status">配信中</strong></div><div id="sceneSlotPanel"><div class="scene-switch" role="group" aria-label="配信の状態"><button type="button" data-scene="live" class="selected" aria-pressed="true">配信中</button><button type="button" data-scene="standby" aria-pressed="false">準備中</button><button type="button" data-scene="away" aria-pressed="false">離席中</button><button type="button" data-scene="end" aria-pressed="false">配信終了</button></div></div></div>
 <div class="tools-box"><h3>マイク・映像の窓</h3>
-<div class="studio-row stage-tools"><button id="studioMic" class="accent">マイクを接続</button><button id="studioTest">口パクを試す</button><button id="studioOutput">映像だけ別窓</button><button id="studioFullscreen">全画面</button><span id="studioState" class="studio-state">マイク未接続</span></div>
+<div class="studio-row stage-tools"><button id="studioMic" class="accent">マイクを接続</button><button id="studioTest" data-not="3d">口パクを試す</button><button id="studioOutput">映像だけ別窓</button><button id="studioFullscreen">全画面</button><span id="studioState" class="studio-state">マイク未接続</span></div>
 <div class="studio-meter" aria-label="マイク音量"><i id="studioMeter"></i></div>
 <div class="studio-row"><button type="button" id="pvPin" class="pv-pin" aria-pressed="true">📌 上に固定：オン</button><small class="studio-mini" data-modes="stream">OBSには「配信用の映像ウインドウ」を取り込みます</small></div></div>
 </section>
@@ -1803,9 +1823,7 @@ lookPaint(look);
 <details class="sb-legend"><summary>ボタンの印の見方</summary><p class="studio-mini">音源のボタンは、提供者の略称で出します（歌枠管理シートの「提供者」タブの「略称」。空欄なら自動で短くします）。📁 は音源ファイル、🗒️ は歌詞ページ（シートの「歌詞ページのURL」が入っている曲だけ）です。ブラウザがポップアップを止めると「まとめて開く」は1件だけになり、開けなかった分はリンクの一覧で出ます。</p></details>
 <details class="sb-add sb-gacha" id="sbGacha"><summary>🎲 歌枠ガチャ（ラベルでしぼってランダムで1曲・ラベルから選出）</summary><div id="gachaBody" class="sb-gacha-body"></div></details>
 <h3 class="kara-h" id="sbH2">② 本番：歌唱の記録</h3><div class="sb-sess-bar"><button id="singSessBtn" class="sb-sess-btn" type="button">● 歌唱の記録を始める</button><span id="singSessState" class="studio-state"></span></div>
-<div class="sb-live" id="sbLive"><label class="studio-field">枠のテーマ（お品書きのいちばん上に出ます。枠の途中でも書き換えられます）<input id="setlistThemeLive" type="text" maxlength="80" placeholder="例：坂本真綾さん縛り／2000年代少年漫画アニソン"></label>
-<div class="studio-row"><button type="button" id="tickerQuick" aria-pressed="false">流れるテロップ：オフ</button><button type="button" id="celebLikes">🎉 高評価に大感謝</button><button type="button" id="celebViews">🎉 視聴に大感謝</button><button type="button" id="celebFree">🎉 大感謝！</button><button type="button" id="timerQuick" aria-pressed="false">⏱ 配信時間：数え始める</button><label class="studio-field sb-man-num">数（入れたときだけ出す）<input id="celebManNum" type="text" maxlength="20" placeholder="例：+100"></label></div>
-<p class="studio-mini" id="ytQuick" aria-live="polite"></p></div><p class="studio-mini sb-now" id="singNow"></p><div class="studio-row sb-undo-row"><button id="singUndo" type="button" hidden>直前の記録を取り消す</button></div><p class="studio-note">OBSで配信・録画を始めたときに「歌唱の記録を始める」を押し、歌い始めるたびにセトリか曲リストの「♪ 歌い始め」を押すと、記録を始めてからの経過時間つきで残ります。押し忘れても、最初の「♪ 歌い始め」で記録が始まります。「▶」で開いた音源も一緒に残ります。</p>
+<p class="studio-mini sb-live-note">枠のテーマ・お品書き・流れるテロップ・大感謝・配信時間のボタンは、「▶ 本番」の「🎲 企画」タブ（「☰ 全部」でも出ます）の「🎉 歌枠の演出」にあります。</p><p class="studio-mini sb-now" id="singNow"></p><div class="studio-row sb-undo-row"><button id="singUndo" type="button" hidden>直前の記録を取り消す</button></div><p class="studio-note">OBSで配信・録画を始めたときに「歌唱の記録を始める」を押し、歌い始めるたびにセトリか曲リストの「♪ 歌い始め」を押すと、記録を始めてからの経過時間つきで残ります。押し忘れても、最初の「♪ 歌い始め」で記録が始まります。「▶」で開いた音源も一緒に残ります。</p>
 <h3 class="kara-h" id="sbH3">③ 曲リスト <small id="repCount"></small></h3>
 <div class="sb-find"><input id="repFilter" class="sb-filter" type="search" placeholder="曲名・アーティスト・音源・メモで探す" aria-label="曲リストを探す"><label class="studio-field sb-sort">並び<select id="repSort"><option value="recent">最近歌った順</option><option value="name">曲名順</option><option value="count">よく歌う順</option></select></label></div>
 <details class="sb-add" id="sbAdd"><summary>＋ 曲を登録する（曲名・アーティスト・作品名・ラベル・音源）</summary>
@@ -2022,7 +2040,7 @@ lookPaint(look);
  <section class="panel studio-settings grp-visual" data-modes="stream video" id="studioSettings" aria-label="表情と演出"><div class="ss-grid"><div class="ss-prev"><div class="ss-prev-box"><canvas id="settingsPreview" width="640" height="360" aria-label="映像のプレビュー"></canvas></div><p class="studio-note">配信画面と同じ映像です。右の設定を変えるとここに反映されます。</p></div>
 <aside class="studio-card">
 <p class="studio-kicker">AVATAR & SCENE</p><h2>表情と演出</h2>
-<div class="studio-inline"><label class="studio-field">映像のなめらかさ<select id="studioFps"><option value="30">30fps（なめらか）</option><option value="15">15fps</option><option value="10">10fps（軽い）</option></select></label><label class="studio-field perf-light"><input id="studioLight" type="checkbox"> 軽量モード（低スペックPC向け）</label></div><p class="studio-note">10fpsでは映像を描く回数が30fpsの3分の1になります。収録する動画もこのコマ数になります。軽量モードでは、降らせる演出を最大40個に抑え、画面の飾りのアニメーションと音量メーターの更新を間引きます。この画面のプレビューも1秒に8回の更新にします（グラフィックの弱いPCで、いちばん重いところです。配信用ウインドウ・アプリ表示・収録する動画のなめらかさは変わりません）。</p><label class="studio-field">映像の向き<select id="studioAspect"><option value="landscape">横 16:9（1280×720）</option><option value="portrait">縦 9:16（720×1280・縦型配信／ショート向け）</option><option value="x34" data-not="obs">3:4（960×1280・Xに載せる動画向け）</option></select></label>
+<div class="studio-inline"><label class="studio-field">映像のなめらかさ<select id="studioFps"><option value="30">30fps（なめらか）</option><option value="15">15fps</option><option value="10">10fps（軽い）</option></select></label><label class="studio-field perf-light"><input id="studioLight" type="checkbox"> 軽量モード（低スペックPC向け）</label></div><label class="studio-field"><input id="studioAutoPerf" type="checkbox" checked> 重くなったら、自動で軽くする（おすすめ。軽くなれば少しずつ元に戻します。設定の値そのものは変えません）</label><p class="studio-mini" id="perfAutoInfo" aria-live="polite"></p><p class="studio-note">10fpsでは映像を描く回数が30fpsの3分の1になります。収録する動画もこのコマ数になります。軽量モードでは、降らせる演出を最大40個に抑え、画面の飾りのアニメーションと音量メーターの更新を間引きます。この画面のプレビューも1秒に8回の更新にします（グラフィックの弱いPCで、いちばん重いところです。配信用ウインドウ・アプリ表示・収録する動画のなめらかさは変わりません）。</p><label class="studio-field">映像の向き<select id="studioAspect"><option value="landscape">横 16:9（1280×720）</option><option value="portrait">縦 9:16（720×1280・縦型配信／ショート向け）</option><option value="x34" data-not="obs">3:4（960×1280・Xに載せる動画向け）</option></select></label>
 <div class="vrm-panel" id="vrmPanel" data-only="3d"><div class="studio-header-line"><strong>3D の立ち絵（VRM）</strong></div>
 <p class="studio-note">VRoid などで作った VRM を動かします。左（狭い画面では上）のプレビューを見ながら合わせられます。「位置・大きさ」の中のチェックを入れたときだけ、プレビューの上のモデルをつかんで動かしたり、ホイール（2本指の上下）で大きさを変えたりできます。衣装ごとに書き出した VRM を足しておくと、本番の「👗 表情」タブで着替えられます。VRM はこのブラウザの中にだけ保存し、設定ファイル（.live）には入りません（ほかの端末では、もう一度足します）。</p>
 <div class="studio-row"><label class="ghost-btn vrm-file">＋ VRM を足す（衣装ごとに1つずつ・まとめて選べます）<input type="file" id="vrmFile" accept=".vrm" multiple hidden></label></div>
@@ -2040,7 +2058,6 @@ lookPaint(look);
 <label class="studio-field"><input type="checkbox" id="vrmCam"> 顔を読み取る</label>
 <label class="studio-field">カメラ <select id="vrmCamDev"><option value="">いつものカメラ</option></select></label>
 <label class="studio-field"><input type="checkbox" id="vrmMirror"> 鏡のように動かす（自分が右を向くと、画面の中でも右を向く。入れ替えるのは動きの値だけで、絵は反転しません）</label>
-<label class="studio-field">口の動き <select id="vrmMouth"><option value="both">カメラとマイクの両方（声が出ているのに口が小さいときは、マイクで開く）</option><option value="cam">カメラだけ</option><option value="mic">マイクだけ（口パク）</option></select></label>
 <details class="sb-opts" id="vrmSensBox" open><summary>表情の反応（口・まばたき・目線）</summary>
 <label class="studio-field">口の開きの大きさ <output id="vrmMouthGainVal"></output><input id="vrmMouthGain" type="range" min="10" max="150" step="5"></label>
 <label class="studio-field">口が動き始めるまでの遊び（大きいほど、小さな動き・口を閉じたときの揺れを無視） <output id="vrmMouthDeadVal"></output><input id="vrmMouthDead" type="range" min="0" max="40" step="1"></label>
@@ -2051,15 +2068,13 @@ lookPaint(look);
 </details>
 <label class="studio-field">動きのなめらかさ <output id="vrmSmoothVal"></output><input id="vrmSmooth" type="range" min="0" max="90" step="5"></label>
 <label class="studio-field">頭の動きの大きさ <output id="vrmHeadVal"></output><input id="vrmHead" type="range" min="0" max="150" step="5"></label>
-<label class="studio-field">読み取る回数（1秒あたり） <select id="vrmFps"><option value="10">10回（軽い）</option><option value="15">15回</option><option value="20">20回</option><option value="30">30回（なめらか・重い）</option></select></label>
 <label class="studio-field"><input type="checkbox" id="vrmEyes"> 目線も読み取る（切ると、いつもカメラを見ます）</label>
 <label class="studio-field"><input type="checkbox" id="vrmEyeLink"> まばたきを両目でそろえる（片目だけのウインクは、差が大きいときだけ）</label>
-<label class="studio-field"><input type="checkbox" id="vrmGpu"> グラフィックの力を使って読み取る（使えない端末では、自動でパソコンの力に切り替えます）</label>
 <label class="studio-field"><input type="checkbox" id="vrmFlipV"> 上下が逆に動くときは、ここを入れる</label>
 <div class="studio-row"><button type="button" id="vrmZero" class="ghost-btn">いまの顔の向きを正面にする</button><button type="button" id="vrmZeroClear" class="ghost-btn">正面を元に戻す</button></div>
 <label class="studio-field"><input type="checkbox" id="vrmPrev"> カメラの映像をここに小さく出す（確かめるときだけ。左右はそのまま）</label>
 <p class="studio-mini" id="vrmCamInfo" aria-live="polite"></p>
-<p class="studio-note">顔の読み取りには Google の MediaPipe（Face Landmarker）を使います。部品と顔のモデルは、はじめて使うときに jsdelivr と Google の配信元から読み込みます。読み取りはこのブラウザの中で行い、オトノハがカメラの映像をどこかへ送ることはありません。重いときは、読み取る回数を下げるか、口の動きを「マイクだけ」にして、顔の読み取りを切ります。</p>
+<p class="studio-note">顔の読み取りには Google の MediaPipe（Face Landmarker）を使います。部品と顔のモデルは、はじめて使うときに jsdelivr と Google の配信元から読み込みます。読み取りはこのブラウザの中で行い、オトノハがカメラの映像をどこかへ送ることはありません。3D の口・まばたき・顔の向きは、カメラだけで動かします（マイクの声では動きません）。読み取る回数とグラフィックの力の使い方は、下の「軽さ」にあります。</p>
 </details>
 <details class="scene-details" id="vrmExprBox"><summary>表情（名前を変える・組み合わせて増やす）</summary>
 <p class="studio-note">VRM に入っている表情の名前を変えたり、ボタンに出さないようにしたりできます。「組み合わせ」は、いくつかの表情を好きな強さで重ねた新しい表情です（例：照れ＝喜 60%＋楽 40%）。名前と組み合わせは、衣装（VRM）をまたいで使えます（同じ名前の表情があるモデルなら、同じように動きます）。表情そのものの形を増やすには、VRoid Studio などで VRM に表情を足します。</p>
@@ -2068,16 +2083,22 @@ lookPaint(look);
 <div id="vrmMixList" class="vrm-mix-list"></div>
 </details>
 <details class="scene-details" id="vrmMotionBox"><summary>動き（VRMA：手を振る・お辞儀など）</summary>
-<p class="studio-note">VRM 用の動きのファイル（.vrma）を足すと、本番の「👗 表情」タブの「動き」のボタンで再生できます。もう一度押すと止まります。動いているあいだも、顔の向き・表情・口はカメラやマイクで動きます。「くり返す」にした動きと、1秒に満たない動き（手ハートのような、ポーズだけのもの）と「終わりの形のまま止める」にした動きは、止めるまで続きます。</p>
+<p class="studio-note">VRM 用の動きのファイル（.vrma）を足すと、本番の「👗 表情」タブの「動き」のボタンで再生できます。もう一度押すと止まります。動いているあいだも、顔の向き・表情・口はカメラで動きます。「くり返す」にした動きと、1秒に満たない動き（手ハートのような、ポーズだけのもの）と「終わりの形のまま止める」にした動きは、止めるまで続きます。</p>
 <div class="studio-row"><label class="ghost-btn vrm-file">＋ 動き（.vrma）を足す（まとめて選べます）<input type="file" id="vrmaFile" accept=".vrma" multiple hidden></label></div>
 <ol class="vrm-list" id="vrmaList"></ol>
 <p class="studio-mini" id="vrmaInfo" aria-live="polite"></p>
 </details>
-<details class="scene-details" id="vrmLookBox"><summary>見た目・軽さ</summary>
+<details class="scene-details" id="vrmLookBox"><summary>見た目（明るさ・腕の角度・表情の強さ）</summary>
 <label class="studio-field">明るさ <output id="vrmLightVal"></output><input id="vrmLight" type="range" min="30" max="200" step="5"></label>
 <label class="studio-field">腕を下ろす角度 <output id="vrmArmVal"></output><input id="vrmArm" type="range" min="30" max="85" step="1"></label>
 <label class="studio-field">表情ボタンの強さ <output id="vrmExprAmtVal"></output><input id="vrmExprAmt" type="range" min="0" max="100" step="5"></label>
+</details>
+<details class="scene-details" id="vrmPerfBox"><summary>軽さ（パソコンが重いとき）</summary>
+<p class="studio-note">上の「重くなったら、自動で軽くする」が入っていれば、重くなったときに下の項目を自動で段階的に下げ、軽くなれば戻します（ここの値そのものは変えません）。手で決めるときは、効き目の大きい順に：描画の細かさ → 輪郭線 → 顔を読み取る回数 → 髪・服の揺れ です。</p>
 <label class="studio-field">3D の描画の細かさ <select id="vrmQuality"><option value="50">50%（いちばん軽い）</option><option value="75">75%</option><option value="100">100%（くっきり・重い）</option></select></label>
+<label class="studio-field"><input type="checkbox" id="vrmOutline"> 輪郭線を描く（切ると、3D を描く手間が3割ほど減ります。線のないやわらかい見た目になります）</label>
+<label class="studio-field">顔を読み取る回数（1秒あたり） <select id="vrmFps"><option value="10">10回（軽い）</option><option value="15">15回</option><option value="20">20回</option><option value="30">30回（なめらか・重い）</option></select></label>
+<label class="studio-field"><input type="checkbox" id="vrmGpu"> グラフィックの力を使って読み取る（使えない端末では、自動でパソコンの力に切り替えます）</label>
 <label class="studio-field"><input type="checkbox" id="vrmSpring"> 髪・服の揺れを動かす（切ると軽くなります）</label>
 </details>
 </div>
@@ -2117,9 +2138,9 @@ lookPaint(look);
 <div class="studio-field" data-not="3d">専用の背景画像（登録すると「専用の背景画像」に切り替わります）<label class="bg-pick"><input type="file" id="charBgFile" accept="image/png,image/webp,image/jpeg" aria-label="このキャラクターの背景画像"></label><span class="png-name" id="charBgName">未登録</span><button type="button" id="charBgRemove" class="fx-remove" hidden>専用の背景画像を外す</button></div>
 <p class="studio-note" data-not="3d">口が開く音量・口を閉じるまで・まばたき・位置と大きさ・動きの大きさは、キャラクターごとに保存されます。</p>
 </div>
-<label class="studio-field">口が開く音量 <output id="thresholdValue">−38 dB</output><input type="range" id="studioThreshold" min="-65" max="-5" step="1" value="-38"></label>
+<label class="studio-field" data-not="3d">口が開く音量 <output id="thresholdValue">−38 dB</output><input type="range" id="studioThreshold" min="-65" max="-5" step="1" value="-38"></label>
 <label class="studio-field" data-not="3d">口を閉じるまで <output id="holdValue">140 ms</output><input type="range" id="studioHold" min="40" max="600" step="10" value="140"></label>
-<div class="studio-inline" data-not="3d"><label class="studio-field">口の動き<select id="studioMouthMode"><option value="hold">声が出ているあいだ開けたまま</option><option value="flap">声が出ているあいだパクパクを繰り返す</option></select></label></div><div class="studio-inline"><label class="studio-field">パクパクの長さ（いちばん短いとき） <output id="flapMinValue">80 ms</output><input type="range" id="studioFlapMin" min="40" max="400" step="10" value="80"></label><label class="studio-field">パクパクの長さ（いちばん長いとき） <output id="flapMaxValue">220 ms</output><input type="range" id="studioFlapMax" min="40" max="600" step="10" value="220"></label></div><p class="studio-note" data-not="3d">「口が開く音量」を超えた声に反応します。パクパクは、開けている時間・閉じている時間を、この範囲の中から毎回ランダムに決めます。映像のなめらかさ（fps）より速くは動けません（10fpsなら100msより短くしても同じ動きです）。</p><label class="studio-field"><input id="studioBlink" type="checkbox" checked> 自動まばたき（約3〜6秒おき）</label><fieldset class="scene-set" data-not="rec"><legend>歌うときの口パク（オケがマイクに混ざるとき）</legend><label class="studio-field"><input id="songThOn" type="checkbox"> 歌うときは、別の「口が開く音量」を使う</label><label class="studio-field">歌うときの口が開く音量 <output id="songThVal">−30 dB</output><input type="range" id="songThDb" min="-65" max="-5" step="1" value="-30"></label><div class="studio-row"><button type="button" id="songThMeasure">オケだけ流して測る（5秒）</button></div><p class="studio-note" id="songThInfo" aria-live="polite"></p><p class="studio-note">AG03 などでオケと声を混ぜていて、オケだけで口が動いてしまうときに使います。本番の「表情」タブの「歌の口パク」を押している間（パソコンで伴奏タブを取り込んでいるときは、歌い始めを見つけている間も）、この音量より大きい声で口が開きます。いつもの「口が開く音量」のほうが大きいときは、そちらを使います。測るときは、マイクを入れて、声を出さずにオケのいちばん大きいところを流してください。</p></fieldset>
+<div class="studio-inline" data-not="3d"><label class="studio-field">口の動き<select id="studioMouthMode"><option value="hold">声が出ているあいだ開けたまま</option><option value="flap">声が出ているあいだパクパクを繰り返す</option></select></label></div><div class="studio-inline" data-not="3d"><label class="studio-field">パクパクの長さ（いちばん短いとき） <output id="flapMinValue">80 ms</output><input type="range" id="studioFlapMin" min="40" max="400" step="10" value="80"></label><label class="studio-field">パクパクの長さ（いちばん長いとき） <output id="flapMaxValue">220 ms</output><input type="range" id="studioFlapMax" min="40" max="600" step="10" value="220"></label></div><p class="studio-note" data-not="3d">「口が開く音量」を超えた声に反応します。パクパクは、開けている時間・閉じている時間を、この範囲の中から毎回ランダムに決めます。映像のなめらかさ（fps）より速くは動けません（10fpsなら100msより短くしても同じ動きです）。</p><label class="studio-field" data-not="3d"><input id="studioBlink" type="checkbox" checked> 自動まばたき（約3〜6秒おき）</label><fieldset class="scene-set" data-not="rec 3d"><legend>歌うときの口パク（オケがマイクに混ざるとき）</legend><label class="studio-field"><input id="songThOn" type="checkbox"> 歌うときは、別の「口が開く音量」を使う</label><label class="studio-field">歌うときの口が開く音量 <output id="songThVal">−30 dB</output><input type="range" id="songThDb" min="-65" max="-5" step="1" value="-30"></label><div class="studio-row"><button type="button" id="songThMeasure">オケだけ流して測る（5秒）</button></div><p class="studio-note" id="songThInfo" aria-live="polite"></p><p class="studio-note">AG03 などでオケと声を混ぜていて、オケだけで口が動いてしまうときに使います。本番の「表情」タブの「歌の口パク」を押している間（パソコンで伴奏タブを取り込んでいるときは、歌い始めを見つけている間も）、この音量より大きい声で口が開きます。いつもの「口が開く音量」のほうが大きいときは、そちらを使います。測るときは、マイクを入れて、声を出さずにオケのいちばん大きいところを流してください。</p></fieldset>
 <details data-not="3d"><summary>位置・サイズを調整</summary><label class="studio-field">大きさ <output id="scaleVal">85%</output><input id="studioScale" type="range" min="10" max="500" value="85"></label><label class="studio-field">左右<input id="studioX" type="range" min="-300" max="300" value="0"></label><label class="studio-field">上下（大きくした立ち絵の頭が切れるときは右へ動かすと下がります） <output id="yVal">0%</output><input id="studioY" type="range" min="-200" max="500" value="0"></label><label class="studio-field"><input id="studioBounce" type="checkbox" checked> 発話時に少し弾む</label></details><fieldset class="scene-set motion-set" data-not="3d"><legend>動きの大きさ・速さ（キャラクターごとに保存。表情に連動した動きは、その表情の欄の値を使います）</legend><label class="studio-field">歌うゆらぎの大きさ <output data-out="studioMotionSing"></output><input id="studioMotionSing" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">歌うゆらぎの速さ <output data-out="studioMotionSingSpeed"></output><input id="studioMotionSingSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">ぴょんぴょんの高さ <output data-out="studioMotionHop"></output><input id="studioMotionHop" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">ぴょんぴょんの速さ <output data-out="studioMotionHopSpeed"></output><input id="studioMotionHopSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">ガタガタの大きさ <output data-out="studioMotionShake"></output><input id="studioMotionShake" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">ガタガタの速さ <output data-out="studioMotionShakeSpeed"></output><input id="studioMotionShakeSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">右往左往の歩く幅 <output data-out="studioMotionWander"></output><input id="studioMotionWander" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">右往左往の速さ <output data-out="studioMotionWanderSpeed"></output><input id="studioMotionWanderSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">いやいやの大きさ <output data-out="studioMotionIya"></output><input id="studioMotionIya" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">いやいやの速さ <output data-out="studioMotionIyaSpeed"></output><input id="studioMotionIyaSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">呼吸・話すときの動きの大きさ <output data-out="studioMotionAmt"></output><input id="studioMotionAmt" type="range" min="0" max="200" step="5" value="100"></label><p class="studio-note">大きさは、画面に見えている立ち絵の高さに合わせて決まるので、立ち絵の大きさを変えても同じ％なら同じくらいに見えます。どの動きも立ち絵の縦横比は変えず、位置の移動と傾きだけで動かします。0%にするとその動きは止まります。動きを切り替えるときは0.3秒ほどかけてなめらかに移ります。</p></fieldset>
 <hr class="studio-divider">
 <label class="studio-field">季節の演出・画像のプリセット（量・速さ・大きさ・濃さは、季節とプリセットごとに保存。名義・キャラクターを切り替えても変わりません）<select id="studioEffect"><option value="none">なし</option></select></label><div class="fx-preset"><div class="studio-row"><button type="button" id="fxPresetNew">＋ 画像のプリセットを作る</button><button type="button" id="fxPresetDup" class="fxp-only">複製</button><button type="button" id="fxPresetDel" class="fxp-only">このプリセットを削除</button></div><label class="studio-field fxp-only">プリセットの名前<input id="fxPresetName" type="text" maxlength="30" placeholder="例：彼岸花／マカロン"></label></div>
@@ -8106,6 +8127,7 @@ window.addEventListener('storage',e=>{
     fxPresets:null,
     fps:30,
     light:false,
+    autoPerf:true,
     motion:'still',
     vidFormat:'mp4',
     vidQuality:8,
@@ -8401,6 +8423,7 @@ function sanitize(v){
     }
     out.fps=[10,15,30].includes(Number(v.fps))?Number(v.fps):30;
     out.light=v.light===true;
+    out.autoPerf=v.autoPerf!==false;
     out.motion=['still','sing','hop','shake','wander','iya'].includes(v.motion)?v.motion:'still';
     out.vidFormat=v.vidFormat==='webm'?'webm':'mp4';
     out.vidEngine=['auto','xmp4','webcodecs','mediarecorder'].includes(v.vidEngine)?v.vidEngine:'auto';
@@ -8466,7 +8489,7 @@ function sanitize(v){
   function vrmClean(v){
     v=v&&typeof v==='object'?v:{};
     const N=(x,lo,hi,d)=>{const n=Number(x);return Number.isFinite(n)?Math.max(lo,Math.min(hi,n)):d},B=(x,d)=>typeof x==='boolean'?x:d,S=(x,n)=>String(x??'').slice(0,n),id=x=>/^[a-z0-9]{1,16}$/.test(x)?x:'';
-    const o={on:true,models:[],sel:'',pos:{},quality:[50,75,100].includes(v.quality)?v.quality:75,light:N(v.light,30,200,100),arm:N(v.arm,30,85,65),spring:B(v.spring,true),exprAmt:N(v.exprAmt,0,100,100)};
+    const o={on:true,models:[],sel:'',pos:{},quality:[50,75,100].includes(v.quality)?v.quality:75,light:N(v.light,30,200,100),arm:N(v.arm,30,85,65),spring:B(v.spring,true),outline:B(v.outline,true),exprAmt:N(v.exprAmt,0,100,100)};
     if(Array.isArray(v.models))for(const m of v.models.slice(0,40)){
       if(!m||typeof m!=='object'||!id(m.id)||o.models.some(x=>x.id===m.id))continue;
       const x={id:m.id,name:S(m.name,40)||'VRM',size:Math.max(0,Math.floor(Number(m.size)||0)),at:S(m.at,10)};
@@ -11026,7 +11049,7 @@ const TELOP_ANIM={band:'帯で出す（テロップ）',pop:'中央にどん',sc
     const now=performance.now(),anim=TELOP_ANIM[st.anim]?st.anim:'band';
     // 帯・中央は、同じ出し方の前のものと入れ替える（重ならないように）
     if(anim==='band'||anim==='pop')telops=telops.filter(t=>t.anim!==anim);
-    const n=Math.max(1,Math.min(16,st.n||8)),cnt=anim==='scatter'?(state.light?Math.ceil(n/2):n):1;
+    const n=Math.max(1,Math.min(16,st.n||8)),cnt=anim==='scatter'?(lightEff()?Math.ceil(n/2):n):1;
     const parts=[];
     // 散らす：画面を升目に分けて、重ならない升に1つずつ（升の中で少しずらす）
     const cols=W>H?4:2,rows=W>H?4:8,cells=[];
@@ -11291,7 +11314,7 @@ const MANPU={sweat:{name:'汗',img:'deco-sweat'},spark:{name:'きらめき（笑
   // 漫符の量：少なめ（2〜3コ）／ふつう／多め（とても焦る様子）
   const MANPU_AMT={few:{sweat:3,spark:3,heart:2},mid:{sweat:5,spark:5,heart:3},many:{sweat:8,spark:7,heart:5}};
   function manpuEmit(id,now){
-    const mc=mpCfg(id),amt=MANPU_AMT[mc.a]||MANPU_AMT.mid,n=Math.max(1,Math.round(amt[id]*(state.light?.6:1)));
+    const mc=mpCfg(id),amt=MANPU_AMT[mc.a]||MANPU_AMT.mid,n=Math.max(1,Math.round(amt[id]*(lightEff()?.6:1)));
     if(id==='sweat'){
       // 汗：頭のまわり（顔の外）に、上半分の弧に沿って並べる。しずくの先はキャラクター（頭の中心）へ向ける。ぴ・ぴ・ぴと順に出る
       const few=mc.a==='few';
@@ -11379,7 +11402,7 @@ const MANPU={sweat:{name:'汗',img:'deco-sweat'},spark:{name:'きらめき（笑
   function decoBusy(){return !!decoReady&&(decos.length>0||manpuOn.size>0)}
   function decoClear(){decos=[];if(typeof renderTelopNow==='function')renderTelopNow()}
   function decoSpawn(kind){
-    const rc=rcCfg(kind),now=performance.now(),k=Math.min(W,H)/720,n=Math.min(rc.n,state.light?5:12),rs=rc.s/100;
+    const rc=rcCfg(kind),now=performance.now(),k=Math.min(W,H)/720,n=Math.min(rc.n,lightEff()?5:12),rs=rc.s/100;
     for(let i=0;i<n;i++){
       if(kind==='grass'){
         // 秒数：画面の端から端まで跳ねていくのにかかる時間（1つずつ少しずつ違う）
@@ -11833,8 +11856,10 @@ const LIVE_CLASSIC=['#e8c984','#fffdf7','#dfb4c3','#a9cfa7','#5e4a43'],
         g.translate(x,y);g.rotate(o.tilt);g.scale(sc,sc);g.drawImage(img,-w/2,-h/2,w,h)
       }else{
         // 画面の下にならべ、下から差し上げる（持ち手の下のほうは画面の外）。軸は絵の下の端の真ん中
-        const x=W*(n===1?.5:.08+.84*i/(n-1)),rise=Math.min(1,life/.45),e=1-Math.pow(1-rise,3),
-          y=H+h-(h*.78)*e,a=Math.sin(life*Math.PI*2*1.1+o.ph*.3+i*.6)*.32;
+        // 0.13.6：下に流れるテロップがあるときは、その上の端から差し上げ、テロップには重ねない
+        const hb=H-liveBand('bottom'),x=W*(n===1?.5:.08+.84*i/(n-1)),rise=Math.min(1,life/.45),e=1-Math.pow(1-rise,3),
+          y=hb+h-(h*.78)*e,a=Math.sin(life*Math.PI*2*1.1+o.ph*.3+i*.6)*.32;
+        if(hb<H){g.beginPath();g.rect(0,0,W,hb);g.clip()}
         g.translate(x,y);g.rotate(a);g.drawImage(img,-w/2,-h,w,h)
       }
       g.restore()
@@ -11921,7 +11946,7 @@ const LIVE_CLASSIC=['#e8c984','#fffdf7','#dfb4c3','#a9cfa7','#5e4a43'],
     E('celebNum').onchange=e=>{L().celeb.num=e.target.value==='total'?'total':'plus';save()};
     // 手で出す：見出しと「大感謝！」（数は、本番の欄に入れたときだけ）
     const manual=kind=>{
-      const c=L().celeb,num=(E('celebManNum').value||'').trim().slice(0,20);
+      const c=L().celeb,num=(E(kind==='likes'?'celebNumLikes':kind==='views'?'celebNumViews':'celebNumFree').value||'').trim().slice(0,20);
       celebrate({label:kind==='likes'?c.lLikes:kind==='views'?c.lViews:c.free,num,kind})
     };
     E('celebLikes').onclick=()=>manual('likes');
@@ -12265,7 +12290,7 @@ let W=1280,
     cx.rotate(pose.rot);
     cx.translate(0,(geo.bottom-pose.pv)*k);
     cx.imageSmoothingEnabled=true;
-    cx.imageSmoothingQuality=state.light?'medium':'high';
+    cx.imageSmoothingQuality=lightEff()?'medium':'high';
 
     if(im){
       const ref=images.png0||im;
@@ -12374,7 +12399,7 @@ let W=1280,
     if(fx==='none')return;
     if(fx==='autumn'||fx==='winter')autumnNeed();
     const S=fxSet(),
-      N=state.light?Math.min(S.count,40):S.count;
+      N=lightEff()?Math.min(S.count,40):S.count;
     const t=now/1000,
       u=H/720,
       m=70*u,
@@ -12438,7 +12463,7 @@ let W=1280,
     const fx=curEffect();
     if(fx==='none')return;
     const S=fxSet(),
-      N=state.light?Math.min(S.count,40):S.count;
+      N=lightEff()?Math.min(S.count,40):S.count;
     const t=now/1000,
       geo=avatarGeom(),
       faceR=Math.max(.6,Math.min(1.6,geo.h/612)),
@@ -13165,7 +13190,7 @@ let frameToken=0,
 
   document.addEventListener('visibilitychange',()=>{
     const w=ticker();
-    if(w)w.postMessage(document.hidden?Math.max(33,Math.round(1000/(state.fps||30))):0);
+    if(w)w.postMessage(document.hidden?Math.max(33,Math.round(1000/fpsEff())):0);
     scheduleFrame()
   });
 
@@ -13201,13 +13226,13 @@ let frameToken=0,
   function frame(){
     const now=performance.now();
     lastFrameAt=now;
-    if(previous&&now-previous<1000/(state.fps||30)-4){
+    if(previous&&now-previous<1000/fpsEff()-4){
       scheduleFrame();
       return
     }
     // 0.11.22：10fps（1コマ0.1秒）でも演出の進み方が遅れないよう、上限を0.08秒から0.25秒に（止まっていたあとの大きな飛びだけを防ぐ）
     const dt=Math.min(.25,(now-previous)/1000||.016);
-    if(previous&&now-previous<500)fpsNow+=(Math.min(state.fps||30,1000/(now-previous))-fpsNow)*.1;
+    if(previous&&now-previous<500)fpsNow+=(Math.min(fpsEff(),1000/(now-previous))-fpsNow)*.1;
     previous=now;
     {
       const out=!!(outputWindow&&!outputWindow.closed);
@@ -13290,20 +13315,50 @@ let frameToken=0,
     scheduleFrame()
   }
 
-  // 描くのが追いつかない状態が数秒つづいたら、軽くする方法を一度だけ知らせる（勝手には変えない）
-  // 重さは「遅いコマが続いた時間」で数える（コマ数で数えると、遅い端末ほど知らせが遅れる）
-  let slowMs=0,slowLast=0,slowTold=false;
+  // ---- 0.13.6：重くなったら、自動で軽くする（state.autoPerf。はじめから入）
+  // 段階（perfLv）は保存しない。設定の値はそのままにして、上から「上限」をかけるだけ（軽くなれば、少しずつ元へ戻す）。
+  // 重さは、1コマを描くのにかかった時間と、実際に描けているコマ数で見る。収録中は、なめらかさ（fps）だけは変えない
+  const PERF_2D=[{},{light:true},{light:true,fps:15},{light:true,fps:10}],
+    PERF_3D=[{},{q:75,face:15},{q:50,face:10},{q:50,face:10,outline:false,spring:false},{q:50,face:10,outline:false,spring:false,light:true,fps:15},{q:50,face:10,outline:false,spring:false,light:true,fps:10}];
+  let perfLv=0;
+  const perfSteps=()=>OTONOHA_TARGET==='3d'?PERF_3D:PERF_2D,perfCap=()=>perfSteps()[perfLv]||{};
+  function fpsEff(){const f=state.fps||30,c=perfCap().fps;return c&&!studioCapturing&&!captureStarting?Math.min(f,c):f}
+  function lightEff(){return !!state.light||!!perfCap().light}
+  function perfDesc(lv){
+    const c=perfSteps()[lv]||{},p=[];
+    if(c.q)p.push('3D の細かさ '+c.q+'%');if(c.face)p.push('顔の読み取り 1秒に'+c.face+'回まで');
+    if(c.outline===false)p.push('輪郭線を描かない');if(c.spring===false)p.push('髪・服の揺れを止める');if(c.light)p.push('軽量モード');if(c.fps)p.push(c.fps+'fps');
+    return p.join('・')
+  }
+  function perfSet(lv,down){
+    perfLv=Math.max(0,Math.min(perfSteps().length-1,lv));
+    applyPerf();
+    if(down)toast('動きが重くなってきたので、自動で軽くしました（'+perfDesc(perfLv)+'）。軽くなれば、少しずつ元に戻します',6000)
+  }
+  // 描くのが追いつかない状態が数秒つづいたら：自動のときは1段ずつ軽くし、切っているときは軽くする方法を一度だけ知らせる
+  let slowMs=0,slowLast=0,slowTold=false,fastMs=0,downAt=0,upAt=0,upBlock=0;
   // 1コマを描くのにかかった時間の集計（重さを確かめる用。読むと0に戻る）
   const perfStat={n:0,sum:0,max:0};
-  window.__otonohaPerf=()=>{const r={n:perfStat.n,avg:perfStat.n?perfStat.sum/perfStat.n:0,max:perfStat.max};perfStat.n=0;perfStat.sum=0;perfStat.max=0;return r};
+  window.__otonohaPerf=()=>{const r={n:perfStat.n,avg:perfStat.n?perfStat.sum/perfStat.n:0,max:perfStat.max,lv:perfLv,fpsNow};perfStat.n=0;perfStat.sum=0;perfStat.max=0;return r};
+  window.__otonohaPerfSet=lv=>perfSet(lv,false);
   function perfWatch(cost){
-    if(slowTold||(state.light&&(state.fps||30)<=15))return;
     const t=performance.now(),dt=slowLast?Math.min(1000,t-slowLast):0;
     slowLast=t;
-    slowMs=cost>800/(state.fps||30)?slowMs+dt:Math.max(0,slowMs-dt*2);
-    if(slowMs<6000)return;
-    slowTold=true;
-    E('perfHint').hidden=false
+    if(document.hidden)return;
+    const fe=fpsEff(),budget=1000/fe,slow=cost>budget*.8||fpsNow<fe*.7,fast=cost<budget*.35&&fpsNow>fe*.9;
+    slowMs=slow?slowMs+dt:Math.max(0,slowMs-dt*2);
+    fastMs=fast?fastMs+dt:0;
+    // 試験の自動操作（navigator.webdriver）では、試験で頼んだときだけ自動で変える（遅い試験用の環境で、ほかの試験の見た目が変わらないように）
+    const auto=state.autoPerf!==false&&(!navigator.webdriver||window.__otonohaAutoPerfTest);
+    if(!auto){
+      if(slowTold||(lightEff()&&fe<=15)||slowMs<6000)return;
+      slowTold=true;E('perfHint').hidden=false;return
+    }
+    if(slowMs>=4000&&perfLv<perfSteps().length-1){
+      // 戻してすぐ（30秒以内）にまた重くなったときは、5分のあいだ戻さない
+      if(t-upAt<30000)upBlock=t+300000;
+      slowMs=0;fastMs=0;downAt=t;perfSet(perfLv+1,true)
+    }else if(perfLv>0&&fastMs>=20000&&t-downAt>30000&&t>upBlock){fastMs=0;upAt=t;perfSet(perfLv-1,false)}
   }
   E('perfHintNo').onclick=()=>{E('perfHint').hidden=true};
   E('perfHintGo').onclick=()=>{
@@ -14585,17 +14640,18 @@ const FXK=['count','speed','fxSize','fxOpacity','imageMotion'],
   });
 
   function applyPerfLabel(){
-    E('studioSizeLabel').textContent=`${W} × ${H} / ${state.fps||30}fps`+(state.light?' / 軽量モード':'')
+    E('studioSizeLabel').textContent=`${W} × ${H} / ${fpsEff()}fps`+(lightEff()?' / 軽量モード':'')+(perfLv?' / 自動で軽くしています':'')
   }
 
   function applyPerf(){
-    document.body.toggleAttribute('data-light',!!state.light);
-    window.__otoLight=!!state.light;
+    document.body.toggleAttribute('data-light',lightEff());
+    window.__otoLight=lightEff();
+    {const a=E('studioAutoPerf');if(a)a.checked=state.autoPerf!==false;const i=E('perfAutoInfo');if(i)i.textContent=perfLv?'いま自動で軽くしています（'+perfDesc(perfLv)+'）。軽くなれば、少しずつ元に戻します。':state.autoPerf===false?'':'いまは設定どおりに動いています。'}
     E('studioFps').value=String(state.fps||30);
     E('studioLight').checked=!!state.light;
     applyPerfLabel();
     const w=tickWorker;
-    if(w&&document.hidden)w.postMessage(Math.max(33,Math.round(1000/(state.fps||30))))
+    if(w&&document.hidden)w.postMessage(Math.max(33,Math.round(1000/fpsEff())))
   }
 
   E('studioFps').onchange=e=>{
@@ -14606,6 +14662,11 @@ const FXK=['count','speed','fxSize','fxOpacity','imageMotion'],
     if(mediaRecorder&&mediaRecorder.state==='recording')toast('収録中の動画には、次の収録から反映されます',4000)
   };
 
+  E('studioAutoPerf').onchange=e=>{
+    state.autoPerf=e.target.checked;
+    if(!state.autoPerf&&perfLv)perfSet(0,false);else applyPerf();
+    save()
+  };
   E('studioLight').onchange=e=>{
     state.light=e.target.checked;
     applyPerf();
@@ -14619,7 +14680,7 @@ const FXK=['count','speed','fxSize','fxOpacity','imageMotion'],
   let liteAt=0;
   function liteMirror(now){
     const m=E('studioCanvasLite');
-    if(!m||!state.light)return;
+    if(!m||!lightEff())return;
     if(now-liteAt<125)return;
     liteAt=now;
     const r=canvas.getBoundingClientRect();
@@ -14635,7 +14696,7 @@ const FXK=['count','speed','fxSize','fxOpacity','imageMotion'],
   let pvAt=0;
   function previewMirror(now){
     if(document.body.dataset.page!=='settings')return;
-    if(now-pvAt<(state.light?95:66))return;
+    if(now-pvAt<(lightEff()?95:66))return;
     pvAt=now;
     for(const id of ['settingsPreview','scenePreview']){
       const c=E(id);
@@ -14896,7 +14957,7 @@ let mscSel='',mscLast=0;const mscEnv={},mscRun={},mscPlay={},mscWalk={};
       if(e1>.01){const hz=hzCap(4.2);dy-=e1*(5+Math.abs(Math.sin(t*TAU*hz))*10)*u;rot+=Math.sin(t*TAU*hz)*e1*3*deg}
       const spc=avSprite(im,{x:0,y:0,w:im.width,h:im.height},f);
       const pvy=m.motion==='play'||m.motion==='walk'?h/2:0;
-      g.save();g.translate(x+dx,y+dy+pvy);g.rotate(rot+(m.tilt||0)*deg);if(pvy)g.translate(0,-pvy);g.imageSmoothingEnabled=true;g.imageSmoothingQuality=state.light?'medium':'high';
+      g.save();g.translate(x+dx,y+dy+pvy);g.rotate(rot+(m.tilt||0)*deg);if(pvy)g.translate(0,-pvy);g.imageSmoothingEnabled=true;g.imageSmoothingQuality=lightEff()?'medium':'high';
       if(spc)g.drawImage(spc.c,-spc.dw/2,-spc.dh/2);else g.drawImage(im,-w/2,-h/2,w,h);
       g.restore();
       m._box={x:x-w/2,y:y-h/2,w,h}

@@ -303,7 +303,7 @@
     cx.rotate(pose.rot);
     cx.translate(0,(geo.bottom-pose.pv)*k);
     cx.imageSmoothingEnabled=true;
-    cx.imageSmoothingQuality=state.light?'medium':'high';
+    cx.imageSmoothingQuality=lightEff()?'medium':'high';
 
     if(im){
       const ref=images.png0||im;
@@ -412,7 +412,7 @@
     if(fx==='none')return;
     if(fx==='autumn'||fx==='winter')autumnNeed();
     const S=fxSet(),
-      N=state.light?Math.min(S.count,40):S.count;
+      N=lightEff()?Math.min(S.count,40):S.count;
     const t=now/1000,
       u=H/720,
       m=70*u,
@@ -476,7 +476,7 @@
     const fx=curEffect();
     if(fx==='none')return;
     const S=fxSet(),
-      N=state.light?Math.min(S.count,40):S.count;
+      N=lightEff()?Math.min(S.count,40):S.count;
     const t=now/1000,
       geo=avatarGeom(),
       faceR=Math.max(.6,Math.min(1.6,geo.h/612)),

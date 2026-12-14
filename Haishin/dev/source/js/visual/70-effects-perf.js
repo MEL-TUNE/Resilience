@@ -134,17 +134,18 @@
   });
 
   function applyPerfLabel(){
-    E('studioSizeLabel').textContent=`${W} × ${H} / ${state.fps||30}fps`+(state.light?' / 軽量モード':'')
+    E('studioSizeLabel').textContent=`${W} × ${H} / ${fpsEff()}fps`+(lightEff()?' / 軽量モード':'')+(perfLv?' / 自動で軽くしています':'')
   }
 
   function applyPerf(){
-    document.body.toggleAttribute('data-light',!!state.light);
-    window.__otoLight=!!state.light;
+    document.body.toggleAttribute('data-light',lightEff());
+    window.__otoLight=lightEff();
+    {const a=E('studioAutoPerf');if(a)a.checked=state.autoPerf!==false;const i=E('perfAutoInfo');if(i)i.textContent=perfLv?'いま自動で軽くしています（'+perfDesc(perfLv)+'）。軽くなれば、少しずつ元に戻します。':state.autoPerf===false?'':'いまは設定どおりに動いています。'}
     E('studioFps').value=String(state.fps||30);
     E('studioLight').checked=!!state.light;
     applyPerfLabel();
     const w=tickWorker;
-    if(w&&document.hidden)w.postMessage(Math.max(33,Math.round(1000/(state.fps||30))))
+    if(w&&document.hidden)w.postMessage(Math.max(33,Math.round(1000/fpsEff())))
   }
 
   E('studioFps').onchange=e=>{
@@ -155,6 +156,11 @@
     if(mediaRecorder&&mediaRecorder.state==='recording')toast('収録中の動画には、次の収録から反映されます',4000)
   };
 
+  E('studioAutoPerf').onchange=e=>{
+    state.autoPerf=e.target.checked;
+    if(!state.autoPerf&&perfLv)perfSet(0,false);else applyPerf();
+    save()
+  };
   E('studioLight').onchange=e=>{
     state.light=e.target.checked;
     applyPerf();
@@ -168,7 +174,7 @@
   let liteAt=0;
   function liteMirror(now){
     const m=E('studioCanvasLite');
-    if(!m||!state.light)return;
+    if(!m||!lightEff())return;
     if(now-liteAt<125)return;
     liteAt=now;
     const r=canvas.getBoundingClientRect();
@@ -184,7 +190,7 @@
   let pvAt=0;
   function previewMirror(now){
     if(document.body.dataset.page!=='settings')return;
-    if(now-pvAt<(state.light?95:66))return;
+    if(now-pvAt<(lightEff()?95:66))return;
     pvAt=now;
     for(const id of ['settingsPreview','scenePreview']){
       const c=E(id);

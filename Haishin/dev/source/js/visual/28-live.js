@@ -304,8 +304,10 @@
         g.translate(x,y);g.rotate(o.tilt);g.scale(sc,sc);g.drawImage(img,-w/2,-h/2,w,h)
       }else{
         // 画面の下にならべ、下から差し上げる（持ち手の下のほうは画面の外）。軸は絵の下の端の真ん中
-        const x=W*(n===1?.5:.08+.84*i/(n-1)),rise=Math.min(1,life/.45),e=1-Math.pow(1-rise,3),
-          y=H+h-(h*.78)*e,a=Math.sin(life*Math.PI*2*1.1+o.ph*.3+i*.6)*.32;
+        // 0.13.6：下に流れるテロップがあるときは、その上の端から差し上げ、テロップには重ねない
+        const hb=H-liveBand('bottom'),x=W*(n===1?.5:.08+.84*i/(n-1)),rise=Math.min(1,life/.45),e=1-Math.pow(1-rise,3),
+          y=hb+h-(h*.78)*e,a=Math.sin(life*Math.PI*2*1.1+o.ph*.3+i*.6)*.32;
+        if(hb<H){g.beginPath();g.rect(0,0,W,hb);g.clip()}
         g.translate(x,y);g.rotate(a);g.drawImage(img,-w/2,-h,w,h)
       }
       g.restore()
@@ -392,7 +394,7 @@
     E('celebNum').onchange=e=>{L().celeb.num=e.target.value==='total'?'total':'plus';save()};
     // 手で出す：見出しと「大感謝！」（数は、本番の欄に入れたときだけ）
     const manual=kind=>{
-      const c=L().celeb,num=(E('celebManNum').value||'').trim().slice(0,20);
+      const c=L().celeb,num=(E(kind==='likes'?'celebNumLikes':kind==='views'?'celebNumViews':'celebNumFree').value||'').trim().slice(0,20);
       celebrate({label:kind==='likes'?c.lLikes:kind==='views'?c.lViews:c.free,num,kind})
     };
     E('celebLikes').onclick=()=>manual('likes');

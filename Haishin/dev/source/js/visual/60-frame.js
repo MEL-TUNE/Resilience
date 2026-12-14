@@ -51,7 +51,7 @@
 
   document.addEventListener('visibilitychange',()=>{
     const w=ticker();
-    if(w)w.postMessage(document.hidden?Math.max(33,Math.round(1000/(state.fps||30))):0);
+    if(w)w.postMessage(document.hidden?Math.max(33,Math.round(1000/fpsEff())):0);
     scheduleFrame()
   });
 
@@ -87,13 +87,13 @@
   function frame(){
     const now=performance.now();
     lastFrameAt=now;
-    if(previous&&now-previous<1000/(state.fps||30)-4){
+    if(previous&&now-previous<1000/fpsEff()-4){
       scheduleFrame();
       return
     }
     // 0.11.22：10fps（1コマ0.1秒）でも演出の進み方が遅れないよう、上限を0.08秒から0.25秒に（止まっていたあとの大きな飛びだけを防ぐ）
     const dt=Math.min(.25,(now-previous)/1000||.016);
-    if(previous&&now-previous<500)fpsNow+=(Math.min(state.fps||30,1000/(now-previous))-fpsNow)*.1;
+    if(previous&&now-previous<500)fpsNow+=(Math.min(fpsEff(),1000/(now-previous))-fpsNow)*.1;
     previous=now;
     {
       const out=!!(outputWindow&&!outputWindow.closed);
@@ -176,20 +176,50 @@
     scheduleFrame()
   }
 
-  // 描くのが追いつかない状態が数秒つづいたら、軽くする方法を一度だけ知らせる（勝手には変えない）
-  // 重さは「遅いコマが続いた時間」で数える（コマ数で数えると、遅い端末ほど知らせが遅れる）
-  let slowMs=0,slowLast=0,slowTold=false;
+  // ---- 0.13.6：重くなったら、自動で軽くする（state.autoPerf。はじめから入）
+  // 段階（perfLv）は保存しない。設定の値はそのままにして、上から「上限」をかけるだけ（軽くなれば、少しずつ元へ戻す）。
+  // 重さは、1コマを描くのにかかった時間と、実際に描けているコマ数で見る。収録中は、なめらかさ（fps）だけは変えない
+  const PERF_2D=[{},{light:true},{light:true,fps:15},{light:true,fps:10}],
+    PERF_3D=[{},{q:75,face:15},{q:50,face:10},{q:50,face:10,outline:false,spring:false},{q:50,face:10,outline:false,spring:false,light:true,fps:15},{q:50,face:10,outline:false,spring:false,light:true,fps:10}];
+  let perfLv=0;
+  const perfSteps=()=>OTONOHA_TARGET==='3d'?PERF_3D:PERF_2D,perfCap=()=>perfSteps()[perfLv]||{};
+  function fpsEff(){const f=state.fps||30,c=perfCap().fps;return c&&!studioCapturing&&!captureStarting?Math.min(f,c):f}
+  function lightEff(){return !!state.light||!!perfCap().light}
+  function perfDesc(lv){
+    const c=perfSteps()[lv]||{},p=[];
+    if(c.q)p.push('3D の細かさ '+c.q+'%');if(c.face)p.push('顔の読み取り 1秒に'+c.face+'回まで');
+    if(c.outline===false)p.push('輪郭線を描かない');if(c.spring===false)p.push('髪・服の揺れを止める');if(c.light)p.push('軽量モード');if(c.fps)p.push(c.fps+'fps');
+    return p.join('・')
+  }
+  function perfSet(lv,down){
+    perfLv=Math.max(0,Math.min(perfSteps().length-1,lv));
+    applyPerf();
+    if(down)toast('動きが重くなってきたので、自動で軽くしました（'+perfDesc(perfLv)+'）。軽くなれば、少しずつ元に戻します',6000)
+  }
+  // 描くのが追いつかない状態が数秒つづいたら：自動のときは1段ずつ軽くし、切っているときは軽くする方法を一度だけ知らせる
+  let slowMs=0,slowLast=0,slowTold=false,fastMs=0,downAt=0,upAt=0,upBlock=0;
   // 1コマを描くのにかかった時間の集計（重さを確かめる用。読むと0に戻る）
   const perfStat={n:0,sum:0,max:0};
-  window.__otonohaPerf=()=>{const r={n:perfStat.n,avg:perfStat.n?perfStat.sum/perfStat.n:0,max:perfStat.max};perfStat.n=0;perfStat.sum=0;perfStat.max=0;return r};
+  window.__otonohaPerf=()=>{const r={n:perfStat.n,avg:perfStat.n?perfStat.sum/perfStat.n:0,max:perfStat.max,lv:perfLv,fpsNow};perfStat.n=0;perfStat.sum=0;perfStat.max=0;return r};
+  window.__otonohaPerfSet=lv=>perfSet(lv,false);
   function perfWatch(cost){
-    if(slowTold||(state.light&&(state.fps||30)<=15))return;
     const t=performance.now(),dt=slowLast?Math.min(1000,t-slowLast):0;
     slowLast=t;
-    slowMs=cost>800/(state.fps||30)?slowMs+dt:Math.max(0,slowMs-dt*2);
-    if(slowMs<6000)return;
-    slowTold=true;
-    E('perfHint').hidden=false
+    if(document.hidden)return;
+    const fe=fpsEff(),budget=1000/fe,slow=cost>budget*.8||fpsNow<fe*.7,fast=cost<budget*.35&&fpsNow>fe*.9;
+    slowMs=slow?slowMs+dt:Math.max(0,slowMs-dt*2);
+    fastMs=fast?fastMs+dt:0;
+    // 試験の自動操作（navigator.webdriver）では、試験で頼んだときだけ自動で変える（遅い試験用の環境で、ほかの試験の見た目が変わらないように）
+    const auto=state.autoPerf!==false&&(!navigator.webdriver||window.__otonohaAutoPerfTest);
+    if(!auto){
+      if(slowTold||(lightEff()&&fe<=15)||slowMs<6000)return;
+      slowTold=true;E('perfHint').hidden=false;return
+    }
+    if(slowMs>=4000&&perfLv<perfSteps().length-1){
+      // 戻してすぐ（30秒以内）にまた重くなったときは、5分のあいだ戻さない
+      if(t-upAt<30000)upBlock=t+300000;
+      slowMs=0;fastMs=0;downAt=t;perfSet(perfLv+1,true)
+    }else if(perfLv>0&&fastMs>=20000&&t-downAt>30000&&t>upBlock){fastMs=0;upAt=t;perfSet(perfLv-1,false)}
   }
   E('perfHintNo').onclick=()=>{E('perfHint').hidden=true};
   E('perfHintGo').onclick=()=>{

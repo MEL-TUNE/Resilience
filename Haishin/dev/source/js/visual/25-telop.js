@@ -37,7 +37,7 @@
     const now=performance.now(),anim=TELOP_ANIM[st.anim]?st.anim:'band';
     // 帯・中央は、同じ出し方の前のものと入れ替える（重ならないように）
     if(anim==='band'||anim==='pop')telops=telops.filter(t=>t.anim!==anim);
-    const n=Math.max(1,Math.min(16,st.n||8)),cnt=anim==='scatter'?(state.light?Math.ceil(n/2):n):1;
+    const n=Math.max(1,Math.min(16,st.n||8)),cnt=anim==='scatter'?(lightEff()?Math.ceil(n/2):n):1;
     const parts=[];
     // 散らす：画面を升目に分けて、重ならない升に1つずつ（升の中で少しずらす）
     const cols=W>H?4:2,rows=W>H?4:8,cells=[];

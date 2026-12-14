@@ -385,7 +385,10 @@
     try{if(localStorage.getItem(DECK_SET_LS)!=='0')box.open=true}catch(_){box.open=true}
     box.addEventListener('toggle',()=>{try{localStorage.setItem(DECK_SET_LS,box.open?'1':'0')}catch(_){}});
     E('deckSessBtn').onclick=()=>state.singSess?sessEnd():sessStart();
-    E('deckSetUndo').onclick=()=>SB.undo.click()
+    E('deckSetUndo').onclick=()=>SB.undo.click();
+    const ls=E('liveShow'),LS_K='otonoha-live-show-open';
+    try{if(localStorage.getItem(LS_K)==='0')ls.open=false}catch(_){}
+    ls.addEventListener('toggle',()=>{try{localStorage.setItem(LS_K,ls.open?'1':'0')}catch(_){}})
   }
 
   // 曲リスト：行は曲のIDごとに持ち、歌った曲だけ書き換える
@@ -747,7 +750,7 @@
   // 概要欄の形・画面に出すセトリの設定
   function renderSongOpts(){
     E('descHead').value=state.descHead;E('descEmpty').value=state.descEmpty;
-    E('setlistShow').value=state.setlistShow;E('setlistPos').value=state.setlistPos;E('setlistTime').value=String(state.setlistTime);
+    E('setlistShow').value=state.setlistShow;E('setlistShowLive').value=state.setlistShow;E('setlistPos').value=state.setlistPos;E('setlistTime').value=String(state.setlistTime);
     E('setlistSize').value=state.setlistSize;E('setlistSizeVal').textContent=state.setlistSize+'%';
     const v=(id,x)=>{const i=E(id);if(i&&document.activeElement!==i)i.value=x};
     v('setlistHead',state.setlistHead);v('setlistTheme',state.setlistTheme);v('setlistThemeLive',state.setlistTheme);
@@ -757,7 +760,7 @@
   const refreshDescs=()=>{for(const [id,rec] of sessBoxes)if(rec.desc.open){const c=sessOf(id);if(c)descBuild(c,rec)}};
   E('descHead').oninput=e=>{state.descHead=e.target.value.slice(0,200);save();refreshDescs()};
   E('descEmpty').onchange=e=>{state.descEmpty=e.target.value;save();refreshDescs()};
-  E('setlistShow').onchange=e=>{state.setlistShow=e.target.value;state.setlistHide='';save();renderSongOpts()};
+  E('setlistShow').onchange=E('setlistShowLive').onchange=e=>{state.setlistShow=e.target.value;state.setlistHide='';save();renderSongOpts()};
   E('setlistHead').oninput=e=>{state.setlistHead=e.target.value.slice(0,40);save()};
   for(const id of ['setlistTheme','setlistThemeLive'])E(id).oninput=e=>{state.setlistTheme=e.target.value.slice(0,80);const o=E(id==='setlistTheme'?'setlistThemeLive':'setlistTheme');if(o)o.value=state.setlistTheme;save()};
   E('setlistMax').oninput=e=>{state.setlistMax=Number(e.target.value)||10;E('setlistMaxVal').textContent=state.setlistMax+'曲';save()};
