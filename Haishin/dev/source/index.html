@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.6 / 本番の歌枠の演出・3D の軽さ</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.7 / 3D の解像度</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -565,8 +565,11 @@
 <label class="studio-field">表情ボタンの強さ <output id="vrmExprAmtVal"></output><input id="vrmExprAmt" type="range" min="0" max="100" step="5"></label>
 </details>
 <details class="scene-details" id="vrmPerfBox"><summary>軽さ（パソコンが重いとき）</summary>
-<p class="studio-note">上の「重くなったら、自動で軽くする」が入っていれば、重くなったときに下の項目を自動で段階的に下げ、軽くなれば戻します（ここの値そのものは変えません）。手で決めるときは、効き目の大きい順に：描画の細かさ → 輪郭線 → 顔を読み取る回数 → 髪・服の揺れ です。</p>
-<label class="studio-field">3D の描画の細かさ <select id="vrmQuality"><option value="50">50%（いちばん軽い）</option><option value="75">75%</option><option value="100">100%（くっきり・重い）</option></select></label>
+<p class="studio-note">上の「重くなったら、自動で軽くする」が入っていれば、重くなったときに、顔を読み取る回数・髪と服の揺れ・輪郭線・コマ数の順に自動で下げ（いちばん初めは、ふちのギザギザ対策を止めます）、軽くなれば戻します（ここの値そのものは変えません）。映像の大きさと 3D の描画の細かさ（解像度）は、自動では下げません。手で軽くするときに効き目が大きいのは、映像の大きさ → 描画の細かさ → 輪郭線 の順です。</p>
+<p class="studio-mini" id="vrmGpuInfo" aria-live="polite"></p>
+<label class="studio-field">映像の大きさ <select id="vrmRes"><option value="1080">1920×1080（くっきり。縦は 1080×1920）</option><option value="720">1280×720（軽い）</option></select></label>
+<label class="studio-field">3D の描画の細かさ <select id="vrmQuality"><option value="50">50%（いちばん軽い・ぼやける）</option><option value="75">75%</option><option value="100">100%（映像の大きさのまま）</option><option value="150">150%（大きく描いて縮める。ふちがいちばんなめらか・重い）</option></select></label>
+<label class="studio-field"><input type="checkbox" id="vrmAa"> ふちのギザギザをなめらかにする（髪や輪郭のふち。少し重くなります）</label>
 <label class="studio-field"><input type="checkbox" id="vrmOutline"> 輪郭線を描く（切ると、3D を描く手間が3割ほど減ります。線のないやわらかい見た目になります）</label>
 <label class="studio-field">顔を読み取る回数（1秒あたり） <select id="vrmFps"><option value="10">10回（軽い）</option><option value="15">15回</option><option value="20">20回</option><option value="30">30回（なめらか・重い）</option></select></label>
 <label class="studio-field"><input type="checkbox" id="vrmGpu"> グラフィックの力を使って読み取る（使えない端末では、自動でパソコンの力に切り替えます）</label>

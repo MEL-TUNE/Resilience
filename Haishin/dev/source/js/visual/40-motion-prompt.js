@@ -2,8 +2,11 @@
 
   function applyAspect(){
     const a=state.aspect;
-    W=a==='portrait'?720:a==='x34'?960:1280;
-    H=a==='landscape'?720:1280;
+    // 0.13.7：3d.html は映像そのものを 1920×1080（縦は 1080×1920）で作れる（state.res3d。はじめは 1080）。
+    // 文字・飾り・マスコットは画面の大きさに合わせて描くので、並び方は変わらない
+    const R=OTONOHA_TARGET==='3d'&&state.res3d!==720?1.5:1;
+    W=Math.round((a==='portrait'?720:a==='x34'?960:1280)*R);
+    H=Math.round((a==='landscape'?720:1280)*R);
     if(canvas.width!==W||canvas.height!==H){
       canvas.width=W;
       canvas.height=H;
@@ -37,7 +40,7 @@
     if(outputWindow&&!outputWindow.closed)try{
       {outputWindow.__fitDone=false;fitOutputWindow()}
     }catch(_){}
-    toast(W>H?'横向き（1280×720）にしました':state.aspect==='x34'?'3:4（960×1280）にしました':'縦向き（720×1280）にしました')
+    toast((W>H?'横向き':state.aspect==='x34'?'3:4':'縦向き')+'（'+W+'×'+H+'）にしました')
   };
 
   // 選んだ動きは設定に残す（読み込み直しても、直立に戻らない）

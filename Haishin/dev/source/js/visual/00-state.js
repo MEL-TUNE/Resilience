@@ -94,6 +94,7 @@
     flapMax:220,
     sinkId:'',
     aspect:'landscape',
+    res3d:1080,
     motionAmt:100,
     motionSing:100,
     motionSingSpeed:100,

@@ -1541,7 +1541,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.6 / 本番の歌枠の演出・3D の軽さ</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.7 / 3D の解像度</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -2094,8 +2094,11 @@ lookPaint(look);
 <label class="studio-field">表情ボタンの強さ <output id="vrmExprAmtVal"></output><input id="vrmExprAmt" type="range" min="0" max="100" step="5"></label>
 </details>
 <details class="scene-details" id="vrmPerfBox"><summary>軽さ（パソコンが重いとき）</summary>
-<p class="studio-note">上の「重くなったら、自動で軽くする」が入っていれば、重くなったときに下の項目を自動で段階的に下げ、軽くなれば戻します（ここの値そのものは変えません）。手で決めるときは、効き目の大きい順に：描画の細かさ → 輪郭線 → 顔を読み取る回数 → 髪・服の揺れ です。</p>
-<label class="studio-field">3D の描画の細かさ <select id="vrmQuality"><option value="50">50%（いちばん軽い）</option><option value="75">75%</option><option value="100">100%（くっきり・重い）</option></select></label>
+<p class="studio-note">上の「重くなったら、自動で軽くする」が入っていれば、重くなったときに、顔を読み取る回数・髪と服の揺れ・輪郭線・コマ数の順に自動で下げ（いちばん初めは、ふちのギザギザ対策を止めます）、軽くなれば戻します（ここの値そのものは変えません）。映像の大きさと 3D の描画の細かさ（解像度）は、自動では下げません。手で軽くするときに効き目が大きいのは、映像の大きさ → 描画の細かさ → 輪郭線 の順です。</p>
+<p class="studio-mini" id="vrmGpuInfo" aria-live="polite"></p>
+<label class="studio-field">映像の大きさ <select id="vrmRes"><option value="1080">1920×1080（くっきり。縦は 1080×1920）</option><option value="720">1280×720（軽い）</option></select></label>
+<label class="studio-field">3D の描画の細かさ <select id="vrmQuality"><option value="50">50%（いちばん軽い・ぼやける）</option><option value="75">75%</option><option value="100">100%（映像の大きさのまま）</option><option value="150">150%（大きく描いて縮める。ふちがいちばんなめらか・重い）</option></select></label>
+<label class="studio-field"><input type="checkbox" id="vrmAa"> ふちのギザギザをなめらかにする（髪や輪郭のふち。少し重くなります）</label>
 <label class="studio-field"><input type="checkbox" id="vrmOutline"> 輪郭線を描く（切ると、3D を描く手間が3割ほど減ります。線のないやわらかい見た目になります）</label>
 <label class="studio-field">顔を読み取る回数（1秒あたり） <select id="vrmFps"><option value="10">10回（軽い）</option><option value="15">15回</option><option value="20">20回</option><option value="30">30回（なめらか・重い）</option></select></label>
 <label class="studio-field"><input type="checkbox" id="vrmGpu"> グラフィックの力を使って読み取る（使えない端末では、自動でパソコンの力に切り替えます）</label>
@@ -8112,6 +8115,7 @@ window.addEventListener('storage',e=>{
     flapMax:220,
     sinkId:'',
     aspect:'landscape',
+    res3d:1080,
     motionAmt:100,
     motionSing:100,
     motionSingSpeed:100,
@@ -8295,6 +8299,7 @@ function sanitize(v){
     if(out.flapMax<out.flapMin)out.flapMax=out.flapMin;
     if(typeof v.sinkId==='string')out.sinkId=v.sinkId.slice(0,300);
     if(['landscape','portrait','x34'].includes(v.aspect))out.aspect=v.aspect;
+    if(v.res3d===720||v.res3d===1080)out.res3d=v.res3d;
     for(const k of ['motionAmt','motionSing','motionSingSpeed','motionHop','motionShake','motionWander','motionIya','motionHopSpeed','motionShakeSpeed','motionWanderSpeed','motionIyaSpeed']){
       const n=Number(v[k]);
       if(Number.isFinite(n))out[k]=Math.max(CHAR_RANGES[k][0],Math.min(CHAR_RANGES[k][1],n))
@@ -8489,7 +8494,7 @@ function sanitize(v){
   function vrmClean(v){
     v=v&&typeof v==='object'?v:{};
     const N=(x,lo,hi,d)=>{const n=Number(x);return Number.isFinite(n)?Math.max(lo,Math.min(hi,n)):d},B=(x,d)=>typeof x==='boolean'?x:d,S=(x,n)=>String(x??'').slice(0,n),id=x=>/^[a-z0-9]{1,16}$/.test(x)?x:'';
-    const o={on:true,models:[],sel:'',pos:{},quality:[50,75,100].includes(v.quality)?v.quality:75,light:N(v.light,30,200,100),arm:N(v.arm,30,85,65),spring:B(v.spring,true),outline:B(v.outline,true),exprAmt:N(v.exprAmt,0,100,100)};
+    const o={on:true,models:[],sel:'',pos:{},quality:[50,75,100,150].includes(v.quality)&&(v.qv===2||v.quality>=100)?v.quality:100,qv:2,aa:B(v.aa,true),light:N(v.light,30,200,100),arm:N(v.arm,30,85,65),spring:B(v.spring,true),outline:B(v.outline,true),exprAmt:N(v.exprAmt,0,100,100)};
     if(Array.isArray(v.models))for(const m of v.models.slice(0,40)){
       if(!m||typeof m!=='object'||!id(m.id)||o.models.some(x=>x.id===m.id))continue;
       const x={id:m.id,name:S(m.name,40)||'VRM',size:Math.max(0,Math.floor(Number(m.size)||0)),at:S(m.at,10)};
@@ -12635,8 +12640,11 @@ let W=1280,
 
 function applyAspect(){
     const a=state.aspect;
-    W=a==='portrait'?720:a==='x34'?960:1280;
-    H=a==='landscape'?720:1280;
+    // 0.13.7：3d.html は映像そのものを 1920×1080（縦は 1080×1920）で作れる（state.res3d。はじめは 1080）。
+    // 文字・飾り・マスコットは画面の大きさに合わせて描くので、並び方は変わらない
+    const R=OTONOHA_TARGET==='3d'&&state.res3d!==720?1.5:1;
+    W=Math.round((a==='portrait'?720:a==='x34'?960:1280)*R);
+    H=Math.round((a==='landscape'?720:1280)*R);
     if(canvas.width!==W||canvas.height!==H){
       canvas.width=W;
       canvas.height=H;
@@ -12670,7 +12678,7 @@ function applyAspect(){
     if(outputWindow&&!outputWindow.closed)try{
       {outputWindow.__fitDone=false;fitOutputWindow()}
     }catch(_){}
-    toast(W>H?'横向き（1280×720）にしました':state.aspect==='x34'?'3:4（960×1280）にしました':'縦向き（720×1280）にしました')
+    toast((W>H?'横向き':state.aspect==='x34'?'3:4':'縦向き')+'（'+W+'×'+H+'）にしました')
   };
 
   // 選んだ動きは設定に残す（読み込み直しても、直立に戻らない）
@@ -13319,14 +13327,15 @@ let frameToken=0,
   // 段階（perfLv）は保存しない。設定の値はそのままにして、上から「上限」をかけるだけ（軽くなれば、少しずつ元へ戻す）。
   // 重さは、1コマを描くのにかかった時間と、実際に描けているコマ数で見る。収録中は、なめらかさ（fps）だけは変えない
   const PERF_2D=[{},{light:true},{light:true,fps:15},{light:true,fps:10}],
-    PERF_3D=[{},{q:75,face:15},{q:50,face:10},{q:50,face:10,outline:false,spring:false},{q:50,face:10,outline:false,spring:false,light:true,fps:15},{q:50,face:10,outline:false,spring:false,light:true,fps:10}];
+    PERF_3D=[{},{aa:false,face:15},{aa:false,face:10,spring:false},{aa:false,face:10,spring:false,outline:false},{aa:false,face:10,spring:false,outline:false,light:true,fps:15},{aa:false,face:10,spring:false,outline:false,light:true,fps:10}];
+  // 0.13.7：3D の細かさ（解像度）は、自動では下げない（作者の判断：解像度が低いと使えない）
   let perfLv=0;
   const perfSteps=()=>OTONOHA_TARGET==='3d'?PERF_3D:PERF_2D,perfCap=()=>perfSteps()[perfLv]||{};
   function fpsEff(){const f=state.fps||30,c=perfCap().fps;return c&&!studioCapturing&&!captureStarting?Math.min(f,c):f}
   function lightEff(){return !!state.light||!!perfCap().light}
   function perfDesc(lv){
     const c=perfSteps()[lv]||{},p=[];
-    if(c.q)p.push('3D の細かさ '+c.q+'%');if(c.face)p.push('顔の読み取り 1秒に'+c.face+'回まで');
+    if(c.aa===false)p.push('ふちのギザギザ対策を止める');if(c.face)p.push('顔の読み取り 1秒に'+c.face+'回まで');
     if(c.outline===false)p.push('輪郭線を描かない');if(c.spring===false)p.push('髪・服の揺れを止める');if(c.light)p.push('軽量モード');if(c.fps)p.push(c.fps+'fps');
     return p.join('・')
   }
