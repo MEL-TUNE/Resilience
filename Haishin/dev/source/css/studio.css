@@ -649,3 +649,4 @@ html[data-target="3d"] #settingsPreview{cursor:grab;touch-action:none}
 .vrm-mix-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px}
 .vrm-mix-grid label{font-size:.85em}
 .sb-man-num input{width:7em}
+.celeb-thumb{width:36px;height:36px;object-fit:contain;border-radius:4px;background:var(--d-p-60)}

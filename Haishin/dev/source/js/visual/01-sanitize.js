@@ -210,8 +210,13 @@
     return {
       look:{color:P(L.color,['classic','theme','custom'],'classic'),colors:Array.isArray(L.colors)&&L.colors.length===5&&L.colors.every(hex)?L.colors.slice():['#e8c984','#fffdf7','#dfb4c3','#a9cfa7','#5e4a43']},
       ticker:{on:B(T.on,false),text:S(T.text,1000,LIVE_TICKER),pos:P(T.pos,['top','bottom'],'bottom'),speed:N(T.speed,20,300,80),size:N(T.size,50,200,100)},
-      stats:{on:B(St.on,false),likes:B(St.likes,true),viewers:B(St.viewers,true),views:B(St.views,false),pos:P(St.pos,['tl','tr','bl','br'],'tr'),size:N(St.size,50,200,100)},
-      celeb:{auto:B(C.auto,true),cool:N(C.cool,0,600,60),likes:N(C.likes,0,100000,10),views:N(C.views,0,1000000,100),viewers:N(C.viewers,0,100000,0),
+      stats:{on:B(St.on,false),likes:B(St.likes,true),viewers:B(St.viewers,true),views:B(St.views,false),time:B(St.time,false),pos:P(St.pos,['tl','tr','bl','br'],'tr'),size:N(St.size,50,200,100)},
+      // 0.13.2：配信時間を手で数え始めた時刻（YouTube の配信開始時刻が読めないとき）
+      timer:{start:v.timer&&typeof v.timer==='object'?N(v.timer.start,0,9e15,0):0},
+      celeb:{auto:B(C.auto,true),cool:N(C.cool,0,600,60),likes:N(C.likes,0,100000,1),
+        // 0.13.2：大感謝の画像（サイリウムなど）。kinds：どの大感謝で出すか
+        imgs:(Array.isArray(C.imgs)?C.imgs:[]).filter(x=>x&&typeof x==='object'&&/^[a-z0-9]{1,16}$/.test(x.id)).slice(0,12).map(x=>({id:x.id,name:S(x.name,30,'画像'),pixel:B(x.pixel,false),kinds:{likes:B(x.kinds&&x.kinds.likes,true),views:B(x.kinds&&x.kinds.views,true),viewers:B(x.kinds&&x.kinds.viewers,true),free:B(x.kinds&&x.kinds.free,true)}})),
+        imgMotion:P(C.imgMotion,['swing','pop'],'swing'),imgCount:N(C.imgCount,1,12,6),imgSize:N(C.imgSize,30,200,100),views:N(C.views,0,1000000,100),viewers:N(C.viewers,0,100000,0),
         lLikes:S(C.lLikes,30,'高評価'),lViews:S(C.lViews,30,'視聴回数'),lViewers:S(C.lViewers,30,'同時視聴者'),num:P(C.num,['plus','total'],'plus'),big:S(C.big,30,'大感謝！'),free:S(C.free,30,'いつもありがとう'),size:N(C.size,50,200,100),sec:N(C.sec,2,10,5)}
     }
   }

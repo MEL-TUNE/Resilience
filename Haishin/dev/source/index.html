@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.1 / VRM の動き・表情の組み合わせ・大感謝の札</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.2 / 大感謝の画像・配信時間</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -285,7 +285,7 @@
 <details class="sb-add sb-gacha" id="sbGacha"><summary>🎲 歌枠ガチャ（ラベルでしぼってランダムで1曲・ラベルから選出）</summary><div id="gachaBody" class="sb-gacha-body"></div></details>
 <h3 class="kara-h" id="sbH2">② 本番：歌唱の記録</h3><div class="sb-sess-bar"><button id="singSessBtn" class="sb-sess-btn" type="button">● 歌唱の記録を始める</button><span id="singSessState" class="studio-state"></span></div>
 <div class="sb-live" id="sbLive"><label class="studio-field">枠のテーマ（お品書きのいちばん上に出ます。枠の途中でも書き換えられます）<input id="setlistThemeLive" type="text" maxlength="80" placeholder="例：坂本真綾さん縛り／2000年代少年漫画アニソン"></label>
-<div class="studio-row"><button type="button" id="tickerQuick" aria-pressed="false">流れるテロップ：オフ</button><button type="button" id="celebLikes">🎉 高評価に大感謝</button><button type="button" id="celebViews">🎉 視聴に大感謝</button><button type="button" id="celebFree">🎉 大感謝！</button><label class="studio-field sb-man-num">数（入れたときだけ出す）<input id="celebManNum" type="text" maxlength="20" placeholder="例：+100"></label></div>
+<div class="studio-row"><button type="button" id="tickerQuick" aria-pressed="false">流れるテロップ：オフ</button><button type="button" id="celebLikes">🎉 高評価に大感謝</button><button type="button" id="celebViews">🎉 視聴に大感謝</button><button type="button" id="celebFree">🎉 大感謝！</button><button type="button" id="timerQuick" aria-pressed="false">⏱ 配信時間：数え始める</button><label class="studio-field sb-man-num">数（入れたときだけ出す）<input id="celebManNum" type="text" maxlength="20" placeholder="例：+100"></label></div>
 <p class="studio-mini" id="ytQuick" aria-live="polite"></p></div><p class="studio-mini sb-now" id="singNow"></p><div class="studio-row sb-undo-row"><button id="singUndo" type="button" hidden>直前の記録を取り消す</button></div><p class="studio-note">OBSで配信・録画を始めたときに「歌唱の記録を始める」を押し、歌い始めるたびにセトリか曲リストの「♪ 歌い始め」を押すと、記録を始めてからの経過時間つきで残ります。押し忘れても、最初の「♪ 歌い始め」で記録が始まります。「▶」で開いた音源も一緒に残ります。</p>
 <h3 class="kara-h" id="sbH3">③ 曲リスト <small id="repCount"></small></h3>
 <div class="sb-find"><input id="repFilter" class="sb-filter" type="search" placeholder="曲名・アーティスト・音源・メモで探す" aria-label="曲リストを探す"><label class="studio-field sb-sort">並び<select id="repSort"><option value="recent">最近歌った順</option><option value="name">曲名順</option><option value="count">よく歌う順</option></select></label></div>
@@ -347,7 +347,8 @@
 <p class="studio-mini" id="ytInfo" aria-live="polite"></p>
 <h4 class="sb-h4">配信画面に数字を出す</h4>
 <label class="studio-field"><input type="checkbox" id="statsOn"> 出す</label>
-<div class="studio-row"><label class="studio-field"><input type="checkbox" id="statsLikes"> 高評価</label><label class="studio-field"><input type="checkbox" id="statsViewers"> 同時視聴者</label><label class="studio-field"><input type="checkbox" id="statsViews"> 視聴回数</label></div>
+<div class="studio-row"><label class="studio-field"><input type="checkbox" id="statsLikes"> 高評価</label><label class="studio-field"><input type="checkbox" id="statsViewers"> 同時視聴者</label><label class="studio-field"><input type="checkbox" id="statsViews"> 視聴回数</label><label class="studio-field"><input type="checkbox" id="statsTime"> 配信時間</label></div>
+<p class="studio-mini">配信時間は、読み取っているときは YouTube の配信開始の時刻から、読み取っていないときは「② 本番」の「⏱ 配信時間」を押した時刻から数えます。</p>
 <div class="studio-inline"><label class="studio-field">位置<select id="statsPos"><option value="tl">左上</option><option value="tr">右上</option><option value="bl">左下</option><option value="br">右下</option></select></label><label class="studio-field">文字の大きさ <output id="statsSizeVal"></output><input id="statsSize" type="range" min="50" max="200" step="10"></label></div>
 <h4 class="sb-h4">大感謝の演出</h4>
 <label class="studio-field"><input type="checkbox" id="celebAuto"> 数字が区切りを超えたら、自動で出す（読み取っているときだけ）</label>
@@ -356,6 +357,11 @@
 <p class="studio-mini">札は3段です：見出し（例：視聴回数）／数（例：+100）／大きな文字（例：大感謝！）。</p>
 <div class="studio-inline"><label class="studio-field">大きな文字<input id="celebBig" type="text" maxlength="30"></label><label class="studio-field">数の出し方<select id="celebNum"><option value="plus">増えた数（+100）</option><option value="total">その区切りの数（1,200）</option></select></label></div>
 <div class="studio-inline"><label class="studio-field">高評価のときの見出し<input id="celebLLikes" type="text" maxlength="30"></label><label class="studio-field">視聴回数のときの見出し<input id="celebLViews" type="text" maxlength="30"></label><label class="studio-field">同時視聴者のときの見出し<input id="celebLViewers" type="text" maxlength="30"></label><label class="studio-field">「🎉 大感謝！」のときの見出し<input id="celebFreeText" type="text" maxlength="30"></label></div>
+<h4 class="sb-h4">大感謝に出す画像（サイリウム・スタンプなど）</h4>
+<p class="studio-mini">登録した画像を、札のまわりに出します（12枚まで）。画像は反転・変形せず、回転と、縦横同じ倍率の大きさだけで動かします。どの大感謝で出すかは画像ごとに選べます。</p>
+<div class="studio-row"><label class="ghost-btn vrm-file">＋ 画像を足す（PNG・GIF など。まとめて選べます）<input type="file" id="celebImgFile" accept="image/*" multiple hidden></label></div>
+<ol class="vrm-list" id="celebImgList"></ol>
+<div class="studio-inline"><label class="studio-field">動き<select id="celebImgMotion"><option value="swing">サイリウムのように振る（画面の下から）</option><option value="pop">スタンプのようにぽんと押す（札のまわり）</option></select></label><label class="studio-field">出す数 <output id="celebImgCountVal"></output><input id="celebImgCount" type="range" min="1" max="12" step="1"></label><label class="studio-field">画像の大きさ <output id="celebImgSizeVal"></output><input id="celebImgSize" type="range" min="30" max="200" step="10"></label></div>
 <p class="studio-mini">高評価の連打への備え：区切りごとに一度だけ出します。高評価を外して付け直しても、同じ区切りでは出ません（その配信でいちばん大きかった数を覚えています）。読み取りを始めたときにすでに超えている区切りでは出しません。区切りを続けて超えたときは「続けて出すときの間」をあけて、いちばん大きい区切りを1回だけ出します。YouTube の数字は、画面の数字より少し遅れて変わることがあります。</p>
 <p class="studio-mini">読み取らなくても、歌枠ノートの「② 本番」の「🎉」のボタンで、いつでも手で出せます。</p>
 </details>

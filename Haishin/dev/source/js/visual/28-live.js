@@ -83,7 +83,7 @@
       const it=j&&j.items&&j.items[0];
       if(!it)throw Error('その URL の動画が見つかりません（限定公開・非公開・削除、または URL の写し間違いかもしれません）');
       const num=x=>x==null||x===''?null:Number(x),st=it.statistics||{},ls=it.liveStreamingDetails||null;
-      YT.last={likes:num(st.likeCount),views:num(st.viewCount),viewers:ls?num(ls.concurrentViewers):null,live:!!(ls&&ls.actualStartTime&&!ls.actualEndTime),at:Date.now()};
+      YT.last={likes:num(st.likeCount),views:num(st.viewCount),viewers:ls?num(ls.concurrentViewers):null,live:!!(ls&&ls.actualStartTime&&!ls.actualEndTime),start:ls&&ls.actualStartTime?Date.parse(ls.actualStartTime)||0:0,at:Date.now()};
       YT.err='';YT.n++;
       ytMilestones()
     }catch(e){YT.err=String(e&&e.message||e)}
@@ -133,13 +133,19 @@
     if(q)q.textContent=YT.on||YT.err?(YT.err?'YouTube：'+YT.err:'YouTube：'+(YT.last?ytNumText():'読み取っています…')):''
   }
 
+  // 配信時間：YouTube の配信開始（ライブ中）→ 手で数え始めた時刻
+  function liveStart(){const L=YT.last;return L&&L.live&&L.start?L.start:liveCfg().timer.start||0}
+  function liveDur(ms){const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=t%60;return (h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(s).padStart(2,'0')}
   function drawStats(){
     const s=liveCfg().stats,L=YT.last;
-    if(!s.on||!L)return;
+    if(!s.on)return;
     const f=n=>n==null?'—':n.toLocaleString('ja-JP'),parts=[];
-    if(s.likes)parts.push(['高評価',f(L.likes)]);
-    if(s.viewers)parts.push(['同時視聴',L.live?f(L.viewers):'—']);
-    if(s.views)parts.push(['視聴回数',f(L.views)]);
+    if(L){
+      if(s.likes)parts.push(['高評価',f(L.likes)]);
+      if(s.viewers)parts.push(['同時視聴',L.live?f(L.viewers):'—']);
+      if(s.views)parts.push(['視聴回数',f(L.views)]);
+    }
+    if(s.time){const st=liveStart();if(st)parts.push(['配信時間',liveDur(Date.now()-st)])}
     if(!parts.length)return;
     const P=livePal(),k=Math.min(W,H)/720*s.size/100,fs=20*k,fl=14*k,pad=16*k,gapX=18*k;
     g.save();g.textBaseline='middle';
@@ -160,7 +166,14 @@
   }
 
   // ---- 大感謝の演出（いちどに1つ。手で押したものは次に出す）
-  const CEL={q:[],cur:null};
+  const CEL={q:[],cur:null},CIMG=new Map();
+  // 画像は IndexedDB の 'celebimg:<id>'。読み込んだ絵を CIMG に置く
+  function celebImg(id){
+    let o=CIMG.get(id);
+    if(!o){o={img:null};CIMG.set(id,o);getAsset('celebimg:'+id).then(b=>{if(!b)return;const im=new Image();im.onload=()=>{o.img=im};im.src=URL.createObjectURL(b)}).catch(()=>{})}
+    return o.img
+  }
+  function celebImgsFor(kind){const C=liveCfg().celeb;return C.imgs.filter(x=>x.kinds[kind==='free'?'free':kind]!==false)}
   // 札は3段：見出し（視聴回数）・数（+100）・大きな文字（大感謝！）。数がないときは2段
   function celebrate(o){
     o=o||{};
@@ -171,6 +184,9 @@
     if(!CEL.cur&&CEL.q.length){
       const c=CEL.q.shift(),P=livePal(),cols=[P.acc,P.deco,P.frame,P.badgeL];
       c.at=now;c.bits=Array.from({length:70},(_,i)=>({x:Math.random(),d:Math.random()*.25,v:.35+Math.random()*.45,sw:(Math.random()-.5)*.08,ph:Math.random()*6.3,r:Math.random()*6.3,vr:(Math.random()-.5)*8,c:cols[i%cols.length],s:.6+Math.random()*.8}));
+      // 出す画像（決めた数だけ、登録した画像を順に）と、それぞれの置き場所・揺れの始まり
+      const C0=liveCfg().celeb,list=celebImgsFor(c.kind);
+      c.imgs=list.length?Array.from({length:C0.imgCount},(_,i)=>({it:list[i%list.length],ph:Math.random()*6.3,rx:Math.random(),ry:Math.random(),tilt:(Math.random()-.5)*.5,d:i*.07})):[];
       CEL.cur=c
     }
     const c=CEL.cur;if(!c)return;
@@ -188,6 +204,7 @@
     // 札：見出し → 数（ぽんと大きく）→ 大きな文字（少し遅れて下から）。終わりに薄くなる
     const ease=u=>{u=Math.max(0,Math.min(1,u));return 1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2)},
       alpha=t>.85?Math.max(0,(1-t)/.15):1,sec=tt;
+    if(c.imgs&&c.imgs.length)drawCelebImgs(c,tt,C,k,alpha);
     const big=C.big.trim(),fsL=32*k,fsN=104*k,fsB=62*k;
     const rows=[];
     if(c.label)rows.push({t:c.label,fs:fsL,h:fsL*1.5,col:P.sub,at:0});
@@ -216,6 +233,29 @@
     g.restore()
   }
 
+  // 画像：swing＝画面の下から差し上げて、左右に振る（下の端を軸に回すだけ）。pop＝札のまわりにスタンプのようにぽんと押す
+  function drawCelebImgs(c,tt,C,k,alpha){
+    const n=c.imgs.length,hBase=Math.min(W,H)*.34*C.imgSize/100;
+    for(let i=0;i<n;i++){
+      const o=c.imgs[i],img=celebImg(o.it.id);if(!img||!img.naturalWidth)continue;
+      const h=hBase*(C.imgMotion==='pop'?.75:1),w=h*img.naturalWidth/img.naturalHeight,life=tt-o.d;
+      if(life<=0)continue;
+      g.save();g.globalAlpha=alpha;g.imageSmoothingEnabled=!o.it.pixel;
+      if(C.imgMotion==='pop'){
+        // 札の左右・上下に散らす（真ん中は札なので避ける）
+        const side=i%2?1:-1,x=W/2+side*(W*.2+o.rx*W*.25),y=H*.15+o.ry*H*.6,u=Math.min(1,life/.25),
+          sc=u<1?.3+.7*(1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2)):1;
+        g.translate(x,y);g.rotate(o.tilt);g.scale(sc,sc);g.drawImage(img,-w/2,-h/2,w,h)
+      }else{
+        // 画面の下にならべ、下から差し上げる（持ち手の下のほうは画面の外）。軸は絵の下の端の真ん中
+        const x=W*(n===1?.5:.08+.84*i/(n-1)),rise=Math.min(1,life/.45),e=1-Math.pow(1-rise,3),
+          y=H+h-(h*.78)*e,a=Math.sin(life*Math.PI*2*1.1+o.ph*.3+i*.6)*.32;
+        g.translate(x,y);g.rotate(a);g.drawImage(img,-w/2,-h,w,h)
+      }
+      g.restore()
+    }
+  }
+
   // ---- 毎フレーム（drawSetlist の後）
   function drawLive(now){
     drawTicker(now);
@@ -232,12 +272,31 @@
     chk('tickerOn',t.on);put('tickerText',t.text);put('tickerPos',t.pos);put('tickerSpeed',t.speed);out('tickerSpeedVal',t.speed+'');put('tickerSize',t.size);out('tickerSizeVal',t.size+'%');
     const q=E('tickerQuick');q.setAttribute('aria-pressed',String(t.on));q.textContent='流れるテロップ：'+(t.on?'オン':'オフ');q.classList.toggle('on',t.on);
     put('liveColor',L.look.color);E('liveColors').hidden=L.look.color!=='custom';L.look.colors.forEach((v,i)=>put('liveC'+i,v));
-    chk('statsOn',s.on);chk('statsLikes',s.likes);chk('statsViewers',s.viewers);chk('statsViews',s.views);put('statsPos',s.pos);put('statsSize',s.size);out('statsSizeVal',s.size+'%');
+    chk('statsOn',s.on);chk('statsLikes',s.likes);chk('statsViewers',s.viewers);chk('statsViews',s.views);chk('statsTime',s.time);
+    {const tq=E('timerQuick'),on=!!L.timer.start;tq.setAttribute('aria-pressed',String(on));tq.textContent=on?'⏱ 配信時間：止める（'+liveDur(Date.now()-L.timer.start)+'）':'⏱ 配信時間：数え始める'}
+    put('celebImgMotion',c.imgMotion);put('celebImgCount',c.imgCount);out('celebImgCountVal',c.imgCount+'');put('celebImgSize',c.imgSize);out('celebImgSizeVal',c.imgSize+'%');
+    renderCelebImgs();put('statsPos',s.pos);put('statsSize',s.size);out('statsSizeVal',s.size+'%');
     chk('celebAuto',c.auto);put('celebStepLikes',c.likes);put('celebStepViews',c.views);put('celebStepViewers',c.viewers);
     put('celebCool',c.cool);out('celebCoolVal',c.cool+'秒');put('celebSec',c.sec);out('celebSecVal',c.sec+'秒');put('celebSize',c.size);out('celebSizeVal',c.size+'%');
     put('celebBig',c.big);put('celebFreeText',c.free);put('celebLLikes',c.lLikes);put('celebLViews',c.lViews);put('celebLViewers',c.lViewers);put('celebNum',c.num);
     put('ytKey',yc.key);put('ytUrl',yc.url);put('ytEvery',String(yc.every));
     renderYt()
+  }
+  function renderCelebImgs(){
+    const list=E('celebImgList');if(!list)return;
+    const C=liveCfg().celeb,KN=[['likes','高評価'],['views','視聴回数'],['viewers','同時視聴者'],['free','手で出す']];
+    for(const m of C.imgs)celebImg(m.id);
+    list.replaceChildren(...C.imgs.map((m,i)=>{
+      const li=document.createElement('li');li.className='vrm-item';
+      const th=document.createElement('img');th.className='celeb-thumb';th.alt='';getAsset('celebimg:'+m.id).then(b=>{if(b)th.src=URL.createObjectURL(b)}).catch(()=>{});
+      const nm=document.createElement('input');nm.type='text';nm.maxLength=30;nm.value=m.name;nm.setAttribute('aria-label','画像の名前');nm.oninput=()=>{m.name=nm.value.slice(0,30);save()};
+      const row=document.createElement('div');row.className='studio-row';row.append(th,nm);
+      for(const [k,lab] of KN){const l=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=m.kinds[k];cb.onchange=()=>{m.kinds[k]=cb.checked;save()};l.append(cb,' '+lab);row.append(l)}
+      const px=document.createElement('label');const pc=document.createElement('input');pc.type='checkbox';pc.checked=m.pixel;pc.onchange=()=>{m.pixel=pc.checked;save()};px.append(pc,' ドット絵（くっきり）');
+      const del=document.createElement('button');del.type='button';del.textContent='削除';
+      del.onclick=ev=>armed(ev.currentTarget,'もう一度押すと削除',async()=>{C.imgs=C.imgs.filter(x=>x!==m);CIMG.delete(m.id);try{await deleteAsset('celebimg:'+m.id)}catch(_){}save();renderCelebImgs()});
+      row.append(px,del);li.append(row);return li
+    }))
   }
   if(E('tickerOn')){
     const L=()=>liveCfg();
@@ -249,6 +308,24 @@
     E('liveColor').onchange=e=>{L().look.color=e.target.value;save();renderLive()};
     for(let i=0;i<5;i++)E('liveC'+i).oninput=e=>{L().look.colors[i]=e.target.value;save()};
     for(const [id,k] of [['statsOn','on'],['statsLikes','likes'],['statsViewers','viewers'],['statsViews','views']])E(id).onchange=e=>{L().stats[k]=e.target.checked;save()};
+    E('statsTime').onchange=e=>{L().stats.time=e.target.checked;save()};
+    E('timerQuick').onclick=()=>{L().timer.start=L().timer.start?0:Date.now();saveNow();renderLive()};
+    setInterval(()=>{if(L().timer.start&&document.visibilityState==='visible'){const tq=E('timerQuick');if(tq)tq.textContent='⏱ 配信時間：止める（'+liveDur(Date.now()-L().timer.start)+'）'}},1000);
+    E('celebImgMotion').onchange=e=>{L().celeb.imgMotion=e.target.value==='pop'?'pop':'swing';save()};
+    E('celebImgCount').oninput=e=>{L().celeb.imgCount=Number(e.target.value);E('celebImgCountVal').textContent=e.target.value;save()};
+    E('celebImgSize').oninput=e=>{L().celeb.imgSize=Number(e.target.value);E('celebImgSizeVal').textContent=e.target.value+'%';save()};
+    E('celebImgFile').onchange=async e=>{
+      const files=[...e.target.files];e.target.value='';let n=0;
+      for(const f of files){
+        if(!/^image\//.test(f.type)){toast('「'+f.name+'」は画像ではありません',4000);continue}
+        if(L().celeb.imgs.length>=12){toast('大感謝の画像は12枚までです',4000);break}
+        const id=Math.random().toString(36).slice(2,10);
+        try{await putAsset('celebimg:'+id,new Blob([await f.arrayBuffer()],{type:f.type}))}catch(_){toast('「'+f.name+'」を保存できませんでした',4000);continue}
+        L().celeb.imgs.push({id,name:f.name.replace(/\.[^.]+$/,'').slice(0,30)||'画像',pixel:false,kinds:{likes:true,views:true,viewers:true,free:true}});n++
+      }
+      if(n)toast('大感謝の画像を'+n+'枚足しました',2500);
+      save();renderCelebImgs()
+    };
     E('statsPos').onchange=e=>{L().stats.pos=e.target.value;save()};
     E('statsSize').oninput=e=>{L().stats.size=Number(e.target.value);E('statsSizeVal').textContent=e.target.value+'%';save()};
     E('celebAuto').onchange=e=>{L().celeb.auto=e.target.checked;save()};
@@ -275,5 +352,5 @@
     renderLive()
   }
   // 試験・確かめ用（見るだけ）
-  window.__otonohaLive={yt:()=>({on:YT.on,last:YT.last,err:YT.err,pend:YT.pend,n:YT.n}),cel:()=>({cur:CEL.cur&&CEL.cur.text,q:CEL.q.map(x=>x.text),label:CEL.cur&&CEL.cur.label,num:CEL.cur&&CEL.cur.num}),
+  window.__otonohaLive={yt:()=>({on:YT.on,last:YT.last,err:YT.err,pend:YT.pend,n:YT.n}),cel:()=>({cur:CEL.cur&&CEL.cur.text,q:CEL.q.map(x=>x.text),label:CEL.cur&&CEL.cur.label,num:CEL.cur&&CEL.cur.num,imgs:CEL.cur&&CEL.cur.imgs?CEL.cur.imgs.length:0,loaded:CEL.cur&&CEL.cur.imgs?CEL.cur.imgs.filter(o=>celebImg(o.it.id)).length:0}),
     ticker:()=>liveTickerH(),occ:()=>({...liveOcc})};
