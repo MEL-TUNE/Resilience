@@ -237,7 +237,7 @@
     o.labels={};if(v.labels&&typeof v.labels==='object')for(const [k,x] of Object.entries(v.labels).slice(0,80))if(en(k)&&typeof x==='string'&&x.trim())o.labels[k]=x.slice(0,20);
     o.hide=Array.isArray(v.hide)?[...new Set(v.hide.filter(en))].slice(0,80):[];
     o.exprs=[];if(Array.isArray(v.exprs))for(const e of v.exprs.slice(0,40)){if(!e||!id(e.id)||o.exprs.some(x=>x.id===e.id))continue;const w={};if(e.w&&typeof e.w==='object')for(const [k,x] of Object.entries(e.w).slice(0,80))if(en(k))w[k]=N(x,0,100,0);o.exprs.push({id:e.id,name:S(e.name,20)||'表情',w})}
-    o.motions=[];if(Array.isArray(v.motions))for(const m of v.motions.slice(0,40)){if(!m||!id(m.id)||o.motions.some(x=>x.id===m.id))continue;o.motions.push({id:m.id,name:S(m.name,30)||'動き',loop:B(m.loop,false)})}
+    o.motions=[];if(Array.isArray(v.motions))for(const m of v.motions.slice(0,40)){if(!m||!id(m.id)||o.motions.some(x=>x.id===m.id))continue;o.motions.push({id:m.id,name:S(m.name,30)||'動き',loop:B(m.loop,false),hold:B(m.hold,false)})}
     if(v.pos&&typeof v.pos==='object')for(const a of ['landscape','portrait','x34']){
       // v:2（0.12.1）：y は頭のてっぺんの位置（画面の上から％）。0.12.0 の y（足もとの高さ）は意味が違うので読み捨てる
       const p=v.pos[a];if(!p||typeof p!=='object'||p.v!==2)continue;

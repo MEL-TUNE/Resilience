@@ -1135,7 +1135,7 @@ body[data-light] #studioCanvasLite{display:block}
 /* 3D の立ち絵（VRM）0.12.0：3d.html だけ（data-only="3d"） */
 .vrm-bar{display:grid;gap:4px;margin-bottom:6px}
 .vrm-panel{border:1.5px solid var(--d-p-60);border-radius:8px;padding:8px 10px;margin:8px 0 12px}
-html[data-target="3d"] #settingsPreview{cursor:grab;touch-action:none}
+html[data-target="3d"] #settingsPreview.vrm-pv-drag{cursor:grab;touch-action:none}
 .vrm-list{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
 .vrm-item{border:1px solid var(--d-p-60);border-radius:6px;padding:6px 8px}
 .vrm-item.selected{border-width:2px}
@@ -1530,7 +1530,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.3 / VRM の動きで腕が動かない件の直し</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.4 / VRM のポーズ・プレビューのうっかり操作の直し</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -2020,11 +2020,12 @@ lookPaint(look);
 <p class="studio-kicker">AVATAR & SCENE</p><h2>表情と演出</h2>
 <div class="studio-inline"><label class="studio-field">映像のなめらかさ<select id="studioFps"><option value="30">30fps（なめらか）</option><option value="15">15fps</option><option value="10">10fps（軽い）</option></select></label><label class="studio-field perf-light"><input id="studioLight" type="checkbox"> 軽量モード（低スペックPC向け）</label></div><p class="studio-note">10fpsでは映像を描く回数が30fpsの3分の1になります。収録する動画もこのコマ数になります。軽量モードでは、降らせる演出を最大40個に抑え、画面の飾りのアニメーションと音量メーターの更新を間引きます。この画面のプレビューも1秒に8回の更新にします（グラフィックの弱いPCで、いちばん重いところです。配信用ウインドウ・アプリ表示・収録する動画のなめらかさは変わりません）。</p><label class="studio-field">映像の向き<select id="studioAspect"><option value="landscape">横 16:9（1280×720）</option><option value="portrait">縦 9:16（720×1280・縦型配信／ショート向け）</option><option value="x34" data-not="obs">3:4（960×1280・Xに載せる動画向け）</option></select></label>
 <div class="vrm-panel" id="vrmPanel" data-only="3d"><div class="studio-header-line"><strong>3D の立ち絵（VRM）</strong></div>
-<p class="studio-note">VRoid などで作った VRM を動かします。左（狭い画面では上）のプレビューを見ながら合わせられます。プレビューの上のモデルは、つかんで動かせて、ホイール（2本指の上下）で大きさを変えられます。衣装ごとに書き出した VRM を足しておくと、本番の「👗 表情」タブで着替えられます。VRM はこのブラウザの中にだけ保存し、設定ファイル（.live）には入りません（ほかの端末では、もう一度足します）。</p>
+<p class="studio-note">VRoid などで作った VRM を動かします。左（狭い画面では上）のプレビューを見ながら合わせられます。「位置・大きさ」の中のチェックを入れたときだけ、プレビューの上のモデルをつかんで動かしたり、ホイール（2本指の上下）で大きさを変えたりできます。衣装ごとに書き出した VRM を足しておくと、本番の「👗 表情」タブで着替えられます。VRM はこのブラウザの中にだけ保存し、設定ファイル（.live）には入りません（ほかの端末では、もう一度足します）。</p>
 <div class="studio-row"><label class="ghost-btn vrm-file">＋ VRM を足す（衣装ごとに1つずつ・まとめて選べます）<input type="file" id="vrmFile" accept=".vrm" multiple hidden></label></div>
 <ol class="vrm-list" id="vrmList"></ol>
 <p class="studio-mini" id="vrmStatus" aria-live="polite"></p>
 <details class="scene-details" id="vrmPosBox" open><summary>位置・大きさ・体の向き（いまの映像の向きごとに覚えます）</summary>
+<label class="studio-field"><input type="checkbox" id="vrmPvDrag"> プレビューの上で、モデルをつかんで動かす・ホイールで大きさを変える（合わせ終わったら切ると、うっかり動きません）</label>
 <div class="studio-row"><button type="button" class="ghost-btn" data-vrm-preset="full">全身</button><button type="button" class="ghost-btn" data-vrm-preset="waist">腰から上</button><button type="button" class="ghost-btn" data-vrm-preset="bust">胸から上</button></div>
 <label class="studio-field">左右（体の中心。0 が真ん中） <output id="vrmXVal"></output><input id="vrmX" type="range" min="-60" max="60" step="0.5"></label>
 <label class="studio-field">上下（頭のてっぺんの位置。画面の上から） <output id="vrmYVal"></output><input id="vrmY" type="range" min="-60" max="120" step="0.5"></label>
@@ -2063,7 +2064,7 @@ lookPaint(look);
 <div id="vrmMixList" class="vrm-mix-list"></div>
 </details>
 <details class="scene-details" id="vrmMotionBox"><summary>動き（VRMA：手を振る・お辞儀など）</summary>
-<p class="studio-note">VRM 用の動きのファイル（.vrma）を足すと、本番の「👗 表情」タブの「動き」のボタンで再生できます。もう一度押すと止まります。動いているあいだも、顔の向き・表情・口はカメラやマイクで動きます。「くり返す」にした動きは、止めるまで続きます。</p>
+<p class="studio-note">VRM 用の動きのファイル（.vrma）を足すと、本番の「👗 表情」タブの「動き」のボタンで再生できます。もう一度押すと止まります。動いているあいだも、顔の向き・表情・口はカメラやマイクで動きます。「くり返す」にした動きと、1秒に満たない動き（手ハートのような、ポーズだけのもの）と「終わりの形のまま止める」にした動きは、止めるまで続きます。</p>
 <div class="studio-row"><label class="ghost-btn vrm-file">＋ 動き（.vrma）を足す（まとめて選べます）<input type="file" id="vrmaFile" accept=".vrma" multiple hidden></label></div>
 <ol class="vrm-list" id="vrmaList"></ol>
 <p class="studio-mini" id="vrmaInfo" aria-live="polite"></p>
@@ -8473,7 +8474,7 @@ function sanitize(v){
     o.labels={};if(v.labels&&typeof v.labels==='object')for(const [k,x] of Object.entries(v.labels).slice(0,80))if(en(k)&&typeof x==='string'&&x.trim())o.labels[k]=x.slice(0,20);
     o.hide=Array.isArray(v.hide)?[...new Set(v.hide.filter(en))].slice(0,80):[];
     o.exprs=[];if(Array.isArray(v.exprs))for(const e of v.exprs.slice(0,40)){if(!e||!id(e.id)||o.exprs.some(x=>x.id===e.id))continue;const w={};if(e.w&&typeof e.w==='object')for(const [k,x] of Object.entries(e.w).slice(0,80))if(en(k))w[k]=N(x,0,100,0);o.exprs.push({id:e.id,name:S(e.name,20)||'表情',w})}
-    o.motions=[];if(Array.isArray(v.motions))for(const m of v.motions.slice(0,40)){if(!m||!id(m.id)||o.motions.some(x=>x.id===m.id))continue;o.motions.push({id:m.id,name:S(m.name,30)||'動き',loop:B(m.loop,false)})}
+    o.motions=[];if(Array.isArray(v.motions))for(const m of v.motions.slice(0,40)){if(!m||!id(m.id)||o.motions.some(x=>x.id===m.id))continue;o.motions.push({id:m.id,name:S(m.name,30)||'動き',loop:B(m.loop,false),hold:B(m.hold,false)})}
     if(v.pos&&typeof v.pos==='object')for(const a of ['landscape','portrait','x34']){
       // v:2（0.12.1）：y は頭のてっぺんの位置（画面の上から％）。0.12.0 の y（足もとの高さ）は意味が違うので読み捨てる
       const p=v.pos[a];if(!p||typeof p!=='object'||p.v!==2)continue;

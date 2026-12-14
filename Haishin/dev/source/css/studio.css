@@ -631,7 +631,7 @@ body[data-light] #studioCanvasLite{display:block}
 /* 3D の立ち絵（VRM）0.12.0：3d.html だけ（data-only="3d"） */
 .vrm-bar{display:grid;gap:4px;margin-bottom:6px}
 .vrm-panel{border:1.5px solid var(--d-p-60);border-radius:8px;padding:8px 10px;margin:8px 0 12px}
-html[data-target="3d"] #settingsPreview{cursor:grab;touch-action:none}
+html[data-target="3d"] #settingsPreview.vrm-pv-drag{cursor:grab;touch-action:none}
 .vrm-list{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
 .vrm-item{border:1px solid var(--d-p-60);border-radius:6px;padding:6px 8px}
 .vrm-item.selected{border-width:2px}

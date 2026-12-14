@@ -1135,7 +1135,7 @@ body[data-light] #studioCanvasLite{display:block}
 /* 3D の立ち絵（VRM）0.12.0：3d.html だけ（data-only="3d"） */
 .vrm-bar{display:grid;gap:4px;margin-bottom:6px}
 .vrm-panel{border:1.5px solid var(--d-p-60);border-radius:8px;padding:8px 10px;margin:8px 0 12px}
-html[data-target="3d"] #settingsPreview{cursor:grab;touch-action:none}
+html[data-target="3d"] #settingsPreview.vrm-pv-drag{cursor:grab;touch-action:none}
 .vrm-list{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
 .vrm-item{border:1px solid var(--d-p-60);border-radius:6px;padding:6px 8px}
 .vrm-item.selected{border-width:2px}
@@ -1532,7 +1532,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.3 / VRM の動きで腕が動かない件の直し</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.4 / VRM のポーズ・プレビューのうっかり操作の直し</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -2022,11 +2022,12 @@ lookPaint(look);
 <p class="studio-kicker">AVATAR & SCENE</p><h2>表情と演出</h2>
 <div class="studio-inline"><label class="studio-field">映像のなめらかさ<select id="studioFps"><option value="30">30fps（なめらか）</option><option value="15">15fps</option><option value="10">10fps（軽い）</option></select></label><label class="studio-field perf-light"><input id="studioLight" type="checkbox"> 軽量モード（低スペックPC向け）</label></div><p class="studio-note">10fpsでは映像を描く回数が30fpsの3分の1になります。収録する動画もこのコマ数になります。軽量モードでは、降らせる演出を最大40個に抑え、画面の飾りのアニメーションと音量メーターの更新を間引きます。この画面のプレビューも1秒に8回の更新にします（グラフィックの弱いPCで、いちばん重いところです。配信用ウインドウ・アプリ表示・収録する動画のなめらかさは変わりません）。</p><label class="studio-field">映像の向き<select id="studioAspect"><option value="landscape">横 16:9（1280×720）</option><option value="portrait">縦 9:16（720×1280・縦型配信／ショート向け）</option><option value="x34" data-not="obs">3:4（960×1280・Xに載せる動画向け）</option></select></label>
 <div class="vrm-panel" id="vrmPanel" data-only="3d"><div class="studio-header-line"><strong>3D の立ち絵（VRM）</strong></div>
-<p class="studio-note">VRoid などで作った VRM を動かします。左（狭い画面では上）のプレビューを見ながら合わせられます。プレビューの上のモデルは、つかんで動かせて、ホイール（2本指の上下）で大きさを変えられます。衣装ごとに書き出した VRM を足しておくと、本番の「👗 表情」タブで着替えられます。VRM はこのブラウザの中にだけ保存し、設定ファイル（.live）には入りません（ほかの端末では、もう一度足します）。</p>
+<p class="studio-note">VRoid などで作った VRM を動かします。左（狭い画面では上）のプレビューを見ながら合わせられます。「位置・大きさ」の中のチェックを入れたときだけ、プレビューの上のモデルをつかんで動かしたり、ホイール（2本指の上下）で大きさを変えたりできます。衣装ごとに書き出した VRM を足しておくと、本番の「👗 表情」タブで着替えられます。VRM はこのブラウザの中にだけ保存し、設定ファイル（.live）には入りません（ほかの端末では、もう一度足します）。</p>
 <div class="studio-row"><label class="ghost-btn vrm-file">＋ VRM を足す（衣装ごとに1つずつ・まとめて選べます）<input type="file" id="vrmFile" accept=".vrm" multiple hidden></label></div>
 <ol class="vrm-list" id="vrmList"></ol>
 <p class="studio-mini" id="vrmStatus" aria-live="polite"></p>
 <details class="scene-details" id="vrmPosBox" open><summary>位置・大きさ・体の向き（いまの映像の向きごとに覚えます）</summary>
+<label class="studio-field"><input type="checkbox" id="vrmPvDrag"> プレビューの上で、モデルをつかんで動かす・ホイールで大きさを変える（合わせ終わったら切ると、うっかり動きません）</label>
 <div class="studio-row"><button type="button" class="ghost-btn" data-vrm-preset="full">全身</button><button type="button" class="ghost-btn" data-vrm-preset="waist">腰から上</button><button type="button" class="ghost-btn" data-vrm-preset="bust">胸から上</button></div>
 <label class="studio-field">左右（体の中心。0 が真ん中） <output id="vrmXVal"></output><input id="vrmX" type="range" min="-60" max="60" step="0.5"></label>
 <label class="studio-field">上下（頭のてっぺんの位置。画面の上から） <output id="vrmYVal"></output><input id="vrmY" type="range" min="-60" max="120" step="0.5"></label>
@@ -2065,7 +2066,7 @@ lookPaint(look);
 <div id="vrmMixList" class="vrm-mix-list"></div>
 </details>
 <details class="scene-details" id="vrmMotionBox"><summary>動き（VRMA：手を振る・お辞儀など）</summary>
-<p class="studio-note">VRM 用の動きのファイル（.vrma）を足すと、本番の「👗 表情」タブの「動き」のボタンで再生できます。もう一度押すと止まります。動いているあいだも、顔の向き・表情・口はカメラやマイクで動きます。「くり返す」にした動きは、止めるまで続きます。</p>
+<p class="studio-note">VRM 用の動きのファイル（.vrma）を足すと、本番の「👗 表情」タブの「動き」のボタンで再生できます。もう一度押すと止まります。動いているあいだも、顔の向き・表情・口はカメラやマイクで動きます。「くり返す」にした動きと、1秒に満たない動き（手ハートのような、ポーズだけのもの）と「終わりの形のまま止める」にした動きは、止めるまで続きます。</p>
 <div class="studio-row"><label class="ghost-btn vrm-file">＋ 動き（.vrma）を足す（まとめて選べます）<input type="file" id="vrmaFile" accept=".vrma" multiple hidden></label></div>
 <ol class="vrm-list" id="vrmaList"></ol>
 <p class="studio-mini" id="vrmaInfo" aria-live="polite"></p>
@@ -8476,7 +8477,7 @@ function sanitize(v){
     o.labels={};if(v.labels&&typeof v.labels==='object')for(const [k,x] of Object.entries(v.labels).slice(0,80))if(en(k)&&typeof x==='string'&&x.trim())o.labels[k]=x.slice(0,20);
     o.hide=Array.isArray(v.hide)?[...new Set(v.hide.filter(en))].slice(0,80):[];
     o.exprs=[];if(Array.isArray(v.exprs))for(const e of v.exprs.slice(0,40)){if(!e||!id(e.id)||o.exprs.some(x=>x.id===e.id))continue;const w={};if(e.w&&typeof e.w==='object')for(const [k,x] of Object.entries(e.w).slice(0,80))if(en(k))w[k]=N(x,0,100,0);o.exprs.push({id:e.id,name:S(e.name,20)||'表情',w})}
-    o.motions=[];if(Array.isArray(v.motions))for(const m of v.motions.slice(0,40)){if(!m||!id(m.id)||o.motions.some(x=>x.id===m.id))continue;o.motions.push({id:m.id,name:S(m.name,30)||'動き',loop:B(m.loop,false)})}
+    o.motions=[];if(Array.isArray(v.motions))for(const m of v.motions.slice(0,40)){if(!m||!id(m.id)||o.motions.some(x=>x.id===m.id))continue;o.motions.push({id:m.id,name:S(m.name,30)||'動き',loop:B(m.loop,false),hold:B(m.hold,false)})}
     if(v.pos&&typeof v.pos==='object')for(const a of ['landscape','portrait','x34']){
       // v:2（0.12.1）：y は頭のてっぺんの位置（画面の上から％）。0.12.0 の y（足もとの高さ）は意味が違うので読み捨てる
       const p=v.pos[a];if(!p||typeof p!=='object'||p.v!==2)continue;
@@ -16307,7 +16308,16 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
       V.mixer.stopAllAction();
       const act=V.mixer.clipAction(clip);
       act.reset();act.setLoop(m.loop?THREE.LoopRepeat:THREE.LoopOnce,Infinity);act.clampWhenFinished=true;act.play();
-      V.mo={id,act,w:V.mo?V.mo.w:0,dir:1,loop:m.loop,dur:clip.duration}
+      // 0.13.4：1コマだけ（または1秒に満たない）の動きは「ポーズ」として、止めるまで続ける。
+      // 前は、終わりの0.3秒前から戻し始めていたので、短いポーズは入りきる前に戻り、腕がガタっと動いて元の角度に固まって見えた
+      const pose=clip.duration<1||!!m.hold;
+      // 0.13.4：骨の向きは、この動きから毎回じかに読み取って当てる。three.js の当てはめ（AnimationMixer）は、
+      // 前の回と値が同じなら書き込まない作りで、こちらは毎回いつもの姿勢（腕の角度など）へ戻してから重ねるため、
+      // 動きが止まっている所（ポーズ・最後の形）では骨がいつもの姿勢のまま固まっていた。手ハートで腕が動かなかった原因
+      const bones=[];
+      for(const t of clip.tracks){const k=t.name.lastIndexOf('.'),nm=t.name.slice(0,k),pr=t.name.slice(k+1);
+        if(!/^otnh_/.test(nm)||(pr!=='quaternion'&&pr!=='position'))continue;const o=vrm.scene.getObjectByName(nm);if(o)bones.push({o,pr,it:t.createInterpolant()})}
+      V.mo={id,act,bones,w:V.mo?V.mo.w:0,dir:1,loop:m.loop,pose,dur:clip.duration}
     }catch(e){toast(String(e&&e.message||e),5000)}
     renderVrmBar()
   }
@@ -16334,7 +16344,8 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
     const vrm=V.vrm,{THREE}=V.lib,h=vrm.humanoid,names=Object.keys(h.humanBones||{}),idle=[];
     for(const n of names){const b=h.getNormalizedBoneNode(n);if(b)idle.push([b,b.quaternion.clone(),n==='hips'?b.position.clone():null])}
     V.mixer.update(dt);
-    if(!M.loop&&M.dir>0&&M.act.time>=M.dur-.3)M.dir=-1;
+    for(const x of M.bones){const r=x.it.evaluate(M.act.time);x.o[x.pr].fromArray(r)}
+    if(!M.loop&&!M.pose&&M.dir>0&&M.act.time>=M.dur-.3)M.dir=-1;
     M.w=vrmClamp(M.w+M.dir*dt/.3,0,1);
     const w=M.w;
     for(const [b,q,p] of idle){const aq=b.quaternion.clone();b.quaternion.copy(q).slerp(aq,w);if(p){const ap=b.position.clone();b.position.copy(p).lerp(ap,w)}}
@@ -16428,7 +16439,7 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
     const mr=E('vrmMotionRow'),mo=E('vrmMotion');
     if(mr){
       mr.hidden=!c.motions.length;
-      mo.replaceChildren(...c.motions.map(m=>vrmChip(m.name+(m.loop?'（くり返す）':''),!!(V.mo&&V.mo.id===m.id&&V.mo.dir>0),()=>vrmMotionPlay(m.id))),
+      mo.replaceChildren(...c.motions.map(m=>vrmChip(m.name+(m.loop?'（くり返す）':V.mo&&V.mo.id===m.id&&V.mo.pose?'（止めるまで）':''),!!(V.mo&&V.mo.id===m.id&&V.mo.dir>0),()=>vrmMotionPlay(m.id))),
         ...(V.mo?[vrmChip('■ 止める',false,vrmMotionStop)]:[]))
     }
   }
@@ -16485,11 +16496,12 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
       const nm=document.createElement('input');nm.type='text';nm.maxLength=30;nm.value=m.name;nm.setAttribute('aria-label','動きの名前');
       nm.oninput=()=>{m.name=nm.value.trim().slice(0,30)||'動き';vrmSave();renderVrmBar()};
       const l=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=m.loop;cb.onchange=()=>{m.loop=cb.checked;vrmSave();renderVrmBar()};l.append(cb,' くり返す');
+      const lh=document.createElement('label');const hb=document.createElement('input');hb.type='checkbox';hb.checked=!!m.hold;hb.onchange=()=>{m.hold=hb.checked;if(V.mo&&V.mo.id===m.id)V.mo.pose=hb.checked||V.mo.dur<1;vrmSave();renderVrmBar()};lh.append(hb,' 終わりの形のまま止める');
       const play=vrmChip('再生',false,()=>vrmMotionPlay(m.id));
       const up=document.createElement('button');up.type='button';up.textContent='◀ 前へ';up.disabled=i===0;up.onclick=()=>{c.motions.splice(i,1);c.motions.splice(i-1,0,m);vrmSave();renderVrmMotions();renderVrmBar()};
       const del=document.createElement('button');del.type='button';del.textContent='削除';
       del.onclick=ev=>armed(ev.currentTarget,'もう一度押すと削除',async()=>{if(V.mo&&V.mo.id===m.id)vrmMotionStop();c.motions=c.motions.filter(x=>x!==m);V.anims.delete(m.id);try{await deleteAsset('vrma:'+m.id)}catch(_){}vrmSave();renderVrmMotions();renderVrmBar()});
-      const row=document.createElement('div');row.className='studio-row';row.append(nm,l,play,up,del);li.append(row);return li
+      const row=document.createElement('div');row.className='studio-row';row.append(nm,l,lh,play,up,del);li.append(row);return li
     }))
   }
   function renderVrmPos(){
@@ -16543,12 +16555,13 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
     for(const [id,k] of [['vrmMirror','mirror'],['vrmEyes','eyes'],['vrmEyeLink','eyeLink'],['vrmGpu','gpu'],['vrmFlipV','flipV'],['vrmPrev','prev'],['vrmVowel','vowel']])E(id).onchange=e=>{c().cam[k]=e.target.checked;vrmSave();renderVrmCam()};
     // 設定のプレビューの上で、VRM をつかんで動かす・ホイール（2本指の上下）で大きさを変える
     const pv=E('settingsPreview');let pd=null;
+    E('vrmPvDrag').onchange=e=>pv.classList.toggle('vrm-pv-drag',e.target.checked);
     const pvPt=e=>{const r=pv.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H),ox=(r.width-W*s)/2,oy=(r.height-H*s)/2;return {x:(e.clientX-r.left-ox)/s,y:(e.clientY-r.top-oy)/s}};
-    pv.addEventListener('pointerdown',e=>{if(e.button!==0||!V.vrm||pd)return;const p=pvPt(e),q=vrmPos();pd={id:e.pointerId,p,x:q.x,y:q.y};pv.setPointerCapture(e.pointerId);e.preventDefault()});
+    pv.addEventListener('pointerdown',e=>{if(e.button!==0||!V.vrm||pd||!E('vrmPvDrag').checked)return;const p=pvPt(e),q=vrmPos();pd={id:e.pointerId,p,x:q.x,y:q.y};pv.setPointerCapture(e.pointerId);e.preventDefault()});
     pv.addEventListener('pointermove',e=>{if(!pd||e.pointerId!==pd.id)return;const p=pvPt(e);vrmPosSet({x:Math.round((pd.x+(p.x-pd.p.x)/W*100)*2)/2,y:Math.round((pd.y+(p.y-pd.p.y)/H*100)*2)/2},true)});
     const pvEnd=e=>{if(!pd||e&&e.pointerId!==pd.id)return;if(pv.hasPointerCapture(pd.id))pv.releasePointerCapture(pd.id);pd=null;vrmSave()};
     pv.addEventListener('pointerup',pvEnd);pv.addEventListener('pointercancel',pvEnd);
-    pv.addEventListener('wheel',e=>{if(!V.vrm)return;e.preventDefault();const q=vrmPos();vrmPosSet({size:Math.round(q.size*Math.exp(-e.deltaY*.0015))})},{passive:false});
+    pv.addEventListener('wheel',e=>{if(!V.vrm||!E('vrmPvDrag').checked)return;e.preventDefault();const q=vrmPos();vrmPosSet({size:Math.round(q.size*Math.exp(-e.deltaY*.0015))})},{passive:false});
     const camSet=on=>{c().cam.on=on;V.face.err='';if(!on)vrmCamStop();vrmSave(true);renderVrmPos();renderVrmCam()};
     E('vrmCam').onchange=e=>camSet(e.target.checked);
     E('vrmCamQuick').onclick=()=>camSet(!c().cam.on);
@@ -16591,7 +16604,7 @@ const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
   // 試験用：腕の骨と同じ名前の部品を、モデルの先頭に足す（同じ名前が2つあるモデルのまね）
   window.__otonohaVrmDup=n=>{const b=V.vrm&&V.vrm.humanoid.getNormalizedBoneNode(n);if(!b)return false;const d=new V.lib.THREE.Object3D();d.name=b.name;V.vrm.scene.add(d);V.vrm.scene.children.unshift(V.vrm.scene.children.pop());return true};
   window.__otonohaVrm=()=>({want:vrmWanted(),id:V.id,loading:V.loadingId,err:V.err,ready:!!V.vrm,meta:V.vrm?vrmModel(V.id)?.meta||null:null,expr:V.expr,exprNames:V.exprNames.slice(),
-    motion:V.mo?{id:V.mo.id,w:+V.mo.w.toFixed(2),dir:V.mo.dir}:null,moInfo:V.moInfo||null,
+    motion:V.mo?{id:V.mo.id,w:+V.mo.w.toFixed(2),dir:V.mo.dir,pose:V.mo.pose,dur:+V.mo.dur.toFixed(3)}:null,moInfo:V.moInfo||null,
     arm:V.vrm?(b=>b?+b.quaternion.z.toFixed(3):null)(V.vrm.humanoid.getNormalizedBoneNode('rightUpperArm')):null,
     w:{...V.w},pos:vrmCfg().pos[state.aspect]||null,face:{on:vrmCfg().cam.on,seen:!!V.face.cur&&performance.now()-V.face.seen<700,n:V.face.n,err:V.face.err},
     head:V.vrm?(b=>b?{x:+b.rotation.x.toFixed(3),y:+b.rotation.y.toFixed(3),z:+b.rotation.z.toFixed(3)}:null)(V.vrm.humanoid.getNormalizedBoneNode('head')):null,
