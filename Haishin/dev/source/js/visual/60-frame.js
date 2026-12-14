@@ -180,14 +180,15 @@
   // 段階（perfLv）は保存しない。設定の値はそのままにして、上から「上限」をかけるだけ（軽くなれば、少しずつ元へ戻す）。
   // 重さは、1コマを描くのにかかった時間と、実際に描けているコマ数で見る。収録中は、なめらかさ（fps）だけは変えない
   const PERF_2D=[{},{light:true},{light:true,fps:15},{light:true,fps:10}],
-    PERF_3D=[{},{q:75,face:15},{q:50,face:10},{q:50,face:10,outline:false,spring:false},{q:50,face:10,outline:false,spring:false,light:true,fps:15},{q:50,face:10,outline:false,spring:false,light:true,fps:10}];
+    PERF_3D=[{},{aa:false,face:15},{aa:false,face:10,spring:false},{aa:false,face:10,spring:false,outline:false},{aa:false,face:10,spring:false,outline:false,light:true,fps:15},{aa:false,face:10,spring:false,outline:false,light:true,fps:10}];
+  // 0.13.7：3D の細かさ（解像度）は、自動では下げない（作者の判断：解像度が低いと使えない）
   let perfLv=0;
   const perfSteps=()=>OTONOHA_TARGET==='3d'?PERF_3D:PERF_2D,perfCap=()=>perfSteps()[perfLv]||{};
   function fpsEff(){const f=state.fps||30,c=perfCap().fps;return c&&!studioCapturing&&!captureStarting?Math.min(f,c):f}
   function lightEff(){return !!state.light||!!perfCap().light}
   function perfDesc(lv){
     const c=perfSteps()[lv]||{},p=[];
-    if(c.q)p.push('3D の細かさ '+c.q+'%');if(c.face)p.push('顔の読み取り 1秒に'+c.face+'回まで');
+    if(c.aa===false)p.push('ふちのギザギザ対策を止める');if(c.face)p.push('顔の読み取り 1秒に'+c.face+'回まで');
     if(c.outline===false)p.push('輪郭線を描かない');if(c.spring===false)p.push('髪・服の揺れを止める');if(c.light)p.push('軽量モード');if(c.fps)p.push(c.fps+'fps');
     return p.join('・')
   }

@@ -48,11 +48,26 @@
       .then(([THREE,G,R])=>(V.lib={THREE,GLTFLoader:G.GLTFLoader,VRMLoaderPlugin:R.VRMLoaderPlugin,VRMUtils:R.VRMUtils}))
       .catch(e=>{V.libP=null;throw Error('3D の部品を読み込めませんでした（'+(e&&e.message||e)+'）。3d.html を公開場所（GitHub Pages）から開いているか、ご確認ください')}))
   }
+  // 描く部品。ふちのギザギザをなめらかにする（アンチエイリアス）は、作るときにしか決められないので、切り替えたら作り直す
+  const vrmAaEff=()=>vrmCfg().aa&&perfCap().aa!==false;
+  function vrmMakeR(cv){
+    const {THREE}=V.lib,aa=vrmAaEff();cv=cv||document.createElement('canvas');
+    if(V.r){try{V.r.dispose()}catch(_){}}
+    V.r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:aa,premultipliedAlpha:true,powerPreference:'default'});
+    V.r.setClearColor(0x000000,0);V.rAa=aa;V.outOf=null;
+    // 3D を描いている部品の名前。llvmpipe・SwiftShader などは、グラフィックの部品ではなくパソコンの計算（CPU）で描いている＝とても重い
+    try{const gl=V.r.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');V.gpuName=String(x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)||'');V.soft=/swiftshader|llvmpipe|softpipe|software|basic render/i.test(V.gpuName)}catch(_){V.gpuName='';V.soft=false}
+    renderVrmGpu();
+    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();V.err='3D の描画が止まりました（グラフィックの資源が足りないのかもしれません）。「3D の描画の細かさ」を下げるか、ページを開き直してください';vrmStatus()});
+  }
+  function renderVrmGpu(){
+    const el=E('vrmGpuInfo');if(!el)return;
+    el.textContent=!V.gpuName?'':V.soft?'3D を描いている部品：'+V.gpuName+'。これはグラフィックの部品ではなく、パソコンの計算（CPU）だけで描くしくみで、とても重くなります。ブラウザの設定の「グラフィック アクセラレーションが使用可能な場合は使用する」が入っているか、アドレス欄に chrome://gpu と入れて開いた画面で、確かめられます。':'3D を描いている部品：'+V.gpuName+'（グラフィックの部品で描いています）'
+  }
   function vrmStage(){
     if(V.r)return;
     const {THREE}=V.lib,cv=document.createElement('canvas');
-    V.r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:false,premultipliedAlpha:true,powerPreference:'default'});
-    V.r.setClearColor(0x000000,0);
+    vrmMakeR(cv);
     V.scene=new THREE.Scene();
     V.cam=new THREE.PerspectiveCamera(VRM_FOV,W/H,.1,50);
     V.cam.position.set(0,0,VRM_D);V.cam.lookAt(0,0,0);
@@ -60,7 +75,6 @@
     V.amb=new THREE.AmbientLight(0xffffff,.35);V.scene.add(V.amb);
     V.root=new THREE.Group();V.scene.add(V.root);
     V.gaze=new THREE.Object3D();V.scene.add(V.gaze);
-    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();V.err='3D の描画が止まりました（グラフィックの資源が足りないのかもしれません）。「3D の描画の細かさ」を下げるか、ページを開き直してください';vrmStatus()});
   }
 
   // ---- VRM を読む（着替えのあいだは、前の衣装を出したまま）
@@ -264,7 +278,8 @@
     if(V.id!==want&&V.loadingId!==want&&V.failId!==want)vrmLoad(want);
     if(!V.vrm){avHead=null;V.box=null;return true}
     const c=vrmCfg(),dt=V.t?vrmClamp((now-V.t)/1000,0,.25):1/30;V.t=now;
-    const q=Math.min(c.quality,perfCap().q||100)/100,cv=V.r.domElement;
+    if(V.rAa!==vrmAaEff())vrmMakeR();
+    const q=c.quality/100,cv=V.r.domElement;
     if(V.cam.aspect!==W/H){V.cam.aspect=W/H;V.cam.updateProjectionMatrix()}
     const {vh,vw}=vrmVis(),p=vrmPos(),s=vrmBase()*p.size/100;
     V.root.scale.setScalar(s);
@@ -279,7 +294,7 @@
     V.r.render(V.scene,V.cam);
     g.save();
     {const a=switchAlpha(now);if(a<1)g.globalAlpha=a}
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality=q<1?'medium':'low';
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality=q>1?'high':q<1?'medium':'low';
     g.drawImage(cv,0,0,W,H);
     g.restore();
     vrmHead();
@@ -557,7 +572,7 @@
     put('vrmMouthGain',c.cam.mouthGain,c.cam.mouthGain+'%');put('vrmMouthDead',c.cam.mouthDead,c.cam.mouthDead+'');put('vrmBlinkSens',c.cam.blinkSens,c.cam.blinkSens+'');put('vrmGaze',c.cam.gaze,c.cam.gaze+'%');
     put('vrmLight',c.light,c.light+'%');put('vrmArm',c.arm,c.arm+'°');put('vrmExprAmt',c.exprAmt,c.exprAmt+'%');
     for(const [id,k] of [['vrmMirror','mirror'],['vrmEyes','eyes'],['vrmEyeLink','eyeLink'],['vrmGpu','gpu'],['vrmFlipV','flipV'],['vrmPrev','prev'],['vrmCam','on'],['vrmVowel','vowel']])E(id).checked=c.cam[k];
-    E('vrmFps').value=String(c.cam.fps);E('vrmQuality').value=String(c.quality);E('vrmSpring').checked=c.spring;E('vrmOutline').checked=c.outline
+    E('vrmFps').value=String(c.cam.fps);E('vrmQuality').value=String(c.quality);E('vrmSpring').checked=c.spring;E('vrmOutline').checked=c.outline;E('vrmAa').checked=c.aa;if(E('vrmRes'))E('vrmRes').value=String(state.res3d===720?720:1080)
   }
 
   // 位置を変えて、保存して、表示を合わせる（drag＝つかんでいるあいだは保存をまとめる）
@@ -615,6 +630,11 @@
     E('vrmQuality').onchange=e=>{c().quality=Number(e.target.value);vrmSave()};
     E('vrmSpring').onchange=e=>{c().spring=e.target.checked;vrmSave()};
     E('vrmOutline').onchange=e=>{c().outline=e.target.checked;vrmSave()};
+    E('vrmAa').onchange=e=>{c().aa=e.target.checked;vrmSave()};
+    E('vrmRes').onchange=e=>{
+      if(mediaRecorder&&mediaRecorder.state!=='inactive'){toast('収録中は映像の大きさを変えられません',4000);e.target.value=String(state.res3d===720?720:1080);return}
+      state.res3d=e.target.value==='720'?720:1080;applyAspect();save()
+    };
     const zero=()=>{if(!V.raw||!V.face.cur){toast('顔を読み取っているときに押してください',3000);return}c().cam.zero={...V.raw};vrmSave();toast('いまの顔の向きを正面にしました',2000)};
     E('vrmZero').onclick=zero;E('vrmZeroQuick').onclick=zero;
     E('vrmMixAdd').onclick=()=>{
