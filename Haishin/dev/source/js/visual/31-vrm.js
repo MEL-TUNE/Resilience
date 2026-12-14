@@ -17,7 +17,7 @@
 
   const V={lib:null,libP:null,r:null,scene:null,cam:null,light:null,amb:null,root:null,gaze:null,
     vrm:null,id:'',loadingId:'',failId:'',err:'',m:null,t:0,expr:'',w:{},exprNames:[],exprAll:[],
-    alib:null,alibP:null,anims:new Map(),mixer:null,mixerOf:null,mo:null,
+    alib:null,alibP:null,anims:new Map(),mixer:null,mixerOf:null,mo:null,moInfo:null,
     sm:{yaw:0,pitch:0,roll:0,gx:0,gy:0},raw:null,
     face:{lm:null,lmP:null,lmGpu:null,stream:null,starting:false,err:'',errAt:0,last:0,ms:0,cur:null,seen:0,devs:null,n:0}};
 
@@ -352,7 +352,12 @@
       const a=await vrmMotionGet(id),{THREE}=V.lib,vrm=V.vrm;
       if(!vrm)return;
       if(!vrm.scene.getObjectByName('lookAtQuaternionProxy')&&vrm.lookAt&&V.alib.VRMLookAtQuaternionProxy){const px=new V.alib.VRMLookAtQuaternionProxy(vrm.lookAt);px.name='lookAtQuaternionProxy';vrm.scene.add(px)}
+      // 0.13.3：動きは骨の「名前」で当てはめる（three.js の AnimationMixer）。モデルの中に同じ名前の部品が2つあると、
+      // 先に見つかったほうに当たり、その骨だけ動かないことがある。そこで、当てはめに使う骨（正規化した骨）の名前を、
+      // 重ならない名前（otnh_ボーン名）に付け直してから動きを作る。腕が動かない件の原因と確かめたわけではない（作者のモデルで未確認）
+      vrmBoneNames(vrm);
       const clip=V.alib.createVRMAnimationClip(a,vrm);
+      vrmMotionReport(a,clip,vrm,m);
       if(!V.mixer||V.mixerOf!==vrm){V.mixer=new THREE.AnimationMixer(vrm.scene);V.mixerOf=vrm}
       V.mixer.stopAllAction();
       const act=V.mixer.clipAction(clip);
@@ -360,6 +365,23 @@
       V.mo={id,act,w:V.mo?V.mo.w:0,dir:1,loop:m.loop,dur:clip.duration}
     }catch(e){toast(String(e&&e.message||e),5000)}
     renderVrmBar()
+  }
+  function vrmBoneNames(vrm){
+    const h=vrm.humanoid;
+    for(const n of Object.keys(h.humanBones||{})){const b=h.getNormalizedBoneNode(n);if(b)b.name='otnh_'+n}
+  }
+  // その動きが動かす骨と、モデルに当てはまった骨を数えて知らせる（腕が動かないときに、ファイルとモデルのどちらかを見分けるため）
+  function vrmMotionReport(a,clip,vrm,m){
+    const inFile=[...a.humanoidTracks.rotation.keys()],
+      bound=clip.tracks.filter(t=>/\.quaternion$/.test(t.name)).map(t=>t.name.replace(/\.quaternion$/,'')).filter(nm=>/^otnh_/.test(nm)&&!!vrm.scene.getObjectByName(nm)).map(nm=>nm.replace(/^otnh_/,'')),
+      arms=['leftUpperArm','rightUpperArm','leftLowerArm','rightLowerArm','leftHand','rightHand'],
+      armFile=arms.filter(x=>inFile.includes(x)).length,armBound=arms.filter(x=>bound.includes(x)).length,
+      miss=inFile.filter(x=>!bound.includes(x));
+    V.moInfo={file:inFile.length,bound:bound.length,armFile,armBound,miss};
+    const el=E('vrmaInfo');
+    if(el)el.textContent='「'+m.name+'」：このファイルが動かす骨 '+inFile.length+'本のうち、モデルに当てはまったのは '+bound.length+'本'+
+      (armFile?'（腕・手：'+armBound+'／'+armFile+'）':'（このファイルには腕・手の動きが入っていません）')+
+      (miss.length?'。当てはまらなかった骨：'+miss.slice(0,8).join('、')+(miss.length>8?' ほか':'')+'（このモデルにない骨です）':'');
   }
   function vrmMotionStop(){if(V.mo){V.mo.dir=-1;renderVrmBar()}}
   function vrmMotionStep(dt,flip,amp,sm){
@@ -621,8 +643,10 @@
 
   // 試験・確かめ用（見るだけ）
   window.__otonohaVrmCfg=()=>vrmCfg();
+  // 試験用：腕の骨と同じ名前の部品を、モデルの先頭に足す（同じ名前が2つあるモデルのまね）
+  window.__otonohaVrmDup=n=>{const b=V.vrm&&V.vrm.humanoid.getNormalizedBoneNode(n);if(!b)return false;const d=new V.lib.THREE.Object3D();d.name=b.name;V.vrm.scene.add(d);V.vrm.scene.children.unshift(V.vrm.scene.children.pop());return true};
   window.__otonohaVrm=()=>({want:vrmWanted(),id:V.id,loading:V.loadingId,err:V.err,ready:!!V.vrm,meta:V.vrm?vrmModel(V.id)?.meta||null:null,expr:V.expr,exprNames:V.exprNames.slice(),
-    motion:V.mo?{id:V.mo.id,w:+V.mo.w.toFixed(2),dir:V.mo.dir}:null,
+    motion:V.mo?{id:V.mo.id,w:+V.mo.w.toFixed(2),dir:V.mo.dir}:null,moInfo:V.moInfo||null,
     arm:V.vrm?(b=>b?+b.quaternion.z.toFixed(3):null)(V.vrm.humanoid.getNormalizedBoneNode('rightUpperArm')):null,
     w:{...V.w},pos:vrmCfg().pos[state.aspect]||null,face:{on:vrmCfg().cam.on,seen:!!V.face.cur&&performance.now()-V.face.seen<700,n:V.face.n,err:V.face.err},
     head:V.vrm?(b=>b?{x:+b.rotation.x.toFixed(3),y:+b.rotation.y.toFixed(3),z:+b.rotation.z.toFixed(3)}:null)(V.vrm.humanoid.getNormalizedBoneNode('head')):null,
