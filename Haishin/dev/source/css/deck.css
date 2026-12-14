@@ -234,3 +234,13 @@ body:not([data-app="live"]) #telopSec{display:none!important}
 .deco-imgs-box summary{cursor:pointer;font-size:13px}
 .deco-img-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
 .deco-img-name{flex:1 1 180px;min-width:0;font-size:13px;overflow-wrap:anywhere}
+/* 0.13.6：本番の「🎉 歌枠の演出」 */
+.live-show .studio-inline,.live-show>.studio-row,.live-celeb{margin-top:8px}
+.live-show button{border:1px solid var(--a-p-45);border-radius:10px;padding:7px 10px;background:var(--paper);font-size:13px;cursor:pointer;color:var(--ink);min-height:40px}
+.live-show button.on,.live-show button[aria-pressed="true"]{background:var(--a-p-12);border-color:var(--accent);font-weight:700}
+.live-celeb .studio-row{align-items:flex-end;gap:6px;margin-top:4px}
+.live-celeb .sb-man-num{margin:0}
+.live-celeb .studio-row{flex-wrap:nowrap}
+.live-celeb .sb-man-num{flex:0 0 9.5em;max-width:9.5em}
+.live-celeb .sb-man-num input{width:100%}
+.live-celeb button{flex:0 0 auto}

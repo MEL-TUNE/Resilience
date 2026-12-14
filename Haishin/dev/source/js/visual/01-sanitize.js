@@ -159,6 +159,7 @@
     }
     out.fps=[10,15,30].includes(Number(v.fps))?Number(v.fps):30;
     out.light=v.light===true;
+    out.autoPerf=v.autoPerf!==false;
     out.motion=['still','sing','hop','shake','wander','iya'].includes(v.motion)?v.motion:'still';
     out.vidFormat=v.vidFormat==='webm'?'webm':'mp4';
     out.vidEngine=['auto','xmp4','webcodecs','mediarecorder'].includes(v.vidEngine)?v.vidEngine:'auto';
@@ -224,7 +225,7 @@
   function vrmClean(v){
     v=v&&typeof v==='object'?v:{};
     const N=(x,lo,hi,d)=>{const n=Number(x);return Number.isFinite(n)?Math.max(lo,Math.min(hi,n)):d},B=(x,d)=>typeof x==='boolean'?x:d,S=(x,n)=>String(x??'').slice(0,n),id=x=>/^[a-z0-9]{1,16}$/.test(x)?x:'';
-    const o={on:true,models:[],sel:'',pos:{},quality:[50,75,100].includes(v.quality)?v.quality:75,light:N(v.light,30,200,100),arm:N(v.arm,30,85,65),spring:B(v.spring,true),exprAmt:N(v.exprAmt,0,100,100)};
+    const o={on:true,models:[],sel:'',pos:{},quality:[50,75,100].includes(v.quality)?v.quality:75,light:N(v.light,30,200,100),arm:N(v.arm,30,85,65),spring:B(v.spring,true),outline:B(v.outline,true),exprAmt:N(v.exprAmt,0,100,100)};
     if(Array.isArray(v.models))for(const m of v.models.slice(0,40)){
       if(!m||typeof m!=='object'||!id(m.id)||o.models.some(x=>x.id===m.id))continue;
       const x={id:m.id,name:S(m.name,40)||'VRM',size:Math.max(0,Math.floor(Number(m.size)||0)),at:S(m.at,10)};

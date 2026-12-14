@@ -697,3 +697,15 @@
 - __otonohaLive.yt() に vid・wait・found。
 - テスト：t0145（14件。channels・playlistItems・videos・search の返事をまねる）。
 - 未確認：本物の API で、ライブ配信中の動画がアップロード一覧（UU…）にどれくらいで出るか。限定公開の配信はアップロード一覧にも検索にも出ないので、URL を入れる必要がある。
+
+## 2026-12-14 追記（STUDIO 0.13.6：本番の歌枠の演出・3D からマイク口パクを外す・自動で軽くする）
+
+- 作者の要望：枠のテーマ・テロップ・大感謝・配信時間・数は「本番」で押したい（前は準備の歌枠ノート内 #sbLive）。大感謝の数は高評価と視聴で別。サイリウムが下テロップに重なる。3D はカメラで動かすのでマイク口パクの項目は全部要らない。PC が重い。UI を分かりやすく。返答はすべて日本語で（英語は分からない）。
+- index.html：#sbLive を消し、本番の kikaku パネルの #deckSet の後に details#liveShow（data-not="rec"、開閉は localStorage otonoha-live-show-open）。#setlistShowLive（setlistShow と同期）、#celebNumLikes／#celebNumViews／#celebNumFree（#celebManNum は廃止）。歌枠ノートには .sb-live-note で場所を案内。
+- 28-live.js drawCelebImgs：swing は H-liveBand('bottom') を下端にして、その上だけに clip。
+- 3d：#studioThreshold・パクパク・#studioBlink・songTh の fieldset・#studioTest を data-not="3d"。#vrmMouth を削除、vrmMicMouth を削除、口は tr.mouth だけ（顔が見えなければ閉じる）。cam.mouth は vrmClean に残るが使わない。顔が見えないときの自動まばたき（state.blink）は内部ではそのまま。
+- 自動で軽くする（60-frame.js）：state.autoPerf（既定 true、sanitize あり）。perfLv（保存しない）と PERF_2D／PERF_3D の上限（q・face・outline・spring・light・fps）。fpsEff()・lightEff()・perfCap()。遅い＝1コマの時間＞予算×0.8 か fpsNow＜目標×0.7 が4秒、速い＝時間＜予算×0.35 かつ fpsNow＞目標×0.9 が20秒（下げてから30秒は戻さない、戻して30秒以内にまた下げたら5分戻さない）。収録中は fps の上限をかけない。navigator.webdriver のときは window.__otonohaAutoPerfTest があるときだけ自動で動く（遅い試験環境でほかの試験の見た目が変わらないため）。自動を切っているときは、前と同じ「軽くする」の知らせ（#perfHint）。state.light を読んでいた描画（25・26・30・81・70）は lightEff() に。
+- 31-vrm.js：c.outline（既定 true）。MToon の isOutline の材質を visible で切り替え（試験環境で 43→31ms）。カメラは 480×360・frameRate は読み取る回数に合わせる。#vrmPerfBox に軽さの設定をまとめた（#vrmFps・#vrmGpu を顔の読み取りの欄から移した）。
+- 試したが戻したもの：モデルのまわりだけを描く（setViewOffset）。ソフトウェア描画で測って差がなかった（42.5 と 42.7ms）。
+- テスト：t0146（24件）。t0139・t0140・t0141 を合わせた。試験用：window.__otonohaPerfSet(lv)、__otonohaPerf() に lv・fpsNow、__otonohaVrm() に outline・cv。
+- 未確認：作者の PC での重さと、自動で軽くしたときの見え方。MediaPipe の重さは試験では測れていない（顔はまねた値）。

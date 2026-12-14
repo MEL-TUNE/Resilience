@@ -109,6 +109,7 @@
     fxPresets:null,
     fps:30,
     light:false,
+    autoPerf:true,
     motion:'still',
     vidFormat:'mp4',
     vidQuality:8,

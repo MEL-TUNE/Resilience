@@ -162,7 +162,7 @@
     const F=V.face,c=vrmCfg().cam;
     F.starting=true;F.err='';
     try{
-      const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...(c.dev?{deviceId:{exact:c.dev}}:{}),width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}}});
+      const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...(c.dev?{deviceId:{exact:c.dev}}:{}),width:{ideal:480},height:{ideal:360},frameRate:{ideal:Math.min(30,Math.max(15,c.fps))}}});
       if(!vrmCfg().cam.on||!vrmWanted()){for(const t of s.getTracks())t.stop();return}
       F.stream=s;
       const v=vrmVideo();v.srcObject=s;await v.play().catch(()=>{});
@@ -204,7 +204,7 @@
       if(!F.lm||F.lmGpu!==c.gpu)vrmLm();
     }
     const v=document.getElementById('vrmVideo');
-    if((fake||F.lm&&v&&v.readyState>=2&&F.stream)&&now-F.last>=1000/c.fps){
+    if((fake||F.lm&&v&&v.readyState>=2&&F.stream)&&now-F.last>=1000/Math.min(c.fps,perfCap().face||30)){
       F.last=now;const t0=performance.now();
       let res=null;
       try{res=fake?fake(now):F.lm.detectForVideo(v,t0)}catch(e){F.err='顔の読み取りで問題が起きました（'+(e&&e.message||e)+'）';F.errAt=now}
@@ -256,13 +256,6 @@
     const e=amt*rE/sum;z.ee=e*open;z.ih=e*(1-open);
     return z
   }
-  // 声だけで口を動かす（カメラを使わないとき・カメラの口が小さいとき）
-  function vrmMicMouth(now,lv){
-    if(lv<.02)return {aa:0,ih:0,ou:0,ee:0,oh:0};
-    const ph=now/150,a=vrmClamp(lv*vrmCfg().cam.mouthGain/100,0,1);
-    return {aa:a*(.75+.25*Math.sin(ph)),oh:a*Math.max(0,Math.sin(ph*.7+1))*.35,ih:a*Math.max(0,Math.sin(ph*1.3+2))*.25,ou:0,ee:0}
-  }
-
   // ---- 1フレームぶん（drawAvatar から呼ぶ）。描いた（または読み込み中で、わざと描かない）ときは true
   function vrmFrame(now,talking,blink){
     const want=vrmWanted();
@@ -271,14 +264,16 @@
     if(V.id!==want&&V.loadingId!==want&&V.failId!==want)vrmLoad(want);
     if(!V.vrm){avHead=null;V.box=null;return true}
     const c=vrmCfg(),dt=V.t?vrmClamp((now-V.t)/1000,0,.25):1/30;V.t=now;
-    const q=c.quality/100,h=Math.max(2,Math.round(H*q)),w=Math.max(2,Math.round(h*W/H)),cv=V.r.domElement;
-    if(cv.width!==w||cv.height!==h)V.r.setSize(w,h,false);
+    const q=Math.min(c.quality,perfCap().q||100)/100,cv=V.r.domElement;
     if(V.cam.aspect!==W/H){V.cam.aspect=W/H;V.cam.updateProjectionMatrix()}
     const {vh,vw}=vrmVis(),p=vrmPos(),s=vrmBase()*p.size/100;
     V.root.scale.setScalar(s);
     V.root.position.set(p.x/100*vw,vh/2-p.y/100*vh-V.m.top*s,0);
     V.root.rotation.y=p.turn*Math.PI/180;
+    {const h=Math.max(2,Math.round(H*q)),w=Math.max(2,Math.round(h*W/H));if(cv.width!==w||cv.height!==h)V.r.setSize(w,h,false)}
     V.light.intensity=Math.PI*c.light/100;V.amb.intensity=.35*c.light/100;
+    // 輪郭線（VRoid のモデルは、体をもう一度描いて線にしている）。切ると、3D を描く手間が3割ほど減る（試験の環境で 43→31ms）
+    {const on=c.outline&&perfCap().outline!==false;if(V.outOn!==on||V.outOf!==V.vrm){V.outOn=on;V.outOf=V.vrm;V.vrm.scene.traverse(o=>{for(const m of [].concat(o.material||[]))if(m.isOutline)m.visible=on})}}
     vrmPose(now,dt,blink);
     vrmUpdate(dt);
     V.r.render(V.scene,V.cam);
@@ -314,12 +309,8 @@
     const w={},amt=c.exprAmt/100,mx=(k,v)=>{w[k]=Math.max(w[k]||0,v)};
     if(V.expr.startsWith('r:'))w[V.expr.slice(2)]=amt;
     else if(V.expr.startsWith('m:')){const x=c.exprs.find(e=>e.id===V.expr.slice(2));if(x)for(const [k,v] of Object.entries(x.w))if(v>0)w[k]=v/100*amt}
-    // 口：カメラだけ＝カメラの口（顔が見えなければ閉じる）。マイクだけ＝声。両方＝顔が見えないか、声のほうが大きいときは声
-    const lv=typeof window.__vrmFakeLevel==='number'?window.__vrmFakeLevel:selfSpeak()?talkEnv:0,mode=c.cam.on?c.cam.mouth:'mic',z={aa:0,ih:0,ou:0,ee:0,oh:0};
-    let mo;
-    if(mode==='mic')mo=vrmMicMouth(now,lv);
-    else if(mode==='cam')mo=tr?tr.mouth:z;
-    else{mo=tr?tr.mouth:z;const mm=vrmMicMouth(now,lv);if(mm.aa>mo.aa+mo.oh+mo.ee+mo.ih+mo.ou+.05)mo=mm}
+    // 0.13.6：3D の口はカメラだけで動かす（マイクの声では動かさない）。顔が見えないときは閉じる
+    const mo=tr?tr.mouth:{aa:0,ih:0,ou:0,ee:0,oh:0};
     for(const k in mo)mx(k,mo[k]);
     if(tr){mx('blinkLeft',tr.bl);mx('blinkRight',tr.br)}else mx('blink',blinkOn?1:0);
     const ke=1-Math.exp(-dt*16);
@@ -417,7 +408,7 @@
     if(vrm.lookAt)vrm.lookAt.update(dt);
     if(vrm.expressionManager)vrm.expressionManager.update();
     if(vrm.nodeConstraintManager)vrm.nodeConstraintManager.update();
-    if(c.spring&&vrm.springBoneManager)vrm.springBoneManager.update(dt);
+    if(c.spring&&perfCap().spring!==false&&vrm.springBoneManager)vrm.springBoneManager.update(dt);
     if(vrm.materials)for(const m of vrm.materials)if(m.update)m.update(dt)
   }
   // 漫符の位置（avHead）：頭のてっぺんと足もとを画面に写した点から
@@ -566,7 +557,7 @@
     put('vrmMouthGain',c.cam.mouthGain,c.cam.mouthGain+'%');put('vrmMouthDead',c.cam.mouthDead,c.cam.mouthDead+'');put('vrmBlinkSens',c.cam.blinkSens,c.cam.blinkSens+'');put('vrmGaze',c.cam.gaze,c.cam.gaze+'%');
     put('vrmLight',c.light,c.light+'%');put('vrmArm',c.arm,c.arm+'°');put('vrmExprAmt',c.exprAmt,c.exprAmt+'%');
     for(const [id,k] of [['vrmMirror','mirror'],['vrmEyes','eyes'],['vrmEyeLink','eyeLink'],['vrmGpu','gpu'],['vrmFlipV','flipV'],['vrmPrev','prev'],['vrmCam','on'],['vrmVowel','vowel']])E(id).checked=c.cam[k];
-    E('vrmMouth').value=c.cam.mouth;E('vrmFps').value=String(c.cam.fps);E('vrmQuality').value=String(c.quality);E('vrmSpring').checked=c.spring
+    E('vrmFps').value=String(c.cam.fps);E('vrmQuality').value=String(c.quality);E('vrmSpring').checked=c.spring;E('vrmOutline').checked=c.outline
   }
 
   // 位置を変えて、保存して、表示を合わせる（drag＝つかんでいるあいだは保存をまとめる）
@@ -620,10 +611,10 @@
     E('vrmCam').onchange=e=>camSet(e.target.checked);
     E('vrmCamQuick').onclick=()=>camSet(!c().cam.on);
     E('vrmCamDev').onchange=e=>{c().cam.dev=e.target.value;vrmSave();if(V.face.stream){vrmCamStop()}};
-    E('vrmMouth').onchange=e=>{c().cam.mouth=e.target.value;vrmSave()};
     E('vrmFps').onchange=e=>{c().cam.fps=Number(e.target.value);vrmSave()};
     E('vrmQuality').onchange=e=>{c().quality=Number(e.target.value);vrmSave()};
     E('vrmSpring').onchange=e=>{c().spring=e.target.checked;vrmSave()};
+    E('vrmOutline').onchange=e=>{c().outline=e.target.checked;vrmSave()};
     const zero=()=>{if(!V.raw||!V.face.cur){toast('顔を読み取っているときに押してください',3000);return}c().cam.zero={...V.raw};vrmSave();toast('いまの顔の向きを正面にしました',2000)};
     E('vrmZero').onclick=zero;E('vrmZeroQuick').onclick=zero;
     E('vrmMixAdd').onclick=()=>{
@@ -657,7 +648,7 @@
   window.__otonohaVrmCfg=()=>vrmCfg();
   // 試験用：腕の骨と同じ名前の部品を、モデルの先頭に足す（同じ名前が2つあるモデルのまね）
   window.__otonohaVrmDup=n=>{const b=V.vrm&&V.vrm.humanoid.getNormalizedBoneNode(n);if(!b)return false;const d=new V.lib.THREE.Object3D();d.name=b.name;V.vrm.scene.add(d);V.vrm.scene.children.unshift(V.vrm.scene.children.pop());return true};
-  window.__otonohaVrm=()=>({want:vrmWanted(),id:V.id,loading:V.loadingId,err:V.err,ready:!!V.vrm,meta:V.vrm?vrmModel(V.id)?.meta||null:null,expr:V.expr,exprNames:V.exprNames.slice(),
+  window.__otonohaVrm=()=>({outline:V.outOn,cv:V.r?[V.r.domElement.width,V.r.domElement.height]:null,want:vrmWanted(),id:V.id,loading:V.loadingId,err:V.err,ready:!!V.vrm,meta:V.vrm?vrmModel(V.id)?.meta||null:null,expr:V.expr,exprNames:V.exprNames.slice(),
     motion:V.mo?{id:V.mo.id,w:+V.mo.w.toFixed(2),dir:V.mo.dir,pose:V.mo.pose,dur:+V.mo.dur.toFixed(3)}:null,moInfo:V.moInfo||null,
     arm:V.vrm?(b=>b?+b.quaternion.z.toFixed(3):null)(V.vrm.humanoid.getNormalizedBoneNode('rightUpperArm')):null,
     w:{...V.w},pos:vrmCfg().pos[state.aspect]||null,face:{on:vrmCfg().cam.on,seen:!!V.face.cur&&performance.now()-V.face.seen<700,n:V.face.n,err:V.face.err},
