@@ -362,7 +362,16 @@
       V.mixer.stopAllAction();
       const act=V.mixer.clipAction(clip);
       act.reset();act.setLoop(m.loop?THREE.LoopRepeat:THREE.LoopOnce,Infinity);act.clampWhenFinished=true;act.play();
-      V.mo={id,act,w:V.mo?V.mo.w:0,dir:1,loop:m.loop,dur:clip.duration}
+      // 0.13.4：1コマだけ（または1秒に満たない）の動きは「ポーズ」として、止めるまで続ける。
+      // 前は、終わりの0.3秒前から戻し始めていたので、短いポーズは入りきる前に戻り、腕がガタっと動いて元の角度に固まって見えた
+      const pose=clip.duration<1||!!m.hold;
+      // 0.13.4：骨の向きは、この動きから毎回じかに読み取って当てる。three.js の当てはめ（AnimationMixer）は、
+      // 前の回と値が同じなら書き込まない作りで、こちらは毎回いつもの姿勢（腕の角度など）へ戻してから重ねるため、
+      // 動きが止まっている所（ポーズ・最後の形）では骨がいつもの姿勢のまま固まっていた。手ハートで腕が動かなかった原因
+      const bones=[];
+      for(const t of clip.tracks){const k=t.name.lastIndexOf('.'),nm=t.name.slice(0,k),pr=t.name.slice(k+1);
+        if(!/^otnh_/.test(nm)||(pr!=='quaternion'&&pr!=='position'))continue;const o=vrm.scene.getObjectByName(nm);if(o)bones.push({o,pr,it:t.createInterpolant()})}
+      V.mo={id,act,bones,w:V.mo?V.mo.w:0,dir:1,loop:m.loop,pose,dur:clip.duration}
     }catch(e){toast(String(e&&e.message||e),5000)}
     renderVrmBar()
   }
@@ -389,7 +398,8 @@
     const vrm=V.vrm,{THREE}=V.lib,h=vrm.humanoid,names=Object.keys(h.humanBones||{}),idle=[];
     for(const n of names){const b=h.getNormalizedBoneNode(n);if(b)idle.push([b,b.quaternion.clone(),n==='hips'?b.position.clone():null])}
     V.mixer.update(dt);
-    if(!M.loop&&M.dir>0&&M.act.time>=M.dur-.3)M.dir=-1;
+    for(const x of M.bones){const r=x.it.evaluate(M.act.time);x.o[x.pr].fromArray(r)}
+    if(!M.loop&&!M.pose&&M.dir>0&&M.act.time>=M.dur-.3)M.dir=-1;
     M.w=vrmClamp(M.w+M.dir*dt/.3,0,1);
     const w=M.w;
     for(const [b,q,p] of idle){const aq=b.quaternion.clone();b.quaternion.copy(q).slerp(aq,w);if(p){const ap=b.position.clone();b.position.copy(p).lerp(ap,w)}}
@@ -483,7 +493,7 @@
     const mr=E('vrmMotionRow'),mo=E('vrmMotion');
     if(mr){
       mr.hidden=!c.motions.length;
-      mo.replaceChildren(...c.motions.map(m=>vrmChip(m.name+(m.loop?'（くり返す）':''),!!(V.mo&&V.mo.id===m.id&&V.mo.dir>0),()=>vrmMotionPlay(m.id))),
+      mo.replaceChildren(...c.motions.map(m=>vrmChip(m.name+(m.loop?'（くり返す）':V.mo&&V.mo.id===m.id&&V.mo.pose?'（止めるまで）':''),!!(V.mo&&V.mo.id===m.id&&V.mo.dir>0),()=>vrmMotionPlay(m.id))),
         ...(V.mo?[vrmChip('■ 止める',false,vrmMotionStop)]:[]))
     }
   }
@@ -540,11 +550,12 @@
       const nm=document.createElement('input');nm.type='text';nm.maxLength=30;nm.value=m.name;nm.setAttribute('aria-label','動きの名前');
       nm.oninput=()=>{m.name=nm.value.trim().slice(0,30)||'動き';vrmSave();renderVrmBar()};
       const l=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=m.loop;cb.onchange=()=>{m.loop=cb.checked;vrmSave();renderVrmBar()};l.append(cb,' くり返す');
+      const lh=document.createElement('label');const hb=document.createElement('input');hb.type='checkbox';hb.checked=!!m.hold;hb.onchange=()=>{m.hold=hb.checked;if(V.mo&&V.mo.id===m.id)V.mo.pose=hb.checked||V.mo.dur<1;vrmSave();renderVrmBar()};lh.append(hb,' 終わりの形のまま止める');
       const play=vrmChip('再生',false,()=>vrmMotionPlay(m.id));
       const up=document.createElement('button');up.type='button';up.textContent='◀ 前へ';up.disabled=i===0;up.onclick=()=>{c.motions.splice(i,1);c.motions.splice(i-1,0,m);vrmSave();renderVrmMotions();renderVrmBar()};
       const del=document.createElement('button');del.type='button';del.textContent='削除';
       del.onclick=ev=>armed(ev.currentTarget,'もう一度押すと削除',async()=>{if(V.mo&&V.mo.id===m.id)vrmMotionStop();c.motions=c.motions.filter(x=>x!==m);V.anims.delete(m.id);try{await deleteAsset('vrma:'+m.id)}catch(_){}vrmSave();renderVrmMotions();renderVrmBar()});
-      const row=document.createElement('div');row.className='studio-row';row.append(nm,l,play,up,del);li.append(row);return li
+      const row=document.createElement('div');row.className='studio-row';row.append(nm,l,lh,play,up,del);li.append(row);return li
     }))
   }
   function renderVrmPos(){
@@ -598,12 +609,13 @@
     for(const [id,k] of [['vrmMirror','mirror'],['vrmEyes','eyes'],['vrmEyeLink','eyeLink'],['vrmGpu','gpu'],['vrmFlipV','flipV'],['vrmPrev','prev'],['vrmVowel','vowel']])E(id).onchange=e=>{c().cam[k]=e.target.checked;vrmSave();renderVrmCam()};
     // 設定のプレビューの上で、VRM をつかんで動かす・ホイール（2本指の上下）で大きさを変える
     const pv=E('settingsPreview');let pd=null;
+    E('vrmPvDrag').onchange=e=>pv.classList.toggle('vrm-pv-drag',e.target.checked);
     const pvPt=e=>{const r=pv.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H),ox=(r.width-W*s)/2,oy=(r.height-H*s)/2;return {x:(e.clientX-r.left-ox)/s,y:(e.clientY-r.top-oy)/s}};
-    pv.addEventListener('pointerdown',e=>{if(e.button!==0||!V.vrm||pd)return;const p=pvPt(e),q=vrmPos();pd={id:e.pointerId,p,x:q.x,y:q.y};pv.setPointerCapture(e.pointerId);e.preventDefault()});
+    pv.addEventListener('pointerdown',e=>{if(e.button!==0||!V.vrm||pd||!E('vrmPvDrag').checked)return;const p=pvPt(e),q=vrmPos();pd={id:e.pointerId,p,x:q.x,y:q.y};pv.setPointerCapture(e.pointerId);e.preventDefault()});
     pv.addEventListener('pointermove',e=>{if(!pd||e.pointerId!==pd.id)return;const p=pvPt(e);vrmPosSet({x:Math.round((pd.x+(p.x-pd.p.x)/W*100)*2)/2,y:Math.round((pd.y+(p.y-pd.p.y)/H*100)*2)/2},true)});
     const pvEnd=e=>{if(!pd||e&&e.pointerId!==pd.id)return;if(pv.hasPointerCapture(pd.id))pv.releasePointerCapture(pd.id);pd=null;vrmSave()};
     pv.addEventListener('pointerup',pvEnd);pv.addEventListener('pointercancel',pvEnd);
-    pv.addEventListener('wheel',e=>{if(!V.vrm)return;e.preventDefault();const q=vrmPos();vrmPosSet({size:Math.round(q.size*Math.exp(-e.deltaY*.0015))})},{passive:false});
+    pv.addEventListener('wheel',e=>{if(!V.vrm||!E('vrmPvDrag').checked)return;e.preventDefault();const q=vrmPos();vrmPosSet({size:Math.round(q.size*Math.exp(-e.deltaY*.0015))})},{passive:false});
     const camSet=on=>{c().cam.on=on;V.face.err='';if(!on)vrmCamStop();vrmSave(true);renderVrmPos();renderVrmCam()};
     E('vrmCam').onchange=e=>camSet(e.target.checked);
     E('vrmCamQuick').onclick=()=>camSet(!c().cam.on);
@@ -646,7 +658,7 @@
   // 試験用：腕の骨と同じ名前の部品を、モデルの先頭に足す（同じ名前が2つあるモデルのまね）
   window.__otonohaVrmDup=n=>{const b=V.vrm&&V.vrm.humanoid.getNormalizedBoneNode(n);if(!b)return false;const d=new V.lib.THREE.Object3D();d.name=b.name;V.vrm.scene.add(d);V.vrm.scene.children.unshift(V.vrm.scene.children.pop());return true};
   window.__otonohaVrm=()=>({want:vrmWanted(),id:V.id,loading:V.loadingId,err:V.err,ready:!!V.vrm,meta:V.vrm?vrmModel(V.id)?.meta||null:null,expr:V.expr,exprNames:V.exprNames.slice(),
-    motion:V.mo?{id:V.mo.id,w:+V.mo.w.toFixed(2),dir:V.mo.dir}:null,moInfo:V.moInfo||null,
+    motion:V.mo?{id:V.mo.id,w:+V.mo.w.toFixed(2),dir:V.mo.dir,pose:V.mo.pose,dur:+V.mo.dur.toFixed(3)}:null,moInfo:V.moInfo||null,
     arm:V.vrm?(b=>b?+b.quaternion.z.toFixed(3):null)(V.vrm.humanoid.getNormalizedBoneNode('rightUpperArm')):null,
     w:{...V.w},pos:vrmCfg().pos[state.aspect]||null,face:{on:vrmCfg().cam.on,seen:!!V.face.cur&&performance.now()-V.face.seen<700,n:V.face.n,err:V.face.err},
     head:V.vrm?(b=>b?{x:+b.rotation.x.toFixed(3),y:+b.rotation.y.toFixed(3),z:+b.rotation.z.toFixed(3)}:null)(V.vrm.humanoid.getNormalizedBoneNode('head')):null,

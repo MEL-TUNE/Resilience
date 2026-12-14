@@ -678,3 +678,12 @@
 - 31-vrm.js：vrmBoneNames（動きを作る前に、正規化した骨の名前を otnh_<ボーン名> に付け直す）、vrmMotionReport（ファイルが動かす骨と、当てはまった骨の数。腕・手は別に数え、#vrmaInfo に出す。__otonohaVrm().moInfo）。試験用に window.__otonohaVrmDup。
 - テスト：t0143（5件。付け直しを外した版では腕の動きが 0 で落ちることを確かめた）。3d の試験（t0139・t0141・t0143）と checks を実行。index.html などは変えていない。
 - 未確認：作者のモデルで本当にこれが原因か。作者には #vrmaInfo の数を見てもらう。
+
+## 2026-12-14 追記（STUDIO 0.13.4：VRMA のポーズで腕が固まる件・プレビューのうっかり操作）
+
+- 作者の報告：「手ハート2」で、骨は 50／50（腕・手 6／6）当てはまっているのに、ガタっと動いて固定されたように動かない。設定のプレビューで、勝手にドラッグされたりホイールで拡大縮小したりして困る。
+- 原因（試験で確かめた）：AnimationMixer の PropertyMixer.apply は、前の回と値が同じなら setValue しない。vrmMotionStep はその前に、ほかの処理がいつもの姿勢（腕を下ろす角度など）に戻した骨へ重ねるので、値が動かない区間（ポーズ・LoopOnce の最後で clamp された形）では骨がいつもの姿勢のまま残る。0.3秒のポーズのファイル（vrm/pose.vrma）で、直す前は腕の差 0.000、直した後 0.170。
+- 31-vrm.js：vrmMotionPlay で clip の「otnh_*.quaternion／position」の軌跡ごとに createInterpolant を作り（V.mo.bones）、vrmMotionStep で mixer.update の後に act.time で毎回じかに当てる。1秒未満の動き、または motions[].hold（「終わりの形のまま止める」、vrmClean で通す）は V.mo.pose として自動では戻さない。__otonohaVrm().motion に pose と dur。
+- プレビューの操作：#vrmPvDrag（保存しない。開くたびに切）を入れたときだけ、#settingsPreview の pointerdown・wheel が働く。切のときは preventDefault しないので、ページがスクロールする。カーソルは .vrm-pv-drag のときだけ grab。
+- テスト：t0144（9件）を追加。t0139 はチェックを入れてからつかむように（チェックなしのホイールでページが動くため、プレビューの位置を測り直す）。t0141 の「動きで腕が動く」は、一瞬の値ではなく再生中のいちばん大きい差で見るように。
+- 未確認：作者のモデルと「手ハート2」で直ったかどうか。
