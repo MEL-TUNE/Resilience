@@ -662,3 +662,11 @@
 - 人形座：navLive と設定の説明（#setNoteVideo）の「PNGTuber」を、31-vrm.js が 3d のときだけ「3D」に書き換える（span で出し分けると textContent に両方が入り、t0201 が落ちたため）。fieldset.motion-set・charBg の行・専用背景・口パクの説明に data-not="3d"。漫符の見出しの「（このキャラクター：…）」は data-not="3d"、3d 用の説明文を data-only="3d" で。
 - テスト：t0141（17件：表記、表情の名前・隠す・組み合わせ・開き直し、VRMA の再生・腕が動く・止める・戻る・自然に終わる）。t0139・t0140 を新しい形に合わせた。見本の動きは three-vrm の examples/models/test.vrma（tests の vrm/）。
 - 未確認：作者の VRoid モデルでの動きの見え方、手に入れた VRMA（VRoid の公式の動きなど）との相性。
+
+## 2026-12-14 追記（STUDIO 0.13.2：大感謝の画像・配信時間）
+
+- 作者の依頼：大感謝をアニメらしく、画像（作者デザインのサイリウムのドット絵など）を振る・スタンプのように出す、差し替え可能に。高評価は1つずつでもよい。配信時間の表示。YouTube Studio の画面共有配信は Gemini と相談する（引き継ぎは Project の claude/引き継ぎ_2026-12-14_YouTube画面共有配信_Gemini向け.md）。作者の音の組み方：AG03 の音は OBS で流し、オトノハの口パクは Web カメラ内蔵のマイクで判定（オケで口が動かないように）。
+- 28-live.js：celeb.imgs[{id,name,pixel,kinds{likes,views,viewers,free}}]（12枚、IndexedDB 'celebimg:<id>'、CIMG に Image を置く）、imgMotion（swing｜pop）、imgCount（1〜12）、imgSize。celebrate のときに c.imgs（画像の割り当て・揺れの位相）を作り、drawCelebImgs（札の前。swing＝画面の下に並べて H+h から 0.78h 差し上げ、絵の下の端の真ん中を軸に ±0.32rad、pop＝札の左右に散らして 0.25 秒でぽん）。画像は回転と縦横同じ倍率だけ。pixel のときは imageSmoothingEnabled=false。
+- 配信時間：stats.time。liveStart＝YouTube の actualStartTime（ライブ中）→ state.live.timer.start（「⏱ 配信時間」ボタン）。H:MM:SS。drawStats は YouTube を読んでいなくても、配信時間だけなら出す。
+- celeb.likes の初めは 1。
+- テスト：t0142（10件。作者のサイリウムの画像は tests の img2/ に置き、リポジトリには入れていない）。
