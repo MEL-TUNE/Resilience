@@ -670,3 +670,11 @@
 - 配信時間：stats.time。liveStart＝YouTube の actualStartTime（ライブ中）→ state.live.timer.start（「⏱ 配信時間」ボタン）。H:MM:SS。drawStats は YouTube を読んでいなくても、配信時間だけなら出す。
 - celeb.likes の初めは 1。
 - テスト：t0142（10件。作者のサイリウムの画像は tests の img2/ に置き、リポジトリには入れていない）。
+
+## 2026-12-14 追記（STUDIO 0.13.3：VRMA で腕が動かない件）
+
+- 作者の報告：3D の VRMA の動きで、腕が固定されて動かない。作者のモデル（VRoid で依頼）と使った VRMA は手元になく、再現はできていない。
+- 見本のモデルで分かったこと：AnimationMixer は「正規化した骨の名前.quaternion」で当てはめ、同じ名前の部品がモデルの中に先にあると、そちらに当たって骨は動かない（試験で、同じ名前の部品を足すと腕の動きが 0 になった）。正規化した骨の名前は three-vrm が "Normalized_"＋元の骨の名前で付ける。骨の名前の「.」は PropertyBinding.parseTrackName が正しく読むので原因ではなかった。
+- 31-vrm.js：vrmBoneNames（動きを作る前に、正規化した骨の名前を otnh_<ボーン名> に付け直す）、vrmMotionReport（ファイルが動かす骨と、当てはまった骨の数。腕・手は別に数え、#vrmaInfo に出す。__otonohaVrm().moInfo）。試験用に window.__otonohaVrmDup。
+- テスト：t0143（5件。付け直しを外した版では腕の動きが 0 で落ちることを確かめた）。3d の試験（t0139・t0141・t0143）と checks を実行。index.html などは変えていない。
+- 未確認：作者のモデルで本当にこれが原因か。作者には #vrmaInfo の数を見てもらう。
