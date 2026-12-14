@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.4 / VRM のポーズ・プレビューのうっかり操作の直し</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.5 / YouTube の配信を自動で探す</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -340,8 +340,11 @@
 <p class="studio-mini">色は「お品書き・流れるテロップ・数字・大感謝の色」と同じです。お品書きや数字と同じ側に出すときは、重ならないようにずらします。</p>
 </details>
 <details class="sb-opts" id="ytBox"><summary>📈 YouTube の高評価・視聴者数と、大感謝の演出</summary>
-<p class="studio-note">YouTube Data API で、配信の高評価の数・同時視聴者数・視聴回数を、決めた間隔で読み取ります。使うには、Google Cloud で「YouTube Data API v3」を有効にした API キーが要ります（読み取り1回で、1日 10,000 のうち 1 を使います。30秒ごとなら3時間で約360）。API キーと配信の URL は、このブラウザの中だけに保存し、設定ファイル（.live）には入りません。</p>
-<div class="studio-inline"><label class="studio-field">API キー<input id="ytKey" type="password" maxlength="100" autocomplete="off"></label><label class="studio-field">配信（動画）の URL<input id="ytUrl" type="url" maxlength="300" placeholder="https://www.youtube.com/live/… または https://youtu.be/…"></label></div>
+<p class="studio-note">YouTube Data API で、配信の高評価の数・同時視聴者数・視聴回数を、決めた間隔で読み取ります。使うには、Google Cloud で「YouTube Data API v3」を有効にした API キーが要ります（読み取り1回で、1日 10,000 のうち 1 を使います。30秒ごとなら3時間で約360。配信を自動で探しているあいだは1回で2、見つからないときは10分に1回だけ100を使う「検索」も足します）。API キーは YouTube のチャンネルとは別のもので、ご自分の Google アカウントで作ったキーで、ブランドアカウントのチャンネルの公開の数字も読めます。API キー・チャンネル・配信の URL は、このブラウザの中だけに保存し、設定ファイル（.live）には入りません。</p>
+<div class="studio-inline"><label class="studio-field">API キー<input id="ytKey" type="password" maxlength="100" autocomplete="off"></label><label class="studio-field">チャンネル（@ハンドル、またはチャンネルのページの URL）<input id="ytCh" type="text" maxlength="200" placeholder="@kousaka_example または https://www.youtube.com/@…"></label></div>
+<p class="studio-mini">チャンネルを一度入れておけば、そのチャンネルで「いまライブ配信中」の動画を自動で探して読み取ります。配信が始まる前に読み取りを始めておくと、始まったところで見つけます。配信時間も、その配信の開始時刻から数えます。</p>
+<div class="studio-inline"><label class="studio-field">配信（動画）の URL（ふだんは空のままで大丈夫です。入れたときは、こちらを優先します）<input id="ytUrl" type="url" maxlength="300" placeholder="https://www.youtube.com/live/… または https://youtu.be/…"></label><button type="button" id="ytUrlClear" class="ghost-btn">URL を空にする</button></div>
+<label class="studio-field"><input type="checkbox" id="ytAuto"> このページを開いたら、自動で読み取りを始める（このページだけ。ほかのページと二重に読まないため）</label>
 <div class="studio-inline"><label class="studio-field">読み取る間隔<select id="ytEvery"><option value="15">15秒ごと</option><option value="30">30秒ごと</option><option value="60">60秒ごと</option><option value="120">2分ごと</option></select></label></div>
 <div class="studio-row"><button type="button" id="ytStart" class="accent">読み取りを始める</button><button type="button" id="ytStop">止める</button><button type="button" id="ytForget">API キーと URL を消す</button></div>
 <p class="studio-mini" id="ytInfo" aria-live="polite"></p>
