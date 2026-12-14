@@ -687,3 +687,13 @@
 - プレビューの操作：#vrmPvDrag（保存しない。開くたびに切）を入れたときだけ、#settingsPreview の pointerdown・wheel が働く。切のときは preventDefault しないので、ページがスクロールする。カーソルは .vrm-pv-drag のときだけ grab。
 - テスト：t0144（9件）を追加。t0139 はチェックを入れてからつかむように（チェックなしのホイールでページが動くため、プレビューの位置を測り直す）。t0141 の「動きで腕が動く」は、一瞬の値ではなく再生中のいちばん大きい差で見るように。
 - 未確認：作者のモデルと「手ハート2」で直ったかどうか。
+
+## 2026-12-14 追記（STUDIO 0.13.5：YouTube の配信をチャンネルから自動で探す）
+
+- 作者の要望：配信ごとに URL を入れる時間はない。配信時間も YouTube から取りたい。作者の YouTube はブランドアカウントで、Google Cloud にそのアカウントではログインできない（API キーは作者の Google アカウントで作成済み）。
+- API キーは公開のデータを読むだけなので、チャンネルの持ち主のアカウントで作る必要はない（OAuth は使っていない）。
+- 28-live.js：otonoha-yt-v1 に ch（入れた文字）・chId・chFor（chId をどの ch から調べたか）・autoAt（開いたら自動で読むページ名の配列）を足した。ytChParse（@ハンドル／UC…／URL）、ytChannelId（channels.list forHandle、1）、ytFindLive（playlistItems UU…、1 ＋ videos.list、1。無ければ search.list eventType=live を10分に1回、100）、ytGet（エラー文の共通化）。URL があれば URL を優先。見つけた動画が終わったら（actualEndTime）また探す。
+- YT.gen と YT.again：始め直し・止めたときに、走っている読み取りの結果を捨て、終わってから読み直す（前は busy のまま始め直すと、次の間隔まで読まなかった）。
+- __otonohaLive.yt() に vid・wait・found。
+- テスト：t0145（14件。channels・playlistItems・videos・search の返事をまねる）。
+- 未確認：本物の API で、ライブ配信中の動画がアップロード一覧（UU…）にどれくらいで出るか。限定公開の配信はアップロード一覧にも検索にも出ないので、URL を入れる必要がある。

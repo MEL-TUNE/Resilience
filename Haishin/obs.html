@@ -1531,7 +1531,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.4 / VRM のポーズ・プレビューのうっかり操作の直し</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.5 / YouTube の配信を自動で探す</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1859,8 +1859,11 @@ lookPaint(look);
 <p class="studio-mini">色は「お品書き・流れるテロップ・数字・大感謝の色」と同じです。お品書きや数字と同じ側に出すときは、重ならないようにずらします。</p>
 </details>
 <details class="sb-opts" id="ytBox"><summary>📈 YouTube の高評価・視聴者数と、大感謝の演出</summary>
-<p class="studio-note">YouTube Data API で、配信の高評価の数・同時視聴者数・視聴回数を、決めた間隔で読み取ります。使うには、Google Cloud で「YouTube Data API v3」を有効にした API キーが要ります（読み取り1回で、1日 10,000 のうち 1 を使います。30秒ごとなら3時間で約360）。API キーと配信の URL は、このブラウザの中だけに保存し、設定ファイル（.live）には入りません。</p>
-<div class="studio-inline"><label class="studio-field">API キー<input id="ytKey" type="password" maxlength="100" autocomplete="off"></label><label class="studio-field">配信（動画）の URL<input id="ytUrl" type="url" maxlength="300" placeholder="https://www.youtube.com/live/… または https://youtu.be/…"></label></div>
+<p class="studio-note">YouTube Data API で、配信の高評価の数・同時視聴者数・視聴回数を、決めた間隔で読み取ります。使うには、Google Cloud で「YouTube Data API v3」を有効にした API キーが要ります（読み取り1回で、1日 10,000 のうち 1 を使います。30秒ごとなら3時間で約360。配信を自動で探しているあいだは1回で2、見つからないときは10分に1回だけ100を使う「検索」も足します）。API キーは YouTube のチャンネルとは別のもので、ご自分の Google アカウントで作ったキーで、ブランドアカウントのチャンネルの公開の数字も読めます。API キー・チャンネル・配信の URL は、このブラウザの中だけに保存し、設定ファイル（.live）には入りません。</p>
+<div class="studio-inline"><label class="studio-field">API キー<input id="ytKey" type="password" maxlength="100" autocomplete="off"></label><label class="studio-field">チャンネル（@ハンドル、またはチャンネルのページの URL）<input id="ytCh" type="text" maxlength="200" placeholder="@kousaka_example または https://www.youtube.com/@…"></label></div>
+<p class="studio-mini">チャンネルを一度入れておけば、そのチャンネルで「いまライブ配信中」の動画を自動で探して読み取ります。配信が始まる前に読み取りを始めておくと、始まったところで見つけます。配信時間も、その配信の開始時刻から数えます。</p>
+<div class="studio-inline"><label class="studio-field">配信（動画）の URL（ふだんは空のままで大丈夫です。入れたときは、こちらを優先します）<input id="ytUrl" type="url" maxlength="300" placeholder="https://www.youtube.com/live/… または https://youtu.be/…"></label><button type="button" id="ytUrlClear" class="ghost-btn">URL を空にする</button></div>
+<label class="studio-field"><input type="checkbox" id="ytAuto"> このページを開いたら、自動で読み取りを始める（このページだけ。ほかのページと二重に読まないため）</label>
 <div class="studio-inline"><label class="studio-field">読み取る間隔<select id="ytEvery"><option value="15">15秒ごと</option><option value="30">30秒ごと</option><option value="60">60秒ごと</option><option value="120">2分ごと</option></select></label></div>
 <div class="studio-row"><button type="button" id="ytStart" class="accent">読み取りを始める</button><button type="button" id="ytStop">止める</button><button type="button" id="ytForget">API キーと URL を消す</button></div>
 <p class="studio-mini" id="ytInfo" aria-live="polite"></p>
@@ -14377,44 +14380,98 @@ const LIVE_CLASSIC=['#e8c984','#fffdf7','#dfb4c3','#a9cfa7','#5e4a43'],
   }
 
   // ---- YouTube の数字
-  const YT={timer:0,on:false,busy:false,last:null,err:'',vid:'',pend:null,lastAuto:0,n:0};
-  function ytConn(){try{const o=JSON.parse(localStorage.getItem(YT_LS)||'{}');return {key:String(o.key||''),url:String(o.url||''),every:[15,30,60,120].includes(o.every)?o.every:30}}catch(_){return {key:'',url:'',every:30}}}
+  const YT={timer:0,on:false,busy:false,last:null,err:'',vid:'',pend:null,lastAuto:0,n:0,found:false,wait:false,lastSearch:0,gen:0,again:false};
+  // 0.13.5：チャンネル（@ハンドルなど）を一度入れておけば、そのチャンネルで「いまライブ配信中」の動画を自動で探す。
+  // 配信の URL は、入れたときだけそちらを使う。autoAt：開いたら自動で読み取りを始めるページ（ページごと。2つ開いても二重に読まないため）
+  const YT_PAGE=(location.pathname.split('/').pop()||'index.html');
+  function ytConn(){try{const o=JSON.parse(localStorage.getItem(YT_LS)||'{}');
+    return {key:String(o.key||''),url:String(o.url||''),ch:String(o.ch||''),chId:String(o.chId||''),chFor:String(o.chFor||''),
+      autoAt:Array.isArray(o.autoAt)?o.autoAt.filter(x=>typeof x==='string').slice(0,8):[],every:[15,30,60,120].includes(o.every)?o.every:30}}
+    catch(_){return {key:'',url:'',ch:'',chId:'',chFor:'',autoAt:[],every:30}}}
   function ytConnSet(o){try{localStorage.setItem(YT_LS,JSON.stringify(o))}catch(_){}}
   function ytVid(u){
     u=String(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;
     const m=u.match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/);return m?m[1]:''
   }
+  // チャンネルの書き方：@ハンドル／https://www.youtube.com/@ハンドル／チャンネル ID（UC…）／https://www.youtube.com/channel/UC…
+  function ytChParse(s){
+    s=String(s||'').trim();if(!s)return null;
+    let m=s.match(/(?:^|\/channel\/)(UC[\w-]{22})(?:$|[/?#])/);if(m)return {id:m[1]};
+    m=s.match(/@([^/?#\s]{3,100})/);if(m)return {handle:'@'+decodeURIComponent(m[1])};
+    if(/^[\w.\-]{3,100}$/.test(s))return {handle:'@'+s};
+    return null
+  }
   function ytLevels(){try{return JSON.parse(localStorage.getItem(YT_LV)||'{}')||{}}catch(_){return {}}}
   function ytLevelsSet(o){try{const ks=Object.keys(o);for(const k of ks.slice(0,Math.max(0,ks.length-8)))delete o[k];localStorage.setItem(YT_LV,JSON.stringify(o))}catch(_){}}
+  const YT_VF='&fields=items(id,statistics(viewCount,likeCount),liveStreamingDetails(concurrentViewers,actualStartTime,actualEndTime))';
+  async function ytGet(path,key){
+    const r=await fetch('https://www.googleapis.com/youtube/v3/'+path+'&key='+encodeURIComponent(key)),j=await r.json().catch(()=>null);
+    if(!r.ok){
+      const why=j&&j.error&&(j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason||j.error.status)||'',msg=j&&j.error&&j.error.message||'';
+      throw Error(/quota/i.test(why)?'今日の読み取りの上限に達しました（日本時間の夕方、太平洋時間の0時に戻ります）':/keyInvalid|API_KEY_INVALID/i.test(why+msg)?'API キーが正しくありません':/accessNotConfigured|SERVICE_DISABLED/i.test(why+msg)?'この API キーのプロジェクトで「YouTube Data API v3」が有効になっていません':/referer|blocked/i.test(why+msg)?'API キーの制限で、このページからは使えません（キーの「ウェブサイトの制限」をご確認ください）':'読み取れませんでした（'+r.status+' '+(why||msg)+'）')
+    }
+    return j||{}
+  }
+  const ytIsLive=it=>{const ls=it&&it.liveStreamingDetails;return !!(ls&&ls.actualStartTime&&!ls.actualEndTime)};
+  async function ytVideos(ids,key){return ((await ytGet('videos?part=statistics,liveStreamingDetails&id='+ids.map(encodeURIComponent).join(',')+YT_VF,key)).items)||[]}
+  // チャンネル ID（UC…）。@ハンドルは channels.list（1）で調べ、このブラウザに覚えておく
+  async function ytChannelId(c){
+    if(c.chId&&c.chFor===c.ch)return c.chId;
+    const p=ytChParse(c.ch);if(!p)throw Error('チャンネルの書き方が読めません（@ハンドル、またはチャンネルのページの URL を入れてください）');
+    let id=p.id;
+    if(!id){const j=await ytGet('channels?part=id&forHandle='+encodeURIComponent(p.handle),c.key);id=j.items&&j.items[0]&&j.items[0].id;
+      if(!id)throw Error(p.handle+' のチャンネルが見つかりません（ハンドルの写し間違いかもしれません）')}
+    const o=ytConn();o.chId=id;o.chFor=c.ch;ytConnSet(o);return id
+  }
+  // いまライブ配信中の動画を探す：アップロード一覧の新しい8本（1）＋その動画の詳細（1）。
+  // 見つからなければ、10分に1回だけ「検索」（100）でも探す（アップロード一覧に、配信中の動画がすぐ出ないことがあるため）
+  async function ytFindLive(c){
+    const id=await ytChannelId(c);
+    const pl=await ytGet('playlistItems?part=contentDetails&maxResults=8&playlistId=UU'+id.slice(2)+'&fields=items(contentDetails(videoId))',c.key).catch(e=>{if(/上限|API キー|有効になって|制限/.test(e.message))throw e;return {}});
+    const ids=(pl.items||[]).map(x=>x.contentDetails&&x.contentDetails.videoId).filter(Boolean);
+    if(ids.length){const live=(await ytVideos(ids,c.key)).find(ytIsLive);if(live)return live}
+    if(Date.now()-YT.lastSearch>600000){
+      YT.lastSearch=Date.now();
+      const s=await ytGet('search?part=id&type=video&eventType=live&maxResults=1&channelId='+id+'&fields=items(id(videoId))',c.key);
+      const v=s.items&&s.items[0]&&s.items[0].id&&s.items[0].id.videoId;
+      if(v){const it=(await ytVideos([v],c.key))[0];if(ytIsLive(it))return it}
+    }
+    return null
+  }
   async function ytPoll(){
-    if(YT.busy)return;
-    const c=ytConn(),vid=ytVid(c.url);
-    if(!c.key||!vid){YT.err='API キーと配信の URL を入れてください';renderYt();return}
-    YT.busy=true;YT.vid=vid;
+    // 読み取り中に始め直したときは、いまの読み取りが終わってから、もう一度読む（古い結果は捨てる）
+    if(YT.busy){YT.again=true;return}
+    const gen=YT.gen;
+    const c=ytConn(),fixed=ytVid(c.url);
+    if(!c.key||(!fixed&&!c.ch)){YT.err=!c.key?'API キーを入れてください':'チャンネル（@ハンドル）か、配信の URL を入れてください';renderYt();return}
+    YT.busy=true;
     try{
-      const u='https://www.googleapis.com/youtube/v3/videos?part=statistics,liveStreamingDetails&id='+encodeURIComponent(vid)+'&key='+encodeURIComponent(c.key)+'&fields=items(statistics(viewCount,likeCount),liveStreamingDetails(concurrentViewers,actualStartTime,actualEndTime))';
-      const r=await fetch(u),j=await r.json().catch(()=>null);
-      if(!r.ok){
-        const why=j&&j.error&&(j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason||j.error.status)||'',msg=j&&j.error&&j.error.message||'';
-        throw Error(/quota/i.test(why)?'今日の読み取りの上限に達しました（日本時間の夕方、太平洋時間の0時に戻ります）':/keyInvalid|API_KEY_INVALID/i.test(why+msg)?'API キーが正しくありません':/accessNotConfigured|SERVICE_DISABLED/i.test(why+msg)?'この API キーのプロジェクトで「YouTube Data API v3」が有効になっていません':/referer|blocked/i.test(why+msg)?'API キーの制限で、このページからは使えません（キーの「ウェブサイトの制限」をご確認ください）':'読み取れませんでした（'+r.status+' '+(why||msg)+'）')
+      let it=null;
+      if(fixed){
+        it=(await ytVideos([fixed],c.key))[0];YT.found=false;
+        if(!it)throw Error('その URL の動画が見つかりません（非公開・削除、または URL の写し間違いかもしれません）');
+      }else{
+        YT.found=true;
+        if(YT.vid&&YT.auto){it=(await ytVideos([YT.vid],c.key))[0];if(!ytIsLive(it))it=null}
+        if(!it){it=await ytFindLive(c);if(gen!==YT.gen)return;YT.auto=!!it}
+        if(!it){YT.vid='';YT.last=null;YT.err='';YT.wait=true;return}
       }
-      const it=j&&j.items&&j.items[0];
-      if(!it)throw Error('その URL の動画が見つかりません（限定公開・非公開・削除、または URL の写し間違いかもしれません）');
+      if(gen!==YT.gen)return;
+      YT.wait=false;YT.vid=it.id||fixed;
       const num=x=>x==null||x===''?null:Number(x),st=it.statistics||{},ls=it.liveStreamingDetails||null;
-      YT.last={likes:num(st.likeCount),views:num(st.viewCount),viewers:ls?num(ls.concurrentViewers):null,live:!!(ls&&ls.actualStartTime&&!ls.actualEndTime),start:ls&&ls.actualStartTime?Date.parse(ls.actualStartTime)||0:0,at:Date.now()};
+      YT.last={likes:num(st.likeCount),views:num(st.viewCount),viewers:ls?num(ls.concurrentViewers):null,live:ytIsLive(it),start:ls&&ls.actualStartTime?Date.parse(ls.actualStartTime)||0:0,at:Date.now()};
       YT.err='';YT.n++;
       ytMilestones()
-    }catch(e){YT.err=String(e&&e.message||e)}
-    finally{YT.busy=false;renderYt()}
+    }catch(e){if(gen===YT.gen)YT.err=String(e&&e.message||e)}
+    finally{YT.busy=false;renderYt();if(YT.again){YT.again=false;if(YT.on)ytPoll()}}
   }
   function ytStart(){
     const c=ytConn();
-    if(!c.key||!ytVid(c.url)){YT.err=!c.key?'API キーを入れてください':'配信（動画）の URL を入れてください';renderYt();return}
-    ytStop(true);YT.on=true;YT.last=null;ytPoll();
+    if(!c.key||(!ytVid(c.url)&&!c.ch)){YT.err=!c.key?'API キーを入れてください':'チャンネル（@ハンドル）か、配信の URL を入れてください';renderYt();return}
+    ytStop(true);YT.gen++;YT.on=true;YT.last=null;YT.vid='';YT.auto=false;YT.wait=false;YT.lastSearch=0;ytPoll();
     YT.timer=setInterval(ytPoll,c.every*1000);renderYt()
   }
-  function ytStop(quiet){clearInterval(YT.timer);YT.timer=0;YT.on=false;if(!quiet)renderYt()}
-  // 区切りを超えたか（いちばん大きかった区切りより上だけ）
+  function ytStop(quiet){clearInterval(YT.timer);YT.timer=0;YT.on=false;YT.gen++;YT.again=false;if(!quiet)renderYt()}
   function ytMilestones(){
     const c=liveCfg().celeb,L=YT.last,lv=ytLevels(),mine=lv[YT.vid]||(lv[YT.vid]={});
     let best=null;
@@ -14446,9 +14503,11 @@ const LIVE_CLASSIC=['#e8c984','#fffdf7','#dfb4c3','#a9cfa7','#5e4a43'],
   }
   function renderYt(){
     const info=E('ytInfo'),q=E('ytQuick');
-    const t=YT.err?YT.err:YT.on?(YT.last?ytNumText()+'（'+new Date(YT.last.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'に読み取り'+(YT.last.live?'':'・ライブ配信中ではありません')+'）':'読み取っています…'):'';
+    const tm=d=>new Date(d).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const t=YT.err?YT.err:YT.on?(YT.wait?'チャンネルで、いまライブ配信中の動画を待っています（'+tm(Date.now())+'に確かめました。配信が始まると自動で読み取ります）':
+      YT.last?ytNumText()+'（'+tm(YT.last.at)+'に読み取り'+(YT.last.live?'':'・ライブ配信中ではありません')+(YT.found?'・自動で見つけた配信':'')+'）':'読み取っています…'):'';
     if(info)info.textContent=t||(ytConn().key?'API キーは入っています。「読み取りを始める」で始まります。':'');
-    if(q)q.textContent=YT.on||YT.err?(YT.err?'YouTube：'+YT.err:'YouTube：'+(YT.last?ytNumText():'読み取っています…')):''
+    if(q)q.textContent=YT.on||YT.err?(YT.err?'YouTube：'+YT.err:'YouTube：'+(YT.wait?'配信が始まるのを待っています':YT.last?ytNumText():'読み取っています…')):''
   }
 
   // 配信時間：YouTube の配信開始（ライブ中）→ 手で数え始めた時刻
@@ -14597,7 +14656,7 @@ const LIVE_CLASSIC=['#e8c984','#fffdf7','#dfb4c3','#a9cfa7','#5e4a43'],
     chk('celebAuto',c.auto);put('celebStepLikes',c.likes);put('celebStepViews',c.views);put('celebStepViewers',c.viewers);
     put('celebCool',c.cool);out('celebCoolVal',c.cool+'秒');put('celebSec',c.sec);out('celebSecVal',c.sec+'秒');put('celebSize',c.size);out('celebSizeVal',c.size+'%');
     put('celebBig',c.big);put('celebFreeText',c.free);put('celebLLikes',c.lLikes);put('celebLViews',c.lViews);put('celebLViewers',c.lViewers);put('celebNum',c.num);
-    put('ytKey',yc.key);put('ytUrl',yc.url);put('ytEvery',String(yc.every));
+    put('ytKey',yc.key);put('ytUrl',yc.url);put('ytCh',yc.ch);if(E('ytAuto'))E('ytAuto').checked=yc.autoAt.includes(YT_PAGE);put('ytEvery',String(yc.every));
     renderYt()
   }
   function renderCelebImgs(){
@@ -14661,16 +14720,21 @@ const LIVE_CLASSIC=['#e8c984','#fffdf7','#dfb4c3','#a9cfa7','#5e4a43'],
     E('celebViews').onclick=()=>manual('views');
     E('celebFree').onclick=()=>manual('free');
     // YouTube のつなぎ先
-    const conn=()=>({key:E('ytKey').value.trim(),url:E('ytUrl').value.trim(),every:Number(E('ytEvery').value)||30});
-    E('ytKey').onchange=E('ytUrl').onchange=E('ytEvery').onchange=()=>{ytConnSet(conn());if(YT.on)ytStart();else renderYt()};
+    const conn=()=>{const o=ytConn(),at=o.autoAt.filter(x=>x!==YT_PAGE);if(E('ytAuto').checked)at.push(YT_PAGE);
+      return Object.assign(o,{key:E('ytKey').value.trim(),url:E('ytUrl').value.trim(),ch:E('ytCh').value.trim(),autoAt:at,every:Number(E('ytEvery').value)||30})};
+    E('ytKey').onchange=E('ytUrl').onchange=E('ytCh').onchange=E('ytEvery').onchange=()=>{ytConnSet(conn());if(YT.on)ytStart();else renderYt()};
+    E('ytAuto').onchange=()=>ytConnSet(conn());
+    E('ytUrlClear').onclick=()=>{E('ytUrl').value='';ytConnSet(conn());if(YT.on)ytStart();else renderYt()};
     E('ytStart').onclick=()=>{ytConnSet(conn());ytStart()};
     E('ytStop').onclick=()=>{ytStop();YT.err='';renderYt()};
-    E('ytForget').onclick=e=>armed(e.currentTarget,'もう一度押すと消す',()=>{ytStop();try{localStorage.removeItem(YT_LS)}catch(_){}YT.err='';YT.last=null;E('ytKey').value='';E('ytUrl').value='';renderYt()});
+    E('ytForget').onclick=e=>armed(e.currentTarget,'もう一度押すと消す',()=>{ytStop();try{localStorage.removeItem(YT_LS)}catch(_){}YT.err='';YT.last=null;E('ytKey').value='';E('ytUrl').value='';E('ytCh').value='';E('ytAuto').checked=false;renderYt()});
     window.addEventListener('pagehide',()=>ytStop(true));
-    renderLive()
+    renderLive();
+    // 開いたら自動で読み取り（このページでチェックしたときだけ）
+    {const c=ytConn();if(c.autoAt.includes(YT_PAGE)&&c.key&&(c.ch||ytVid(c.url)))setTimeout(()=>{if(!YT.on)ytStart()},1500)}
   }
   // 試験・確かめ用（見るだけ）
-  window.__otonohaLive={yt:()=>({on:YT.on,last:YT.last,err:YT.err,pend:YT.pend,n:YT.n}),cel:()=>({cur:CEL.cur&&CEL.cur.text,q:CEL.q.map(x=>x.text),label:CEL.cur&&CEL.cur.label,num:CEL.cur&&CEL.cur.num,imgs:CEL.cur&&CEL.cur.imgs?CEL.cur.imgs.length:0,loaded:CEL.cur&&CEL.cur.imgs?CEL.cur.imgs.filter(o=>celebImg(o.it.id)).length:0}),
+  window.__otonohaLive={yt:()=>({on:YT.on,last:YT.last,err:YT.err,pend:YT.pend,n:YT.n,vid:YT.vid,wait:YT.wait,found:YT.found}),cel:()=>({cur:CEL.cur&&CEL.cur.text,q:CEL.q.map(x=>x.text),label:CEL.cur&&CEL.cur.label,num:CEL.cur&&CEL.cur.num,imgs:CEL.cur&&CEL.cur.imgs?CEL.cur.imgs.length:0,loaded:CEL.cur&&CEL.cur.imgs?CEL.cur.imgs.filter(o=>celebImg(o.it.id)).length:0}),
     ticker:()=>liveTickerH(),occ:()=>({...liveOcc})};
 
 const autumnPics={leaf:[],nut:[],snow:[]},
