@@ -94,6 +94,11 @@
       VRMUtils.combineSkeletons(gltf.scene);
       if(vrm.meta&&vrm.meta.metaVersion==='0')VRMUtils.rotateVRM0(vrm);
       vrm.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
+      // 0.13.8：画像の美しさ。斜めから見える面（髪・服・頬など）の模様がにじまないよう、テクスチャを斜め方向にもくっきり読む（異方性フィルタ）。
+      // グラフィックの部品が対応している範囲で、8 まで。重さはほとんど増えない
+      try{const an=Math.min(8,V.r&&V.r.capabilities.getMaxAnisotropy?V.r.capabilities.getMaxAnisotropy():1)||1;
+        if(an>1)vrm.scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k in m){const t=m[k];if(t&&t.isTexture&&t.anisotropy!==an){t.anisotropy=an;t.needsUpdate=true}}});
+        V.aniso=an}catch(_){}
       if(vrm.lookAt){vrm.lookAt.target=V.gaze;vrm.lookAt.autoUpdate=true}
       // 着替えたら、動きは止める（動きは VRM ごとに作り直す）
       if(V.mo){try{V.mo.act.stop()}catch(_){}V.mo=null}
@@ -668,7 +673,7 @@
   window.__otonohaVrmCfg=()=>vrmCfg();
   // 試験用：腕の骨と同じ名前の部品を、モデルの先頭に足す（同じ名前が2つあるモデルのまね）
   window.__otonohaVrmDup=n=>{const b=V.vrm&&V.vrm.humanoid.getNormalizedBoneNode(n);if(!b)return false;const d=new V.lib.THREE.Object3D();d.name=b.name;V.vrm.scene.add(d);V.vrm.scene.children.unshift(V.vrm.scene.children.pop());return true};
-  window.__otonohaVrm=()=>({outline:V.outOn,cv:V.r?[V.r.domElement.width,V.r.domElement.height]:null,want:vrmWanted(),id:V.id,loading:V.loadingId,err:V.err,ready:!!V.vrm,meta:V.vrm?vrmModel(V.id)?.meta||null:null,expr:V.expr,exprNames:V.exprNames.slice(),
+  window.__otonohaVrm=()=>({aniso:V.aniso||1,outline:V.outOn,cv:V.r?[V.r.domElement.width,V.r.domElement.height]:null,want:vrmWanted(),id:V.id,loading:V.loadingId,err:V.err,ready:!!V.vrm,meta:V.vrm?vrmModel(V.id)?.meta||null:null,expr:V.expr,exprNames:V.exprNames.slice(),
     motion:V.mo?{id:V.mo.id,w:+V.mo.w.toFixed(2),dir:V.mo.dir,pose:V.mo.pose,dur:+V.mo.dur.toFixed(3)}:null,moInfo:V.moInfo||null,
     arm:V.vrm?(b=>b?+b.quaternion.z.toFixed(3):null)(V.vrm.humanoid.getNormalizedBoneNode('rightUpperArm')):null,
     w:{...V.w},pos:vrmCfg().pos[state.aspect]||null,face:{on:vrmCfg().cam.on,seen:!!V.face.cur&&performance.now()-V.face.seen<700,n:V.face.n,err:V.face.err},
