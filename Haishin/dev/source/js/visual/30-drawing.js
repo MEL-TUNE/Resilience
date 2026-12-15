@@ -74,7 +74,9 @@
   }
 
   let motion='still',
-    talkEnv=0;
+    talkEnv=0,
+    // 声の強さ（なめらかにしない、いまの値）。音節の出だしを拾うのに使う
+    talkRaw=0;
   const MOTION_LABEL={still:'直立',sing:'歌うゆらぎ',hop:'ぴょんぴょん',shake:'ガタガタ',wander:'右往左往',iya:'いやいや'};
 
   const rnd=n=>{
@@ -84,12 +86,15 @@
 
   let poseLast=0,
     envS=0,
-    popS=0,
     singPh=0,
     hopPh=0,
     iyaPh=0,
     shakeT=0,
     hopRun=false;
+  // 0.13.8：声に合わせた動き。決まった速さの往復（sin）や、口の開け閉めのたびに跳ね上がる動きをやめ、
+  // 音の出だし（口が開くたび）に小さく「とん」と押して、ばねのように戻す。話す速さ・強さに合わせて自然に揺れる。
+  // y・v＝上下（弾む）、r・rv＝傾き（揺れる）、p・pv＝発話時に少し弾む（口の絵があるキャラクター）
+  const tk={y:0,v:0,r:0,rv:0,p:0,pv:0,was:false,quiet:9,dir:1,lean:0,n:0,base:0,armed:true,kH:0,kP:0,gap:9};
   const mw={sing:0,hop:0,shake:0,wander:0,iya:0};
   // 動きごとの大きさ・速さ。表情に連動した動きは、その表情の値（e.amt・e.spd）を使う。
   // 表情を切り替えたときに大きさが急に変わらないよう、値もなめらかに寄せる（mk・ms）
@@ -129,7 +134,49 @@
     const ease=(v,to,tc)=>v+(to-v)*(1-Math.exp(-dtp/tc));
 
     {const te=selfSpeak()?talkEnv:0;envS=ease(envS,te,te>envS?.16:.6)}
-    popS=ease(popS,talking&&state.bounce?1:0,talking?.05:.12);
+    // 声に合わせた動き（ばね）。音の出だし＝話し始め・口が開いた瞬間に、小さく押す
+    {
+      const c0=curChar(),single=!!(c0&&c0.mode==='single'),tm=single?(c0.talk||'hop'):'',spk=talking&&selfSpeak();
+      // 音の出だし：口が開いた瞬間か、声の強さがすっと上がった瞬間（「開けたまま」の口でも、音節ごとに拾う）
+      const te=selfSpeak()?talkRaw:0;
+      tk.base+=(te-tk.base)*(1-Math.exp(-dtp/.18));
+      let onset=spk&&!tk.was;tk.was=spk;
+      // 同じ音節で何度も押さないよう、0.12秒は間をあける
+      tk.gap+=dtp;
+      if(tk.armed&&tk.gap>.12&&te-tk.base>.2&&te>.25){onset=true;tk.armed=false}
+      else if(!tk.armed&&(te<tk.base+.03||te<.12))tk.armed=true;
+      if(onset)tk.gap=0;
+      const wasQuiet=tk.quiet;
+      tk.quiet=spk||te>.12?0:tk.quiet+dtp;
+      if(onset){
+        const f=.55+.45*Math.min(1,envS*1.4);tk.n++;
+        if(tm==='hop')tk.kH=Math.max(tk.kH,f);
+        if(tm==='sway'){
+          // 間（0.4秒以上）のあとの話し始めでは、傾く向きを決め直す（おおむね交互に、ときどき同じ向き）
+          if(wasQuiet>=.4||tk.n===1)tk.dir=rnd(tk.n*1.37+.2)<.75?-tk.dir:tk.dir;
+          tk.rv+=tk.dir*f*TAU*hzCap(1.1)*.35
+        }
+        if(!single&&state.bounce)tk.kP=Math.max(tk.kP,f)
+      }
+      // 傾きの「戻り先」：話しているあいだは、決めた向きへ声の強さぶんだけ寄せる（止まると、まっすぐへ戻る）
+      tk.lean=ease(tk.lean,tm==='sway'?tk.dir*Math.min(1,envS*1.3)*.55:0,.35);
+      const step=(x,v,w,z,tgt,st)=>{const a=-w*w*(x-tgt)-2*z*w*v;v+=a*st;return [x+v*st,v]};
+      const wH=TAU*hzCap(2.4),wR=TAU*hzCap(1.1),wP=TAU*hzCap(3);
+
+      let left=dtp;
+      while(left>1e-6){
+        const st=Math.min(1/240,left);left-=st;
+        // 弾む・少し弾む：音の出だしで「持ち上げ先」を一瞬上げ（すぐ下がる）、そこへばねで寄せる。跳ね上がらず、ふわっと上がって戻る
+        tk.kH*=Math.exp(-st/.09);tk.kP*=Math.exp(-st/.08);
+        [tk.y,tk.v]=step(tk.y,tk.v,wH,.62,tk.kH*1.9,st);
+        [tk.r,tk.rv]=step(tk.r,tk.rv,wR,.75,tk.lean,st);
+        [tk.p,tk.pv]=step(tk.p,tk.pv,wP,.65,tk.kP*1.7,st)
+      }
+      // 「動かない」や、使わない動きのときは、残った揺れも静かに止める
+      if(tm!=='hop'){tk.y*=Math.exp(-dtp*8);tk.v*=Math.exp(-dtp*8)}
+      if(tm!=='sway'){tk.r*=Math.exp(-dtp*6);tk.rv*=Math.exp(-dtp*6)}
+      if(single||!state.bounce){tk.p*=Math.exp(-dtp*8);tk.pv*=Math.exp(-dtp*8)}
+    }
 
     const em=effMotion();
     // ぴょんぴょんは、止めても宙に浮いたまま消えないよう、いまの一跳びを着地まで続けてから止める。始めるときは、しゃがむところから
@@ -145,7 +192,8 @@
       dy=0,
       rot=0;
 
-    dy-=popS*7*q;
+    // 発話時に少し弾む（口の絵があるキャラクターだけ。1枚絵は「話すときの動き」で決める）
+    dy-=Math.max(0,tk.p)*7*q;
 
     if(mw.sing>.001){
       const kS=mk.sing*mw.sing,
@@ -233,19 +281,20 @@
       if(c.breath)dy-=(Math.sin(t*TAU/3.8)*.5+.5)*3*q*k;
 
       if(c.mode==='single'){
-        const a=Math.max(envS,popS*.5);
-
-        if(c.talk==='hop')dy-=a*10*q*k+(Math.sin(t*TAU*hzCap(2.3))*.5+.5)*a*6*q*k;
-   else if(c.talk==='sway'){
-          rot+=Math.sin(t*TAU*hzCap(1.25))*a*9*q/arm*k;
-          dx+=Math.sin(t*TAU*hzCap(1.25)-.4)*a*5*q*k
-        }
+        // 弾む：音の出だしごとに小さく上がって、ばねで戻る（上だけ。沈み込みは浅く）＋話しているあいだ少し持ち上がる
+        if(c.talk!=='none'&&c.talk!=='sway')dy-=(Math.max(0,tk.y)+Math.min(0,tk.y)*.25)*9*q*k+envS*2.5*q*k;
+        // 揺れる：話すまとまりごとに、ゆっくり左右どちらかへ傾き、音の出だしで少し揺れる
+        rot+=tk.r*9*q/arm*k;
+        dx+=tk.r*4*q*k
       }
     }
 
     return {dx,dy,rot,sx:1,sy:1,pv};
   }
 
+  // 試験用：いちばん新しい立ち絵の動き（dx・dy・rot）と、声の強さ・ばねの状態
+  let poseOut=null;
+  window.__otonohaPose=()=>poseOut&&{dx:poseOut.dx,dy:poseOut.dy,rot:poseOut.rot,env:envS,talkEnv,tk:{...tk}};
   const avCache=new Map();
 
   function avSprite(im,r,f){
@@ -288,7 +337,7 @@
       __single=!!(__c&&__c.mode==='single'),
       idx=__single?0:(blink?2:0)+(talking?1:0),
       im=exprImage(talking)||(__single?images.png0:images['png'+idx]||images['png'+(talking?1:0)]||images.png0),
-      pose=view?view.pose:avatarPose(now,talking),
+      pose=view?view.pose:(poseOut=avatarPose(now,talking)),
       geo=avatarGeom(),
       k=view?view.k:1,
       ax=view?view.cx:geo.cx,

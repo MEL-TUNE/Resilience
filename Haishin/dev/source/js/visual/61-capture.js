@@ -77,8 +77,11 @@
     try{
       if(!window.MediaRecorder||!canvas.captureStream)throw Error('このブラウザは動画収録に対応していません');
       await ensureRunning();
-      if(!micLive())await enableMic();
-      if(!micLive())throw Error('マイクが接続されていません');
+      // 0.13.8：3d.html はマイクを使わない（映像と、アプリで鳴らした効果音・BGM だけを録る）
+      if(OTONOHA_TARGET!=='3d'){
+        if(!micLive())await enableMic();
+        if(!micLive())throw Error('マイクが接続されていません')
+      }
       const MP4=['video/mp4;codecs="avc1.640028,mp4a.40.2"','video/mp4;codecs=avc1,mp4a.40.2','video/mp4'],WEBM=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
       const want=state.vidFormat==='webm'?[...WEBM,...MP4]:[...MP4,...WEBM];
       // 0.11.14：Android（または設定で選んだとき）は、1コマずつ圧縮する収録（61v-webcodecs.js）にする。

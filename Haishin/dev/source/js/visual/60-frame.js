@@ -113,7 +113,8 @@
     const testing=now<testUntil;
     micDbNow=dbLevel;
     const th=mouthTh();
-    talkEnv+=((micMuted||dbLevel<th?0:Math.min(1,(dbLevel-th)/22))-talkEnv)*Math.min(1,dt*5);
+    talkRaw=micMuted||dbLevel<th?0:Math.min(1,(dbLevel-th)/22);
+    talkEnv+=(talkRaw-talkEnv)*Math.min(1,dt*5);
     const signal=testing?Math.sin(now/110)>-.1:!micMuted&&dbLevel>th+(talking?-3:0);
     if(signal)lastTalk=now;
     const was=talking;

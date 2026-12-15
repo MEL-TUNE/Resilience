@@ -1541,7 +1541,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.7 / 3D の解像度</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.8 / 1枚絵の動き・3D のページから音声を外す</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1566,7 +1566,7 @@ lookPaint(look);
 <aside class="deck-side" id="deckSide" aria-label="映像と、いつも使う操作">
 <div class="stage-preview" id="stagePreview"><div class="stage-head"><small class="stream-only">プレビュー（OBSには「配信用の映像ウインドウ」を取り込みます）</small><small id="studioSizeLabel">1280 × 720 / 30fps</small></div>
 <p class="outwin-note">配信用の映像ウインドウを表示中のため、ここのプレビューは止めています。<button type="button" id="pvToggle">プレビューも表示する</button></p><div id="studioStageWrap" class="stage-wrap"><canvas id="studioCanvas" width="1280" height="720" aria-label="配信映像プレビュー"></canvas><canvas id="studioCanvasLite" aria-hidden="true"></canvas></div><span id="studioRecTime" role="status" class="rec-time" data-modes="video">未収録</span></div>
-<div class="deck-strip" id="deckStrip"><button id="studioRec" class="rec-big rec-start" data-modes="video" type="button">● 収録開始</button><button id="studioStop" class="rec-big rec-stop" data-modes="video" type="button" disabled>■ 停止して保存</button><div class="strip-scene" id="sceneSlotStrip"></div><button id="studioMute" type="button" data-modes="video" aria-pressed="false">マイク：オン</button><button type="button" class="stop-btn stop-all" id="consoleAllStop" title="効果音・ボイス・環境音・BGMをすべて止めます">■ 全音停止</button></div>
+<div class="deck-strip" id="deckStrip"><button id="studioRec" class="rec-big rec-start" data-modes="video" type="button">● 収録開始</button><button id="studioStop" class="rec-big rec-stop" data-modes="video" type="button" disabled>■ 停止して保存</button><div class="strip-scene" id="sceneSlotStrip"></div><button id="studioMute" type="button" data-modes="video" data-not="3d" aria-pressed="false">マイク：オン</button><button type="button" class="stop-btn stop-all" id="consoleAllStop" title="効果音・ボイス・環境音・BGMをすべて止めます">■ 全音停止</button></div>
 <p class="perf-hint" id="perfHint" hidden>動きが重くなっています。<button type="button" id="perfHintGo">軽くする</button><button type="button" id="perfHintNo">このまま</button></p>
 </aside>
 <div class="deck-main">
@@ -1631,9 +1631,9 @@ lookPaint(look);
 <section class="studio-card deck-panel" data-panel="tools" aria-label="収録・接続">
 <div class="rec-panel" aria-label="映像の収録" data-modes="video"><h3>動画の収録</h3><div class="rec-extra"><button id="studioRetake" type="button" disabled title="今の収録を消して、同じBGMを頭から流して録り直します">↺ 録り直し</button><button id="studioDiscard" class="discard" type="button" disabled title="収録を止めて、保存せずに捨てます">✕ 停止して破棄</button></div><h3 class="vid-h">収録した動画</h3><p class="rec-note">止めた動画はこのブラウザの中に残ります。収録中も数秒ごとに書き足しているので、途中で画面が閉じても、次に開いたときに取り戻します。</p><div id="studioVideos" class="studio-tray" aria-label="収録した動画"></div><p class="rec-note" id="studioVideoInfo"></p><h3 class="vid-h">収録の設定</h3><div class="rec-sub"><label class="rec-opt">番組<select id="vidProg" aria-label="番組（初期BGM）"></select></label><label class="rec-opt">形式<select id="vidFormat"><option value="mp4">MP4（写真アプリ向け）</option><option value="webm">WebM</option></select></label><label class="rec-opt">収録のしかた<select id="vidEngine"><option value="auto">自動（おすすめ）</option><option value="xmp4">X 向け MP4（H.264・AAC／端末の部品も使う）</option><option value="webcodecs">崩れにくい方法（1コマずつ圧縮・WebM）</option><option value="mediarecorder">ブラウザ標準（MP4 も選べる）</option></select></label><label class="rec-opt">画質<select id="vidQuality"><option value="8">高画質</option><option value="16">最高画質（容量大）</option><option value="4.5">標準</option><option value="2.5">軽い（容量小・低スペック向け）</option></select></label></div><p class="rec-note" id="vidProgNote"></p><p class="rec-note">「自動」は、X（旧Twitter）にそのまま載せられる MP4（映像 H.264・音 AAC・目次が先頭）で録れるときはそれで録ります。Android では絵が崩れないよう、端末の圧縮の部品を使わずに録れるときだけです。録れないとき（デスクトップの Linux や Firefox など）は、Android は崩れにくい方法（WebM）、ほかはブラウザ標準で録ります。</p></div>
 <div class="live-console" id="liveConsole"><h3>場面</h3><div class="onair-head"><span class="onair-lamp" aria-hidden="true"></span><strong id="studioSceneState" role="status">配信中</strong></div><div id="sceneSlotPanel"><div class="scene-switch" role="group" aria-label="配信の状態"><button type="button" data-scene="live" class="selected" aria-pressed="true">配信中</button><button type="button" data-scene="standby" aria-pressed="false">準備中</button><button type="button" data-scene="away" aria-pressed="false">離席中</button><button type="button" data-scene="end" aria-pressed="false">配信終了</button></div></div></div>
-<div class="tools-box"><h3>マイク・映像の窓</h3>
-<div class="studio-row stage-tools"><button id="studioMic" class="accent">マイクを接続</button><button id="studioTest" data-not="3d">口パクを試す</button><button id="studioOutput">映像だけ別窓</button><button id="studioFullscreen">全画面</button><span id="studioState" class="studio-state">マイク未接続</span></div>
-<div class="studio-meter" aria-label="マイク音量"><i id="studioMeter"></i></div>
+<div class="tools-box"><h3><span data-not="3d">マイク・</span>映像の窓</h3>
+<div class="studio-row stage-tools"><button id="studioMic" class="accent" data-not="3d">マイクを接続</button><button id="studioTest" data-not="3d">口パクを試す</button><button id="studioOutput">映像だけ別窓</button><button id="studioFullscreen">全画面</button><span id="studioState" class="studio-state" data-not="3d">マイク未接続</span></div>
+<div class="studio-meter" aria-label="マイク音量" data-not="3d"><i id="studioMeter"></i></div>
 <div class="studio-row"><button type="button" id="pvPin" class="pv-pin" aria-pressed="true">📌 上に固定：オン</button><small class="studio-mini" data-modes="stream">OBSには「配信用の映像ウインドウ」を取り込みます</small></div></div>
 </section>
 <section class="studio-card mode-section deck-panel" id="studioPlan" data-panel="plan">
@@ -1957,7 +1957,7 @@ lookPaint(look);
 <div class="studio-inline"><label class="studio-field">依頼文に添える会話の数<select id="kkCtx"><option value="4">直近4発言</option><option value="8">直近8発言</option><option value="12">直近12発言</option><option value="20">直近20発言</option></select></label><label class="studio-field">字幕の位置<select id="kkPos"><option value="">セリフ帳と同じ</option><option value="bottom">下</option><option value="top">上</option><option value="left">左</option><option value="right">右</option></select></label></div>
 <div class="studio-row"><button type="button" id="kkDup">別のキャラクターとして複製</button><button type="button" id="kkReset">彼岸リオの初めの設定に戻す</button><button type="button" id="kkDel">このキャラクターを消す</button></div>
 </details>
-<div class="vr-block" data-not="obs rec">
+<div class="vr-block" data-not="obs rec 3d">
 <h3>ボイス録り（音声モデルの学習用の録音）</h3>
 <p class="studio-note">読み上げる文を1文ずつ表示して録音し、音割れ・声の小ささ・雑音・短すぎをその場で確かめます。録った声は、1文1ファイルのWAVと「ファイル名|話者名|JP|文」の一覧（Style-Bert-VITS2 などの学習用の形式）にまとめて、ZIPで書き出せます。声のモデルを作る（学習する）作業は、GPUのあるPCや Google Colab などで別に行います。マイクは、ブラウザの音声加工（エコー除去・雑音抑制・自動音量）を切った状態で開きます。</p>
 <div class="studio-inline"><label class="studio-field">話者名（声の種類ごとに分けると、声質ごとの録音セットになります）<input id="vrSpeaker" maxlength="30"></label><label class="studio-field"><input type="checkbox" id="vrTrim"> 前後の無音を自動で詰める</label><label class="studio-field"><input type="checkbox" id="vrAuto"> 問題がなければ次の文へ進む</label></div>
@@ -1989,7 +1989,7 @@ lookPaint(look);
 <li><strong>■ 全音停止</strong>：効果音・ボイス・環境音・BGMをすべて止めます。</li>
 </ul>
 <p data-modes="stream"><strong>配信（PC＋OBS）</strong>：このアプリは映像と、効果音・BGM・環境音だけを作ります。マイクの声は口パクの判定にだけ使い、アプリからは出しません。OBSでは「配信用の映像ウインドウ」（🎛 接続 のタブにあります）をウィンドウキャプチャで取り込み、音はブラウザの音（効果音・BGM）とマイク（AG03など）を別々に取り込みます。録画はOBS側で行ってください。帯の「配信中・準備中・離席中・配信終了」で、画面を切り替えます。</p>
-<div data-modes="video"><p><strong>動画（スマホ・タブレット向け）</strong>：立ち絵とBGM・効果音つきの動画を、この画面で収録します。マイクの声も動画に入ります。</p>
+<div data-modes="video"><p><strong>動画（スマホ・タブレット向け）</strong>：立ち絵とBGM・効果音つきの動画を、この画面で収録します。<span data-not="3d">マイクの声も動画に入ります。</span><span data-only="3d">このページでは、マイクの声は入りません（映像と、アプリで鳴らした効果音・BGM だけ）。</span></p>
 <ul class="help-list">
 <li>帯の「● 収録開始」で始め、「■ 停止して保存」で止めます。止めると「🎛 収録」のタブが開き、動画の一覧に出ます。</li>
 <li>収録中のデータは、数秒ごとにこのブラウザの中へ書き足しています。途中で画面が閉じたり固まったりしても、次に開いたときに、そこまでの分を動画として取り戻します（終わりの数秒は欠けることがあります）。</li>
@@ -1998,7 +1998,7 @@ lookPaint(look);
 <li>動きが重いときは、「設定」の「映像のなめらかさ」を15fpsに、「軽量モード」をオンに、収録の「画質」を「軽い」にすると、負担が減ります。</li>
 </ul></div>
 <p data-modes="radio"><strong>音声（ラジオ）</strong>：ラジオのように声とBGM・効果音を録音します。</p>
-<p>はじめに：「設定」の「表情と演出」で立ち絵を登録（4枚の表情差分か1枚）→ マイクをつなぐ → 声を出して「口が開く音量」を調整 → 効果音・BGMを登録。同じキャンバスサイズ・同じ位置で書き出したPNGを使うと、表情の切り替えで位置がずれません。</p>
+<p data-not="3d">はじめに：「設定」の「表情と演出」で立ち絵を登録（4枚の表情差分か1枚）→ マイクをつなぐ → 声を出して「口が開く音量」を調整 → 効果音・BGMを登録。同じキャンバスサイズ・同じ位置で書き出したPNGを使うと、表情の切り替えで位置がずれません。</p><p data-only="3d">はじめに：「設定」の「表情と演出」の「3D の立ち絵（VRM）」でモデルを読み込む → 位置と大きさを合わせる → 顔の読み取り（カメラ）を入れる。3D の口・まばたき・顔の向きはカメラで動かします。このページはマイクを使わず、音声も録りません。</p>
 <p>画像・台本・設定はこの端末のブラウザ内に保存します。別のブラウザや別のURLへは自動で引き継がないので、「設定」の「すべてを書き出す（.live）」で書き出してから移してください。</p></details>
 </section>
 
@@ -2182,16 +2182,16 @@ lookPaint(look);
 <div class="studio-row"><select id="studioSinkSel" aria-label="配信用の出力先"><option value="">使わない</option></select><button id="studioSinkList">一覧を更新</button><button id="studioSinkToggle">送出を開始</button></div>
 <p class="studio-note" id="studioSinkInfo">停止中</p>
 </details></section>
-<section class="studio-card scene-card grp-visual" data-modes="stream video"><details class="scene-details" id="sceneSettings" open><summary>準備中・離席中・配信終了の画面</summary><div class="scene-layout"><div class="scene-pv"><canvas id="scenePreview" width="640" height="360" aria-label="画面の確認"></canvas><div class="scene-switch scene-switch-sm" role="group" aria-label="確認する画面"><button type="button" data-scene="live" aria-pressed="true">配信中</button><button type="button" data-scene="standby" aria-pressed="false">準備中</button><button type="button" data-scene="away" aria-pressed="false">離席中</button><button type="button" data-scene="end" aria-pressed="false">配信終了</button></div><p class="studio-note">ここで切り替えると、配信用ウインドウ（OBS）の画面も同じように切り替わります。</p><button type="button" class="scene-pin" id="scenePin" aria-pressed="false">📌 確認用の画面を上に残す</button></div><div class="scene-body"><p class="studio-note">「準備中」「離席中」「配信終了」に切り替えるとマイクはミュートになり、BGMは下の分だけ大きめに流れます。「配信中」に戻すと、切り替え前のマイク状態に戻ります。ミュートはこのアプリを通る声（動画収録・録音・配信用出力・口パク）に効きます。配信ソフトでマイクを直接取り込んでいる場合、そちらの音は止まりません。</p><div class="scene-grid"><fieldset class="scene-set"><legend>準備中</legend><label class="studio-field">BGM<select id="scene_standby_bgm" data-scene-bgm="standby"></select></label><label class="studio-field">演出<select id="scene_standby_effect"><option value="keep">配信中と同じ</option></select></label><label class="studio-field"><input type="checkbox" id="scene_standby_avatar"> 立ち絵（とマスコット）を表示する</label><label class="studio-field">画面に出す文字（空欄なら表示しません）<textarea id="scene_standby_text" class="studio-textarea scene-text" maxlength="200" placeholder="例：まもなく始まります"></textarea></label><div class="studio-field">この画面の画像（ミニキャラなど）<label class="bg-pick"><input type="file" id="scene_standby_imgFile" accept="image/png,image/webp,image/jpeg" aria-label="準備中の画像"></label><span class="png-name" id="scene_standby_imgName">未登録</span><button type="button" class="fx-remove" id="scene_standby_imgDel" hidden>画像を外す</button></div><label class="studio-field">画像の動き<select id="scene_standby_imgMotion"><option value="float">ふわふわ浮かぶ</option><option value="sway">ゆらゆら揺れる</option><option value="still">静止</option></select></label><label class="studio-field">ふわふわの度合い<input type="range" id="scene_standby_imgAmp" min="0" max="200" step="5"></label><label class="studio-field">画像の大きさ<input type="range" id="scene_standby_imgSize" min="10" max="150" step="1"></label><div class="studio-inline"><label class="studio-field">左右<input type="range" id="scene_standby_imgX" min="-100" max="100" step="1"></label><label class="studio-field">上下<input type="range" id="scene_standby_imgY" min="-100" max="100" step="1"></label></div></fieldset><fieldset class="scene-set"><legend>離席中</legend><label class="studio-field">BGM<select id="scene_away_bgm" data-scene-bgm="away"></select></label><label class="studio-field">演出<select id="scene_away_effect"><option value="keep">配信中と同じ</option></select></label><label class="studio-field"><input type="checkbox" id="scene_away_avatar"> 立ち絵（とマスコット）を表示する</label><label class="studio-field">画面に出す文字（空欄なら表示しません）<textarea id="scene_away_text" class="studio-textarea scene-text" maxlength="200" placeholder="例：現在お茶を淹れています……！"></textarea></label><div class="studio-field">この画面の画像（ミニキャラなど）<label class="bg-pick"><input type="file" id="scene_away_imgFile" accept="image/png,image/webp,image/jpeg" aria-label="離席中の画像"></label><span class="png-name" id="scene_away_imgName">未登録</span><button type="button" class="fx-remove" id="scene_away_imgDel" hidden>画像を外す</button></div><label class="studio-field">画像の動き<select id="scene_away_imgMotion"><option value="float">ふわふわ浮かぶ</option><option value="sway">ゆらゆら揺れる</option><option value="still">静止</option></select></label><label class="studio-field">ふわふわの度合い<input type="range" id="scene_away_imgAmp" min="0" max="200" step="5"></label><label class="studio-field">画像の大きさ<input type="range" id="scene_away_imgSize" min="10" max="150" step="1"></label><div class="studio-inline"><label class="studio-field">左右<input type="range" id="scene_away_imgX" min="-100" max="100" step="1"></label><label class="studio-field">上下<input type="range" id="scene_away_imgY" min="-100" max="100" step="1"></label></div></fieldset><fieldset class="scene-set"><legend>配信終了</legend><label class="studio-field">BGM<select id="scene_end_bgm" data-scene-bgm="end"></select></label><label class="studio-field">演出<select id="scene_end_effect"><option value="keep">配信中と同じ</option></select></label><label class="studio-field"><input type="checkbox" id="scene_end_avatar"> 立ち絵（とマスコット）を表示する</label><label class="studio-field">画面に出す文字（空欄なら表示しません）<textarea id="scene_end_text" class="studio-textarea scene-text" maxlength="200" placeholder="例：ご視聴ありがとうございました"></textarea></label><div class="studio-field">この画面の画像（ミニキャラなど）<label class="bg-pick"><input type="file" id="scene_end_imgFile" accept="image/png,image/webp,image/jpeg" aria-label="配信終了の画像"></label><span class="png-name" id="scene_end_imgName">未登録</span><button type="button" class="fx-remove" id="scene_end_imgDel" hidden>画像を外す</button></div><label class="studio-field">画像の動き<select id="scene_end_imgMotion"><option value="float">ふわふわ浮かぶ</option><option value="sway">ゆらゆら揺れる</option><option value="still">静止</option></select></label><label class="studio-field">ふわふわの度合い<input type="range" id="scene_end_imgAmp" min="0" max="200" step="5"></label><label class="studio-field">画像の大きさ<input type="range" id="scene_end_imgSize" min="10" max="150" step="1"></label><div class="studio-inline"><label class="studio-field">左右<input type="range" id="scene_end_imgX" min="-100" max="100" step="1"></label><label class="studio-field">上下<input type="range" id="scene_end_imgY" min="-100" max="100" step="1"></label></div></fieldset></div><div class="scene-font-row"><label class="studio-field">画面に出す文字のフォント<select id="sceneFont"></select></label><span class="studio-mini" id="sceneFontNote"></span></div><label class="studio-field">切り替えたときのBGMの大きさ <output id="sceneBoostVal"></output><input type="range" id="sceneBoost" min="0" max="12" step="1"></label><label class="studio-field"><input type="checkbox" id="sceneRestoreBgm"> 「配信中」に戻すとき、切り替え前のBGMに戻す（曲は頭から再生）</label></div></div></details></section>
- <h2 class="set-group set-audio" id="setRadio" data-modes="video radio">収録</h2>
- <section class="panel grp-audio" data-modes="video radio" aria-labelledby="endTitle">
+<section class="studio-card scene-card grp-visual" data-modes="stream video"><details class="scene-details" id="sceneSettings" open><summary>準備中・離席中・配信終了の画面</summary><div class="scene-layout"><div class="scene-pv"><canvas id="scenePreview" width="640" height="360" aria-label="画面の確認"></canvas><div class="scene-switch scene-switch-sm" role="group" aria-label="確認する画面"><button type="button" data-scene="live" aria-pressed="true">配信中</button><button type="button" data-scene="standby" aria-pressed="false">準備中</button><button type="button" data-scene="away" aria-pressed="false">離席中</button><button type="button" data-scene="end" aria-pressed="false">配信終了</button></div><p class="studio-note">ここで切り替えると、配信用ウインドウ（OBS）の画面も同じように切り替わります。</p><button type="button" class="scene-pin" id="scenePin" aria-pressed="false">📌 確認用の画面を上に残す</button></div><div class="scene-body"><p class="studio-note" data-not="3d">「準備中」「離席中」「配信終了」に切り替えるとマイクはミュートになり、BGMは下の分だけ大きめに流れます。「配信中」に戻すと、切り替え前のマイク状態に戻ります。ミュートはこのアプリを通る声（動画収録・録音・配信用出力・口パク）に効きます。配信ソフトでマイクを直接取り込んでいる場合、そちらの音は止まりません。</p><div class="scene-grid"><fieldset class="scene-set"><legend>準備中</legend><label class="studio-field">BGM<select id="scene_standby_bgm" data-scene-bgm="standby"></select></label><label class="studio-field">演出<select id="scene_standby_effect"><option value="keep">配信中と同じ</option></select></label><label class="studio-field"><input type="checkbox" id="scene_standby_avatar"> 立ち絵（とマスコット）を表示する</label><label class="studio-field">画面に出す文字（空欄なら表示しません）<textarea id="scene_standby_text" class="studio-textarea scene-text" maxlength="200" placeholder="例：まもなく始まります"></textarea></label><div class="studio-field">この画面の画像（ミニキャラなど）<label class="bg-pick"><input type="file" id="scene_standby_imgFile" accept="image/png,image/webp,image/jpeg" aria-label="準備中の画像"></label><span class="png-name" id="scene_standby_imgName">未登録</span><button type="button" class="fx-remove" id="scene_standby_imgDel" hidden>画像を外す</button></div><label class="studio-field">画像の動き<select id="scene_standby_imgMotion"><option value="float">ふわふわ浮かぶ</option><option value="sway">ゆらゆら揺れる</option><option value="still">静止</option></select></label><label class="studio-field">ふわふわの度合い<input type="range" id="scene_standby_imgAmp" min="0" max="200" step="5"></label><label class="studio-field">画像の大きさ<input type="range" id="scene_standby_imgSize" min="10" max="150" step="1"></label><div class="studio-inline"><label class="studio-field">左右<input type="range" id="scene_standby_imgX" min="-100" max="100" step="1"></label><label class="studio-field">上下<input type="range" id="scene_standby_imgY" min="-100" max="100" step="1"></label></div></fieldset><fieldset class="scene-set"><legend>離席中</legend><label class="studio-field">BGM<select id="scene_away_bgm" data-scene-bgm="away"></select></label><label class="studio-field">演出<select id="scene_away_effect"><option value="keep">配信中と同じ</option></select></label><label class="studio-field"><input type="checkbox" id="scene_away_avatar"> 立ち絵（とマスコット）を表示する</label><label class="studio-field">画面に出す文字（空欄なら表示しません）<textarea id="scene_away_text" class="studio-textarea scene-text" maxlength="200" placeholder="例：現在お茶を淹れています……！"></textarea></label><div class="studio-field">この画面の画像（ミニキャラなど）<label class="bg-pick"><input type="file" id="scene_away_imgFile" accept="image/png,image/webp,image/jpeg" aria-label="離席中の画像"></label><span class="png-name" id="scene_away_imgName">未登録</span><button type="button" class="fx-remove" id="scene_away_imgDel" hidden>画像を外す</button></div><label class="studio-field">画像の動き<select id="scene_away_imgMotion"><option value="float">ふわふわ浮かぶ</option><option value="sway">ゆらゆら揺れる</option><option value="still">静止</option></select></label><label class="studio-field">ふわふわの度合い<input type="range" id="scene_away_imgAmp" min="0" max="200" step="5"></label><label class="studio-field">画像の大きさ<input type="range" id="scene_away_imgSize" min="10" max="150" step="1"></label><div class="studio-inline"><label class="studio-field">左右<input type="range" id="scene_away_imgX" min="-100" max="100" step="1"></label><label class="studio-field">上下<input type="range" id="scene_away_imgY" min="-100" max="100" step="1"></label></div></fieldset><fieldset class="scene-set"><legend>配信終了</legend><label class="studio-field">BGM<select id="scene_end_bgm" data-scene-bgm="end"></select></label><label class="studio-field">演出<select id="scene_end_effect"><option value="keep">配信中と同じ</option></select></label><label class="studio-field"><input type="checkbox" id="scene_end_avatar"> 立ち絵（とマスコット）を表示する</label><label class="studio-field">画面に出す文字（空欄なら表示しません）<textarea id="scene_end_text" class="studio-textarea scene-text" maxlength="200" placeholder="例：ご視聴ありがとうございました"></textarea></label><div class="studio-field">この画面の画像（ミニキャラなど）<label class="bg-pick"><input type="file" id="scene_end_imgFile" accept="image/png,image/webp,image/jpeg" aria-label="配信終了の画像"></label><span class="png-name" id="scene_end_imgName">未登録</span><button type="button" class="fx-remove" id="scene_end_imgDel" hidden>画像を外す</button></div><label class="studio-field">画像の動き<select id="scene_end_imgMotion"><option value="float">ふわふわ浮かぶ</option><option value="sway">ゆらゆら揺れる</option><option value="still">静止</option></select></label><label class="studio-field">ふわふわの度合い<input type="range" id="scene_end_imgAmp" min="0" max="200" step="5"></label><label class="studio-field">画像の大きさ<input type="range" id="scene_end_imgSize" min="10" max="150" step="1"></label><div class="studio-inline"><label class="studio-field">左右<input type="range" id="scene_end_imgX" min="-100" max="100" step="1"></label><label class="studio-field">上下<input type="range" id="scene_end_imgY" min="-100" max="100" step="1"></label></div></fieldset></div><div class="scene-font-row"><label class="studio-field">画面に出す文字のフォント<select id="sceneFont"></select></label><span class="studio-mini" id="sceneFontNote"></span></div><label class="studio-field">切り替えたときのBGMの大きさ <output id="sceneBoostVal"></output><input type="range" id="sceneBoost" min="0" max="12" step="1"></label><label class="studio-field"><input type="checkbox" id="sceneRestoreBgm"> 「配信中」に戻すとき、切り替え前のBGMに戻す（曲は頭から再生）</label></div></div></details></section>
+ <h2 class="set-group set-audio" id="setRadio" data-modes="video radio" data-not="3d">収録</h2>
+ <section class="panel grp-audio" data-modes="video radio" data-not="3d" aria-labelledby="endTitle">
   <h3 id="endTitle">BGMの締め</h3>
   <div class="volume-row"><label for="bgmLowLevel">小さくした時</label><input id="bgmLowLevel" type="range" min="5" max="80"><output id="bgmLowVal"></output></div>
   <div class="end-row"><label for="fadeSec">フェードアウトの長さ</label><select id="fadeSec"><option value="2">2秒</option><option value="3">3秒</option><option value="5">5秒</option><option value="8">8秒</option><option value="12">12秒</option></select></div>
   <div class="opts"><label><input type="checkbox" id="fadeOnStop">「停止・保存」でBGMをフェードアウトしてから録音を止める</label></div>
   <p class="note">BGM欄の「BGMを小さくする」は約2秒かけて下げ、もう一度押すと元の音量へ戻します。</p>
  </section>
- <section class="film-panel film-in-settings grp-visual" data-modes="radio" aria-labelledby="filmTitle">
+ <section class="film-panel film-in-settings grp-visual" data-modes="radio" data-not="3d" aria-labelledby="filmTitle">
   <h3 id="filmTitle">窓辺の映像演出</h3>
   <p class="note">収録したテイク（音声）を動画として書き出すときの演出です。</p>
   <div class="film-controls">
@@ -2210,7 +2210,7 @@ lookPaint(look);
   <p class="film-status" id="filmStatus" role="status"></p>
   <p class="note">演出は書き出す動画にも入ります。プレビューは共通画像で表示し、書き出しでは各テイク・番組の画像設定が優先されます。動きのある動画は静止画より変換時間と容量が増えます。</p>
  </section>
- <h2 class="set-group" id="setCommon">音とマイク・共通</h2>
+ <h2 class="set-group" id="setCommon">音<span data-not="3d">とマイク</span>・共通</h2>
  <section class="panel grp-common" aria-labelledby="lookTitle">
   <h3 id="lookTitle">名前と着せ替え <span id="lookState">保存済み</span></h3>
   <div class="look-names"><label>看板の上の小さな文字<input id="lookEyebrowIn" maxlength="30" autocomplete="off"></label><label>タイトル<input id="lookTitleIn" maxlength="30" autocomplete="off"></label><label>サブタイトル<input id="lookSubIn" maxlength="80" autocomplete="off"></label></div>
@@ -2220,8 +2220,8 @@ lookPaint(look);
   <div class="end-row"><button class="btn primary" type="button" id="lookSave">保存</button><button class="btn" type="button" id="lookRevert">変更を取り消す</button><button class="btn" type="button" id="lookReset">初期状態に戻す</button></div>
  </section>
  <section class="panel grp-audio" aria-labelledby="mixTitle">
-  <h3 id="mixTitle">音量 <span data-modes="video radio">ヘッドホン音量は録音に影響しません</span><span data-modes="stream">「出力」はOBSに届く音量にも効きます</span></h3>
-  <div class="volume-row"><label for="micVolume">マイク</label><input id="micVolume" type="range" min="0" max="300"><output id="micVal"></output></div>
+  <h3 id="mixTitle">音量 <span data-modes="video radio" data-not="3d">ヘッドホン音量は録音に影響しません</span><span data-modes="stream">「出力」はOBSに届く音量にも効きます</span></h3>
+  <div class="volume-row" data-not="3d"><label for="micVolume">マイク</label><input id="micVolume" type="range" min="0" max="300"><output id="micVal"></output></div>
   <div class="volume-row"><label for="seVolume">効果音</label><input id="seVolume" type="range" min="-60" max="0" step="0.5"><output id="seVal"></output></div>
   <div class="volume-row"><label for="bgmVolume">BGM</label><input id="bgmVolume" type="range" min="-60" max="0" step="0.5"><output id="bgmVal"></output></div>
   <div class="volume-row"><label for="voVolume">ボイス</label><input id="voVolume" type="range" min="-60" max="0" step="0.5"><output id="voVal"></output></div>
@@ -2232,18 +2232,18 @@ lookPaint(look);
   <div class="opts"><label><input type="checkbox" id="bgmLevel">BGMごとの音量差をそろえる（音の大きい曲は下げ、小さい曲は上げる）</label></div>
   <div class="volume-row"><label for="masterVolume"><span data-modes="video radio">ヘッドホン</span><span data-modes="stream">出力</span></label><input id="masterVolume" type="range" min="0" max="100"><output id="masterVal"></output></div>
   <div class="opts"><label><input type="checkbox" id="optLimiter">音割れ防止リミッター</label></div>
-  <div class="opts" data-modes="video radio"><label><input type="checkbox" id="previewFull">録音していないときは、効果音とBGMを端末の音量いっぱいで鳴らす（比率はそのまま）</label></div>
-  <p class="note" data-modes="video radio" id="previewInfo"></p>
-  <div class="end-row" data-modes="video radio"><label for="monitorMode">録音中のモニター音</label><select id="monitorMode"><option value="auto">自動（イヤホンでなければ消す）</option><option value="muteRec">録音中は必ず消す</option><option value="always">消さない</option></select></div>
-  <p class="note" data-modes="video radio" id="outputInfo">出力先を確認中…</p>
+  <div class="opts" data-modes="video radio" data-not="3d"><label><input type="checkbox" id="previewFull">録音していないときは、効果音とBGMを端末の音量いっぱいで鳴らす（比率はそのまま）</label></div>
+  <p class="note" data-modes="video radio" data-not="3d" id="previewInfo"></p>
+  <div class="end-row" data-modes="video radio" data-not="3d"><label for="monitorMode">録音中のモニター音</label><select id="monitorMode"><option value="auto">自動（イヤホンでなければ消す）</option><option value="muteRec">録音中は必ず消す</option><option value="always">消さない</option></select></div>
+  <p class="note" data-modes="video radio" data-not="3d" id="outputInfo">出力先を確認中…</p>
  </section>
- <section class="panel grp-audio" aria-labelledby="duckTitle">
+ <section class="panel grp-audio" data-not="3d" aria-labelledby="duckTitle">
   <h3 id="duckTitle"><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" id="duckOn" style="accent-color:var(--accent)">話すとBGMを下げる</label><span class="duck-state" id="duckState">待機</span></h3>
   <div class="volume-row"><label for="duckDepth">下げ幅</label><input id="duckDepth" type="range" min="3" max="30"><output id="duckDepthVal"></output></div>
   <div class="volume-row"><label for="duckThresh">反応する声</label><input id="duckThresh" type="range" min="-65" max="-15"><output id="duckThreshVal"></output></div>
   <p class="note">マイクの音が「反応する声」を超えるとBGMが下がり、話し終えて約0.5秒で戻ります。右へ動かすほど大きな声にだけ反応します。</p>
  </section>
- <section class="panel grp-audio" aria-labelledby="micTitle">
+ <section class="panel grp-audio" data-not="3d" aria-labelledby="micTitle">
   <h3 id="micTitle">マイク <span id="micInfo">未接続</span></h3>
   <div class="mic-row"><select id="micSelect" aria-label="使うマイク"><option value="">既定のマイク</option></select><button class="btn primary" id="micBtn">マイクを有効にする</button></div>
   <div class="opts">
@@ -3411,6 +3411,8 @@ const peakHold={mic:{v:-99,t:0},mix:{v:-99,t:0}};
 let clipUntil=0;
 
 async function enableMic(auto=false){
+  // 0.13.8：3d.html はマイクを開かない（3D はカメラで動かし、音声は録らない）
+  if(OTONOHA_TARGET==='3d')return false;
   try{
     audioEngine();
     if(auto)ctx.resume().catch(()=>{});else await ctx.resume();
@@ -7511,6 +7513,8 @@ function setApp(app,kind){
   if(app==='live'&&kind!=='stream'&&kind!=='video')kind=document.body.dataset.kind||'stream';
   if(OTONOHA_TARGET==='obs'){app='live';kind='stream'}
   if(OTONOHA_TARGET==='rec'&&app==='live')kind='video';
+  // 0.13.8：3d.html は 3D の映像だけ（音声（ラジオ）の収録はない）
+  if(OTONOHA_TARGET==='3d'&&app==='radio'){app='live';kind=kind==='video'?'video':'stream'}
   app=app==='radio'?'radio':'live';
   document.body.dataset.app=app;
   if(app==='live')document.body.dataset.kind=kind;
@@ -7525,7 +7529,7 @@ function savedApp(){
   // 配信（OBS）用のページは配信だけ、収録用のページは動画と音声だけ
   if(OTONOHA_TARGET==='obs')return ['live','stream'];
   if(OTONOHA_TARGET==='rec'&&v!=='radio')return ['live','video'];
-  if(v==='radio')return ['radio'];
+  if(v==='radio')return OTONOHA_TARGET==='3d'?['live','stream']:['radio'];
   if(v==='stream'||v==='video')return ['live',v];
   return ['live',matchMedia('(pointer:coarse)').matches?'video':'stream']
 }
@@ -14861,7 +14865,9 @@ let W=1280,
   }
 
   let motion='still',
-    talkEnv=0;
+    talkEnv=0,
+    // 声の強さ（なめらかにしない、いまの値）。音節の出だしを拾うのに使う
+    talkRaw=0;
   const MOTION_LABEL={still:'直立',sing:'歌うゆらぎ',hop:'ぴょんぴょん',shake:'ガタガタ',wander:'右往左往',iya:'いやいや'};
 
   const rnd=n=>{
@@ -14871,12 +14877,15 @@ let W=1280,
 
   let poseLast=0,
     envS=0,
-    popS=0,
     singPh=0,
     hopPh=0,
     iyaPh=0,
     shakeT=0,
     hopRun=false;
+  // 0.13.8：声に合わせた動き。決まった速さの往復（sin）や、口の開け閉めのたびに跳ね上がる動きをやめ、
+  // 音の出だし（口が開くたび）に小さく「とん」と押して、ばねのように戻す。話す速さ・強さに合わせて自然に揺れる。
+  // y・v＝上下（弾む）、r・rv＝傾き（揺れる）、p・pv＝発話時に少し弾む（口の絵があるキャラクター）
+  const tk={y:0,v:0,r:0,rv:0,p:0,pv:0,was:false,quiet:9,dir:1,lean:0,n:0,base:0,armed:true,kH:0,kP:0,gap:9};
   const mw={sing:0,hop:0,shake:0,wander:0,iya:0};
   // 動きごとの大きさ・速さ。表情に連動した動きは、その表情の値（e.amt・e.spd）を使う。
   // 表情を切り替えたときに大きさが急に変わらないよう、値もなめらかに寄せる（mk・ms）
@@ -14916,7 +14925,49 @@ let W=1280,
     const ease=(v,to,tc)=>v+(to-v)*(1-Math.exp(-dtp/tc));
 
     {const te=selfSpeak()?talkEnv:0;envS=ease(envS,te,te>envS?.16:.6)}
-    popS=ease(popS,talking&&state.bounce?1:0,talking?.05:.12);
+    // 声に合わせた動き（ばね）。音の出だし＝話し始め・口が開いた瞬間に、小さく押す
+    {
+      const c0=curChar(),single=!!(c0&&c0.mode==='single'),tm=single?(c0.talk||'hop'):'',spk=talking&&selfSpeak();
+      // 音の出だし：口が開いた瞬間か、声の強さがすっと上がった瞬間（「開けたまま」の口でも、音節ごとに拾う）
+      const te=selfSpeak()?talkRaw:0;
+      tk.base+=(te-tk.base)*(1-Math.exp(-dtp/.18));
+      let onset=spk&&!tk.was;tk.was=spk;
+      // 同じ音節で何度も押さないよう、0.12秒は間をあける
+      tk.gap+=dtp;
+      if(tk.armed&&tk.gap>.12&&te-tk.base>.2&&te>.25){onset=true;tk.armed=false}
+      else if(!tk.armed&&(te<tk.base+.03||te<.12))tk.armed=true;
+      if(onset)tk.gap=0;
+      const wasQuiet=tk.quiet;
+      tk.quiet=spk||te>.12?0:tk.quiet+dtp;
+      if(onset){
+        const f=.55+.45*Math.min(1,envS*1.4);tk.n++;
+        if(tm==='hop')tk.kH=Math.max(tk.kH,f);
+        if(tm==='sway'){
+          // 間（0.4秒以上）のあとの話し始めでは、傾く向きを決め直す（おおむね交互に、ときどき同じ向き）
+          if(wasQuiet>=.4||tk.n===1)tk.dir=rnd(tk.n*1.37+.2)<.75?-tk.dir:tk.dir;
+          tk.rv+=tk.dir*f*TAU*hzCap(1.1)*.35
+        }
+        if(!single&&state.bounce)tk.kP=Math.max(tk.kP,f)
+      }
+      // 傾きの「戻り先」：話しているあいだは、決めた向きへ声の強さぶんだけ寄せる（止まると、まっすぐへ戻る）
+      tk.lean=ease(tk.lean,tm==='sway'?tk.dir*Math.min(1,envS*1.3)*.55:0,.35);
+      const step=(x,v,w,z,tgt,st)=>{const a=-w*w*(x-tgt)-2*z*w*v;v+=a*st;return [x+v*st,v]};
+      const wH=TAU*hzCap(2.4),wR=TAU*hzCap(1.1),wP=TAU*hzCap(3);
+
+      let left=dtp;
+      while(left>1e-6){
+        const st=Math.min(1/240,left);left-=st;
+        // 弾む・少し弾む：音の出だしで「持ち上げ先」を一瞬上げ（すぐ下がる）、そこへばねで寄せる。跳ね上がらず、ふわっと上がって戻る
+        tk.kH*=Math.exp(-st/.09);tk.kP*=Math.exp(-st/.08);
+        [tk.y,tk.v]=step(tk.y,tk.v,wH,.62,tk.kH*1.9,st);
+        [tk.r,tk.rv]=step(tk.r,tk.rv,wR,.75,tk.lean,st);
+        [tk.p,tk.pv]=step(tk.p,tk.pv,wP,.65,tk.kP*1.7,st)
+      }
+      // 「動かない」や、使わない動きのときは、残った揺れも静かに止める
+      if(tm!=='hop'){tk.y*=Math.exp(-dtp*8);tk.v*=Math.exp(-dtp*8)}
+      if(tm!=='sway'){tk.r*=Math.exp(-dtp*6);tk.rv*=Math.exp(-dtp*6)}
+      if(single||!state.bounce){tk.p*=Math.exp(-dtp*8);tk.pv*=Math.exp(-dtp*8)}
+    }
 
     const em=effMotion();
     // ぴょんぴょんは、止めても宙に浮いたまま消えないよう、いまの一跳びを着地まで続けてから止める。始めるときは、しゃがむところから
@@ -14932,7 +14983,8 @@ let W=1280,
       dy=0,
       rot=0;
 
-    dy-=popS*7*q;
+    // 発話時に少し弾む（口の絵があるキャラクターだけ。1枚絵は「話すときの動き」で決める）
+    dy-=Math.max(0,tk.p)*7*q;
 
     if(mw.sing>.001){
       const kS=mk.sing*mw.sing,
@@ -15020,19 +15072,20 @@ let W=1280,
       if(c.breath)dy-=(Math.sin(t*TAU/3.8)*.5+.5)*3*q*k;
 
       if(c.mode==='single'){
-        const a=Math.max(envS,popS*.5);
-
-        if(c.talk==='hop')dy-=a*10*q*k+(Math.sin(t*TAU*hzCap(2.3))*.5+.5)*a*6*q*k;
-   else if(c.talk==='sway'){
-          rot+=Math.sin(t*TAU*hzCap(1.25))*a*9*q/arm*k;
-          dx+=Math.sin(t*TAU*hzCap(1.25)-.4)*a*5*q*k
-        }
+        // 弾む：音の出だしごとに小さく上がって、ばねで戻る（上だけ。沈み込みは浅く）＋話しているあいだ少し持ち上がる
+        if(c.talk!=='none'&&c.talk!=='sway')dy-=(Math.max(0,tk.y)+Math.min(0,tk.y)*.25)*9*q*k+envS*2.5*q*k;
+        // 揺れる：話すまとまりごとに、ゆっくり左右どちらかへ傾き、音の出だしで少し揺れる
+        rot+=tk.r*9*q/arm*k;
+        dx+=tk.r*4*q*k
       }
     }
 
     return {dx,dy,rot,sx:1,sy:1,pv};
   }
 
+  // 試験用：いちばん新しい立ち絵の動き（dx・dy・rot）と、声の強さ・ばねの状態
+  let poseOut=null;
+  window.__otonohaPose=()=>poseOut&&{dx:poseOut.dx,dy:poseOut.dy,rot:poseOut.rot,env:envS,talkEnv,tk:{...tk}};
   const avCache=new Map();
 
   function avSprite(im,r,f){
@@ -15075,7 +15128,7 @@ let W=1280,
       __single=!!(__c&&__c.mode==='single'),
       idx=__single?0:(blink?2:0)+(talking?1:0),
       im=exprImage(talking)||(__single?images.png0:images['png'+idx]||images['png'+(talking?1:0)]||images.png0),
-      pose=view?view.pose:avatarPose(now,talking),
+      pose=view?view.pose:(poseOut=avatarPose(now,talking)),
       geo=avatarGeom(),
       k=view?view.k:1,
       ax=view?view.cx:geo.cx,
@@ -16055,7 +16108,8 @@ let frameToken=0,
     const testing=now<testUntil;
     micDbNow=dbLevel;
     const th=mouthTh();
-    talkEnv+=((micMuted||dbLevel<th?0:Math.min(1,(dbLevel-th)/22))-talkEnv)*Math.min(1,dt*5);
+    talkRaw=micMuted||dbLevel<th?0:Math.min(1,(dbLevel-th)/22);
+    talkEnv+=(talkRaw-talkEnv)*Math.min(1,dt*5);
     const signal=testing?Math.sin(now/110)>-.1:!micMuted&&dbLevel>th+(talking?-3:0);
     if(signal)lastTalk=now;
     const was=talking;
