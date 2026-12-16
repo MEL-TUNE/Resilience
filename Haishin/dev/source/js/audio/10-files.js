@@ -38,7 +38,7 @@ function packBlob(magic,head,blobs){
 
 // 0.13.9：このブラウザだけに置いている設定（歌枠管理シートのつなぎ先・YouTube や AI の鍵・3D の設定・本番の画面の開き具合など）。
 // 「このブラウザだけの設定も入れる」のときに .live へ入れ、読み込むときに戻す。音量も、ファイルの値に戻す
-const LIVE_LOCAL_RE=/^(otonoha|haishin-|meltune-)/,LIVE_LOCAL_SKIP=/sheet-cache|kara-offered/;
+const LIVE_LOCAL_RE=/^(otonoha|haishin-|meltune-)/,LIVE_LOCAL_SKIP=/sheet-cache|kara-offered|otonoha-vrm-v1|device-init/;
 function liveLocalOn(){const c=document.getElementById('liveLocal');return !c||c.checked}
 function liveLocalCollect(){
   const out={};let size=0;
@@ -64,6 +64,22 @@ function liveLocalRestore(o){
 const LIVE_VRM_LS='otonoha-vrm-v1',LIVE_VRM_KEY=/^vrma?:[a-z0-9]{1,16}$/;
 function liveVrmRaw(){try{const r=localStorage.getItem(LIVE_VRM_LS);if(!r)return '';const o=JSON.parse(r);return o&&typeof o==='object'&&!Array.isArray(o)?r:''}catch(_){return ''}}
 function liveVrmIds(raw){try{const o=JSON.parse(raw||'null')||{};return [...(o.models||[]).map(m=>m&&m.id&&'vrm:'+m.id),...(o.motions||[]).map(m=>m&&m.id&&'vrma:'+m.id)].filter(k=>k&&LIVE_VRM_KEY.test(k))}catch(_){return []}}
+
+// 0.13.11：端末の力で決める設定（重さ・細かさ）は、.live で別の端末へ持ち込まない。読み込む端末の値のままにする。
+// パソコンの「1920×1080・ギザギザ対策あり・細かさ 150%」を iPhone に持ち込むと、重すぎて 3D の描画が止まり続けていたため
+const LIVE_DEV_STATE=['res3d','res2d','fps','light','autoPerf'],LIVE_DEV_VRM=['quality','qv','aa','outline','spring'],LIVE_DEV_CAM=['fps','gpu'];
+function otonohaMobile(){const u=navigator.userAgent||'';return /iPhone|iPad|iPod|Android/i.test(u)||(navigator.maxTouchPoints>1&&/Macintosh/.test(u))}
+function liveKeepDevice(head){
+  try{const cur=window.__otonohaChars&&window.__otonohaChars.state;
+    if(cur&&head.studio&&typeof head.studio==='object')for(const k of LIVE_DEV_STATE)if(k in cur)head.studio[k]=cur[k]}catch(_){}
+  if(typeof head.vrm==='string')try{
+    const o=JSON.parse(head.vrm);let c=null;try{c=JSON.parse(liveVrmRaw()||'null')}catch(_){}
+    if(c&&typeof c==='object'){for(const k of LIVE_DEV_VRM)if(k in c)o[k]=c[k];else delete o[k];if(c.cam&&o.cam)for(const k of LIVE_DEV_CAM)if(k in c.cam)o.cam[k]=c.cam[k]}
+    else for(const k of LIVE_DEV_VRM)delete o[k];
+    if(o.cam&&!c)for(const k of LIVE_DEV_CAM)delete o.cam[k];
+    head.vrm=JSON.stringify(o)
+  }catch(_){}
+}
 
 async function exportLive(){
   const st=window.__otonohaStudio;
@@ -276,6 +292,7 @@ $('#importFile').onchange=async e=>{
       incoming.rec.effectImageAsset=map.get(EFFECT_ASSET)||null;
       await applyImported(incoming,n,cover,progCovers);
       if(pack.head.look)lookCommit(lookSanitize(pack.head.look));
+      liveKeepDevice(pack.head);
       await st.apply(pack.head.studio,studioBlobs);
       // 3D のモデル・動き（このファイルに入っているときだけ、いまのものと入れ替える。前の版の .live には入っていない）
       if(typeof pack.head.vrm==='string'&&pack.head.vrm.length<2e6){

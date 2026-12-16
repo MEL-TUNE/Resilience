@@ -749,3 +749,13 @@
 - 31-vrm.js：VRM_LS が別のタブで変わったら（storage の知らせ）vrmC を捨て、3d.html なら開き直すよう知らせる。window.__otonohaVrmForget。
 - テスト：t0151（9件。本物の VRM がないので、決まった中身のデータで実体がそのまま戻るかを見る）。
 - 前に書き出した .live には 3D の中身が入っていない。元の端末で、この版から書き出し直す必要がある。
+
+## 2026-12-17 追記（STUDIO 0.13.11：スマホで 3D の描画が止まり続ける件）
+
+- 作者の報告：iPhone SE だと 3D のページでエラーが出続ける。軽量モードは描画が美しくなく使えない。重すぎるよう。
+- 試験で確かめた原因：vrmMakeR が作り直しのたびに dispose だけして WebGL の文脈を手放していなかった。20回ほどで「Too many active WebGL contexts. Oldest context will be lost.」になり、いま使っている文脈が失われ、「3D の描画が止まりました」が出続けていた（自動の軽量化の段階1が aa を切り、軽くなると戻すので、行き来のたびに作り直していた）。もう一つ、0.13.10 の .live でパソコンの重い 3D の設定まで iPhone に持ち込んでいた。
+- 31-vrm.js：vrmMakeR は前の renderer を forceContextLoss してから dispose し、新しい canvas を作る。V.aaAutoOff（自動で aa を止めたら、開き直すまで止めたまま）。vrmLost（立て直し・2分に2回で端末ごとに一段軽く）。webglcontextrestored で知らせを消す。setTimeout の vrmDeviceInit（otonoha-device-init-3d。スマホなら res3d 720・aa なし・cam.fps 15）。試験用 __otonohaVrmLoseTest、__otonohaVrm().gl。
+- 10-files.js：liveKeepDevice（LIVE_DEV_STATE・LIVE_DEV_VRM・LIVE_DEV_CAM は、読み込む端末の値のまま。読み込む端末に 3D の設定がなければ、その項目を消して既定値に）。otonohaMobile()。liveLocalRestore は otonoha-vrm-v1 と device-init を戻さない（head.vrm で扱う）。
+- 試験用の VRM：試験の環境で作った最小の VRM 1.0（vrm/box.vrm：箱の体と人型の骨17本）。本物の見た目・表情・揺れものはない。
+- テスト：t0152（12件。Chromium の iPhone SE のまね）。t0151 は「細かさは持ち込まない」に合わせた。
+- 未確認：本物の iPhone（Safari）での動き・重さ。顔の読み取り（MediaPipe）の iPhone での重さ。

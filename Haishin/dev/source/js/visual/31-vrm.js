@@ -42,6 +42,8 @@
     if(OTONOHA_TARGET==='3d')toast('3D の設定が別のタブで書き換えられました（.live の読み込みなど）。ページを開き直すと、モデルと動きも入れ替わります',8000)
   });
   window.__otonohaVrmForget=()=>{clearTimeout(vrmSaveTm);vrmC=null};
+  // 試験用：WebGL の文脈を失わせる・戻す（WEBGL_lose_context）
+  window.__otonohaVrmLoseTest=on=>{try{const x=V.r.getContext().getExtension('WEBGL_lose_context');if(on){V.__lx=x;x.loseContext()}else (V.__lx||x).restoreContext()}catch(e){return String(e)}};
   function vrmModel(id){return vrmCfg().models.find(x=>x.id===id)||null}
   // 3d.html は VRM とマスコットだけ（0.12.1）。いつもの立ち絵（PNG）には戻さない
   function vrmWanted(){const c=vrmCfg();return OTONOHA_TARGET==='3d'&&vrmModel(c.sel)?c.sel:''}
@@ -56,21 +58,53 @@
       .catch(e=>{V.libP=null;throw Error('3D の部品を読み込めませんでした（'+(e&&e.message||e)+'）。3d.html を公開場所（GitHub Pages）から開いているか、ご確認ください')}))
   }
   // 描く部品。ふちのギザギザをなめらかにする（アンチエイリアス）は、作るときにしか決められないので、切り替えたら作り直す
-  const vrmAaEff=()=>vrmCfg().aa&&perfCap().aa!==false;
+  // 0.13.11：自動の軽量化で一度ギザギザ対策を止めたら、ページを開き直すまで止めたままにする（重い・軽いの行き来で作り直し続けないため）
+  const vrmAaEff=()=>{if(perfCap().aa===false)V.aaAutoOff=true;return vrmCfg().aa&&!V.aaAutoOff};
   function vrmMakeR(cv){
-    const {THREE}=V.lib,aa=vrmAaEff();cv=cv||document.createElement('canvas');
-    if(V.r){try{V.r.dispose()}catch(_){}}
+    const {THREE}=V.lib,aa=vrmAaEff();
+    // 前の部品は、グラフィックの資源（WebGL の文脈）を手放してから捨てる。dispose だけでは手放されず、作り直すたびに残って、
+    // ブラウザの上限（iPhone の Safari は少ない）に達すると、いちばん古い＝いま使っているものまで止められていた（0.13.11）
+    if(V.r){const old=V.r;old.domElement.__otonohaOld=true;try{old.forceContextLoss()}catch(_){}try{old.dispose()}catch(_){}cv=null}
+    cv=cv||document.createElement('canvas');
     V.r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:aa,premultipliedAlpha:true,powerPreference:'default'});
     V.r.setClearColor(0x000000,0);V.rAa=aa;V.outOf=null;
     // 3D を描いている部品の名前。llvmpipe・SwiftShader などは、グラフィックの部品ではなくパソコンの計算（CPU）で描いている＝とても重い
     try{const gl=V.r.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');V.gpuName=String(x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)||'');V.soft=/swiftshader|llvmpipe|softpipe|software|basic render/i.test(V.gpuName)}catch(_){V.gpuName='';V.soft=false}
     renderVrmGpu();
-    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();V.err='3D の描画が止まりました（グラフィックの資源が足りないのかもしれません）。「3D の描画の細かさ」を下げるか、ページを開き直してください';vrmStatus()});
+    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(cv.__otonohaOld||!V.r||cv!==V.r.domElement)return;vrmLost()});
+    cv.addEventListener('webglcontextrestored',()=>{if(!V.r||cv!==V.r.domElement)return;if(V.errLost){V.err='';V.errLost=false}V.outOf=null;vrmStatus()});
+    if(V.errLost){V.err='';V.errLost=false;vrmStatus()}
+  }
+  // 3D の描画が止まったとき：立て直す。2分のうちに2回止まったら、この端末では一段軽くする（ギザギザ対策 → 映像の大きさ 720 → 細かさ 75%）
+  function vrmLost(){
+    const now=performance.now();
+    V.lostAt=(V.lostAt||[]).filter(t=>now-t<120000);V.lostAt.push(now);
+    V.err='3D の描画が一度止まりました（グラフィックの資源が足りなくなったようです）。立て直しています…';V.errLost=true;vrmStatus();
+    if(V.lostAt.length>=2){
+      const c=vrmCfg();let msg='';
+      if(c.aa){c.aa=false;msg='ふちのギザギザ対策を切りました'}
+      else if(state.res3d!==720){state.res3d=720;applyAspect();save();msg='映像の大きさを 1280×720 にしました'}
+      else if(c.quality>75){c.quality=75;msg='3D の描画の細かさを 75% にしました'}
+      vrmSave(true);V.lostAt=[];
+      if(msg)toast('3D の描画が続けて止まったので、この端末では'+msg+'（設定の「軽さ」で戻せます）',9000)
+    }
+    // ブラウザが自分で戻さなければ、3秒後に作り直す
+    setTimeout(()=>{try{if(V.r&&V.r.getContext().isContextLost())vrmMakeR()}catch(_){}},3000)
   }
   function renderVrmGpu(){
     const el=E('vrmGpuInfo');if(!el)return;
     el.textContent=!V.gpuName?'':V.soft?'3D を描いている部品：'+V.gpuName+'。これはグラフィックの部品ではなく、パソコンの計算（CPU）だけで描くしくみで、とても重くなります。ブラウザの設定の「グラフィック アクセラレーションが使用可能な場合は使用する」が入っているか、アドレス欄に chrome://gpu と入れて開いた画面で、確かめられます。':'3D を描いている部品：'+V.gpuName+'（グラフィックの部品で描いています）'
   }
+  // 0.13.11：スマホ・タブレットで初めて 3D のページを開いたときは、端末に合わせた軽めの始まりにする（一度だけ。あとは設定どおり）
+  // 映像の大きさ 1280×720（縦は 720×1280。スマホの画面の幅とほぼ同じ）、ギザギザ対策なし、顔の読み取り 1秒に15回。細かさは 100% のまま
+  setTimeout(function vrmDeviceInit(){
+    if(OTONOHA_TARGET!=='3d')return;
+    const K='otonoha-device-init-3d';try{if(localStorage.getItem(K))return;localStorage.setItem(K,String(Date.now()))}catch(_){return}
+    if(typeof otonohaMobile!=='function'||!otonohaMobile())return;
+    const c=vrmCfg();c.aa=false;c.cam.fps=Math.min(c.cam.fps,15);vrmSave(true);
+    if(state.res3d!==720){state.res3d=720;applyAspect();save()}
+    toast('スマホ・タブレットなので、3D は軽めの設定で始めます（映像 720・ギザギザ対策なし）。設定の「軽さ」で変えられます',8000)
+  },1800);
   function vrmStage(){
     if(V.r)return;
     const {THREE}=V.lib,cv=document.createElement('canvas');
@@ -680,7 +714,7 @@
   window.__otonohaVrmCfg=()=>vrmCfg();
   // 試験用：腕の骨と同じ名前の部品を、モデルの先頭に足す（同じ名前が2つあるモデルのまね）
   window.__otonohaVrmDup=n=>{const b=V.vrm&&V.vrm.humanoid.getNormalizedBoneNode(n);if(!b)return false;const d=new V.lib.THREE.Object3D();d.name=b.name;V.vrm.scene.add(d);V.vrm.scene.children.unshift(V.vrm.scene.children.pop());return true};
-  window.__otonohaVrm=()=>({aniso:V.aniso||1,outline:V.outOn,cv:V.r?[V.r.domElement.width,V.r.domElement.height]:null,want:vrmWanted(),id:V.id,loading:V.loadingId,err:V.err,ready:!!V.vrm,meta:V.vrm?vrmModel(V.id)?.meta||null:null,expr:V.expr,exprNames:V.exprNames.slice(),
+  window.__otonohaVrm=()=>({gl:V.r?{lost:V.r.getContext().isContextLost(),aa:V.rAa}:null,aniso:V.aniso||1,outline:V.outOn,cv:V.r?[V.r.domElement.width,V.r.domElement.height]:null,want:vrmWanted(),id:V.id,loading:V.loadingId,err:V.err,ready:!!V.vrm,meta:V.vrm?vrmModel(V.id)?.meta||null:null,expr:V.expr,exprNames:V.exprNames.slice(),
     motion:V.mo?{id:V.mo.id,w:+V.mo.w.toFixed(2),dir:V.mo.dir,pose:V.mo.pose,dur:+V.mo.dur.toFixed(3)}:null,moInfo:V.moInfo||null,
     arm:V.vrm?(b=>b?+b.quaternion.z.toFixed(3):null)(V.vrm.humanoid.getNormalizedBoneNode('rightUpperArm')):null,
     w:{...V.w},pos:vrmCfg().pos[state.aspect]||null,face:{on:vrmCfg().cam.on,seen:!!V.face.cur&&performance.now()-V.face.seen<700,n:V.face.n,err:V.face.err},
