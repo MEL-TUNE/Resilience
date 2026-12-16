@@ -4,7 +4,8 @@
     const a=state.aspect;
     // 0.13.7：3d.html は映像そのものを 1920×1080（縦は 1080×1920）で作れる（state.res3d。はじめは 1080）。
     // 文字・飾り・マスコットは画面の大きさに合わせて描くので、並び方は変わらない
-    const R=OTONOHA_TARGET==='3d'&&state.res3d!==720?1.5:1;
+    // 0.13.9：立ち絵（2D）のページも選べる（state.res2d。はじめは 720。1080 にすると、配信ソフトで広げずに済むぶん、絵がくっきりする）
+    const R=(OTONOHA_TARGET==='3d'?state.res3d!==720:state.res2d===1080)?1.5:1;
     W=Math.round((a==='portrait'?720:a==='x34'?960:1280)*R);
     H=Math.round((a==='landscape'?720:1280)*R);
     if(canvas.width!==W||canvas.height!==H){
@@ -32,6 +33,7 @@
     aspectStash(prev);
     state.aspect=next;
     aspectRestore(next,prev);
+    aspPrefSet(next);
     save();
     applyAspect();
     renderValues();

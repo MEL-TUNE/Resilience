@@ -461,7 +461,7 @@
     if(fx==='none')return;
     if(fx==='autumn'||fx==='winter')autumnNeed();
     const S=fxSet(),
-      N=lightEff()?Math.min(S.count,40):S.count;
+      N=fxEff()?Math.min(S.count,40):S.count;
     const t=now/1000,
       u=H/720,
       m=70*u,
@@ -525,7 +525,7 @@
     const fx=curEffect();
     if(fx==='none')return;
     const S=fxSet(),
-      N=lightEff()?Math.min(S.count,40):S.count;
+      N=fxEff()?Math.min(S.count,40):S.count;
     const t=now/1000,
       geo=avatarGeom(),
       faceR=Math.max(.6,Math.min(1.6,geo.h/612)),

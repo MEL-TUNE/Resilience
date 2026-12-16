@@ -729,3 +729,15 @@
 - 3d.html：#navRadio・.vr-block・#studioMic・#studioState・マイクの音量計・#studioMute・#setRadio と BGMの締め・窓辺の映像演出・マイクの音量・previewFull・monitorMode・outputInfo・#duckTitle・#micTitle の欄を data-not="3d"。12-pages.js で 3d の radio を live に。02-mic.js の enableMic は 3d で何もしない。61-capture.js は 3d でマイクを求めない。
 - 31-vrm.js：VRM の読み込み時に、テクスチャの anisotropy を min(8, 最大) に。__otonohaVrm() に aniso。
 - 作業環境：前の作業環境がなくなり、t0139〜t0147（3D・YouTube・軽量化の試験）と試験用の VRM・VRMA（pixiv の見本、自作の pose.vrma）が失われた。この環境はネットにつながらないので取り直せない。残っている試験（Gemini 向け引き継ぎの zip の t0138 まで＋0.11.9 の試験一式）と、新しい t0148（1枚絵の動き、まねのマイクに話し声に似せた音）・t0149（3d.html の音声）で確かめた。VRM を読み込む部分（異方性フィルタ）は、モデルで動かしての確認ができていない。
+
+## 2026-12-16 追記（STUDIO 0.13.9：データを守る・向きを組ごとに・自動の軽量化で絵を粗くしない）
+
+- 作者の報告：勝手に保存が消え、.live を読み込んだら歌枠管理シートもつなぎ直し・音量も元に戻らない。マスコットが毎回 51% になる。表示がおかしい・異様に重い・エラーのよう。PNGTuber の画像が粗い、降らせるものが不自然。
+- 保存が消えた原因は特定できていない。コードに保存を消す処理（clear・deleteDatabase）はない。考えられるのは、ブラウザの判断による削除（persist していなかった）、閲覧データの削除、開き方の違い（file:// と https では OTONOHA_NS が違い、別の保存場所になる）。
+- 13-minibar.js storageKeep：navigator.storage.persist() を頼み、#persistInfo に状態と前の書き出しからの日数（otonoha-last-export）。
+- 10-files.js：#liveLocal（既定 入）。書き出しで head.local に otonoha／haishin-／meltune- で始まる localStorage（本体の KEY・visual-studio-v1・LOOK_KEY・sheet-cache・kara-offered を除く、2MB まで）。読み込みで戻し、音量（keepVol）もファイルの値にする。切れば前と同じ。
+- 向き：00-state.js の ASP_GROUP（3d と 2d）・ASP_PREF_LS（otonoha-aspect-3d／-2d）。saveWrite で state.aspGroup を書く。adoptSaved は別の組が書いた設定なら aspectStash／aspectRestore でこちらの向きに戻して取り込む。起動時に組の向きへ戻す。
+- 60-frame.js：PERF_2D=[{},{fx:true}]。lightEff() は state.light だけ。fxEff()（数を減らす）は 25・26・30 の数のところで使う。PERF_3D の light を fx に。
+- 40-motion-prompt.js：state.res2d（720／1080、既定 720）。#studioRes。
+- 51% は再現できていない。分かっている構造の問題（3D のページと向きを分け合っていた。縦の 28.7% を横に換算すると 51%）は直した。作者の .live があれば確かめられる。
+- テスト：t0150（17件）。立ち絵のページの1コマの時間は 0.13.5 と同じ（0.37〜0.44ms）。同時に開いたページどうしで書き合いが続かないことも確かめた。

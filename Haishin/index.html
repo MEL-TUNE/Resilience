@@ -1540,7 +1540,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.8 / 1枚絵の動き・3D のページから音声を外す</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.9 / データを守る・向きを分ける・自動の軽量化で絵を粗くしない</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -2039,7 +2039,7 @@ lookPaint(look);
  <section class="panel studio-settings grp-visual" data-modes="stream video" id="studioSettings" aria-label="表情と演出"><div class="ss-grid"><div class="ss-prev"><div class="ss-prev-box"><canvas id="settingsPreview" width="640" height="360" aria-label="映像のプレビュー"></canvas></div><p class="studio-note">配信画面と同じ映像です。右の設定を変えるとここに反映されます。</p></div>
 <aside class="studio-card">
 <p class="studio-kicker">AVATAR & SCENE</p><h2>表情と演出</h2>
-<div class="studio-inline"><label class="studio-field">映像のなめらかさ<select id="studioFps"><option value="30">30fps（なめらか）</option><option value="15">15fps</option><option value="10">10fps（軽い）</option></select></label><label class="studio-field perf-light"><input id="studioLight" type="checkbox"> 軽量モード（低スペックPC向け）</label></div><label class="studio-field"><input id="studioAutoPerf" type="checkbox" checked> 重くなったら、自動で軽くする（おすすめ。軽くなれば少しずつ元に戻します。設定の値そのものは変えません）</label><p class="studio-mini" id="perfAutoInfo" aria-live="polite"></p><p class="studio-note">10fpsでは映像を描く回数が30fpsの3分の1になります。収録する動画もこのコマ数になります。軽量モードでは、降らせる演出を最大40個に抑え、画面の飾りのアニメーションと音量メーターの更新を間引きます。この画面のプレビューも1秒に8回の更新にします（グラフィックの弱いPCで、いちばん重いところです。配信用ウインドウ・アプリ表示・収録する動画のなめらかさは変わりません）。</p><label class="studio-field">映像の向き<select id="studioAspect"><option value="landscape">横 16:9（1280×720）</option><option value="portrait">縦 9:16（720×1280・縦型配信／ショート向け）</option><option value="x34" data-not="obs">3:4（960×1280・Xに載せる動画向け）</option></select></label>
+<div class="studio-inline"><label class="studio-field">映像のなめらかさ<select id="studioFps"><option value="30">30fps（なめらか）</option><option value="15">15fps</option><option value="10">10fps（軽い）</option></select></label><label class="studio-field" data-not="3d">映像の大きさ<select id="studioRes"><option value="720">1280×720（軽い）</option><option value="1080">1920×1080（くっきり。配信を 1080 で出すとき）</option></select></label><label class="studio-field perf-light"><input id="studioLight" type="checkbox"> 軽量モード（低スペックPC向け）</label></div><label class="studio-field"><input id="studioAutoPerf" type="checkbox" checked> 重くなったら、自動で軽くする（おすすめ。軽くなれば少しずつ元に戻します。設定の値そのものは変えません）</label><p class="studio-mini" id="perfAutoInfo" aria-live="polite"></p><p class="studio-note">10fpsでは映像を描く回数が30fpsの3分の1になります。収録する動画もこのコマ数になります。軽量モードでは、降らせる演出を最大40個に抑え、画面の飾りのアニメーションと音量メーターの更新を間引きます。この画面のプレビューも1秒に8回の更新にします（グラフィックの弱いPCで、いちばん重いところです。配信用ウインドウ・アプリ表示・収録する動画のなめらかさは変わりません）。</p><label class="studio-field">映像の向き<select id="studioAspect"><option value="landscape">横 16:9（1280×720）</option><option value="portrait">縦 9:16（720×1280・縦型配信／ショート向け）</option><option value="x34" data-not="obs">3:4（960×1280・Xに載せる動画向け）</option></select></label>
 <div class="vrm-panel" id="vrmPanel" data-only="3d"><div class="studio-header-line"><strong>3D の立ち絵（VRM）</strong></div>
 <p class="studio-note">VRoid などで作った VRM を動かします。左（狭い画面では上）のプレビューを見ながら合わせられます。「位置・大きさ」の中のチェックを入れたときだけ、プレビューの上のモデルをつかんで動かしたり、ホイール（2本指の上下）で大きさを変えたりできます。衣装ごとに書き出した VRM を足しておくと、本番の「👗 表情」タブで着替えられます。VRM はこのブラウザの中にだけ保存し、設定ファイル（.live）には入りません（ほかの端末では、もう一度足します）。</p>
 <div class="studio-row"><label class="ghost-btn vrm-file">＋ VRM を足す（衣装ごとに1つずつ・まとめて選べます）<input type="file" id="vrmFile" accept=".vrm" multiple hidden></label></div>
@@ -2256,8 +2256,10 @@ lookPaint(look);
   <p class="note" id="micHelp">開くたびにマイクの許可を求められる場合は、許可の画面で「サイトにアクセスしている間は許可する」（Chrome）を選ぶか、ブラウザのサイト設定でマイクを「許可」にすると、次回から自動でつながります。</p>
  </section>
  <section class="panel grp-common" aria-labelledby="fileTitle">
-  <h3 id="fileTitle">設定ファイル <span>別の端末への引き継ぎ用</span></h3>
+  <h3 id="fileTitle">設定ファイル <span>控え（バックアップ）・別の端末への引き継ぎ用</span></h3>
   <div class="end-row"><button class="btn" id="exportBtn">すべてを書き出す（.live）</button><button class="btn" id="importBtn">設定を読み込む（.live）</button></div>
+  <label class="note"><input type="checkbox" id="liveLocal" checked> このブラウザだけの設定も入れる・戻す（音量、歌枠管理シートのつなぎ先、YouTube や AI の鍵、3D の設定など。鍵やつなぎ先が入るので、このファイルは人に渡さないでください。別の端末へ移して、音量をその端末のままにしたいときは切ります）</label>
+  <p class="note" id="persistInfo" aria-live="polite"></p>
   <p class="note">.live：効果音・ボイス・BGM・環境音・動画用サムネイル・名前と着せ替えに、立ち絵・名義・降らせる画像・背景・台本・映像設定・歌枠ノートまで、すべてを1つのファイルにまとめます。録音したテイクと収録済みの動画は入りません。</p><p class="note save-state" id="saveState" data-s="saved">設定の保存：保存済み</p>
  </section>
 
@@ -7390,6 +7392,30 @@ function packBlob(magic,head,blobs){
   return new Blob([magic,len,h,...blobs],{type:'application/octet-stream'})
 }
 
+// 0.13.9：このブラウザだけに置いている設定（歌枠管理シートのつなぎ先・YouTube や AI の鍵・3D の設定・本番の画面の開き具合など）。
+// 「このブラウザだけの設定も入れる」のときに .live へ入れ、読み込むときに戻す。音量も、ファイルの値に戻す
+const LIVE_LOCAL_RE=/^(otonoha|haishin-|meltune-)/,LIVE_LOCAL_SKIP=/sheet-cache|kara-offered/;
+function liveLocalOn(){const c=document.getElementById('liveLocal');return !c||c.checked}
+function liveLocalCollect(){
+  const out={};let size=0;
+  try{for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(!k||!LIVE_LOCAL_RE.test(k)||LIVE_LOCAL_SKIP.test(k)||k===KEY||/visual-studio-v1$/.test(k)||k===LOOK_KEY)continue;
+    const v=localStorage.getItem(k);if(v==null)continue;
+    size+=k.length+v.length;if(size>2e6)break;
+    out[k]=v
+  }}catch(_){}
+  return out
+}
+function liveLocalRestore(o){
+  let n=0;if(!o||typeof o!=='object')return 0;
+  for(const [k,v] of Object.entries(o)){
+    if(typeof k!=='string'||typeof v!=='string'||!LIVE_LOCAL_RE.test(k)||LIVE_LOCAL_SKIP.test(k)||k===KEY||/visual-studio-v1$/.test(k)||k===LOOK_KEY||v.length>1e6)continue;
+    try{localStorage.setItem(k,v);n++}catch(_){}
+  }
+  return n
+}
+
 async function exportLive(){
   const st=window.__otonohaStudio;
   if(!st){toast('映像側の準備中です。少し待ってからお試しください');return}
@@ -7414,7 +7440,10 @@ async function exportLive(){
       assets.push({key:'app-'+a.id,kind:'studio',offset:off,size:bb.size,type:'text/html'});
       blobs.push(bb);off+=bb.size;apps++
     }
-    download(packBlob(LIVE_MAGIC,{format:LIVE_FORMAT,version:1,app:look.title,created:new Date().toISOString(),config:conf,look:lookForExport(),studio:studio.state,assets},blobs),packFileName());
+    const local=liveLocalOn()?liveLocalCollect():null;
+    download(packBlob(LIVE_MAGIC,{format:LIVE_FORMAT,version:1,app:look.title,created:new Date().toISOString(),config:conf,look:lookForExport(),studio:studio.state,assets,...(local?{local}:{})},blobs),packFileName());
+    try{localStorage.setItem((typeof OTONOHA_NS==='string'?OTONOHA_NS:'')+'otonoha-last-export',String(Date.now()))}catch(_){}
+    if(typeof storageKeep==='function')storageKeep();
     toast(`すべての設定を書き出しました（.live・音源${assets.filter(a=>a.kind==='audio').length}件・画像${images}枚・アプリ${apps}件・${(off/1048576).toFixed(1)}MB）`,5000);
   }catch(e){
     console.error(e);
@@ -7483,8 +7512,11 @@ async function applyImported(incoming,stored,coverBlob,progCovers={}){
   stopAll();
   cfg=nextConfig;
   if(!incoming.rec)cfg.rec=keepRec;
-  Object.assign(cfg,{master:keepVol.master,seDb:keepVol.seDb,bgmDb:keepVol.bgmDb,voDb:keepVol.voDb,envDb:keepVol.envDb});
-  cfg.rec.micVolume=keepVol.micVolume;
+  // 「このブラウザだけの設定も入れる・戻す」が入っていれば、音量もファイルの値にする（同じ端末で戻すとき）。切っていれば、この端末の音量のまま（別の端末へ移すとき）
+  if(!liveLocalOn()){
+    Object.assign(cfg,{master:keepVol.master,seDb:keepVol.seDb,bgmDb:keepVol.bgmDb,voDb:keepVol.voDb,envDb:keepVol.envDb});
+    cfg.rec.micVolume=keepVol.micVolume
+  }
   emojiTab=0;
   textTab=0;
   bgmTab=0;
@@ -7506,7 +7538,7 @@ async function applyImported(incoming,stored,coverBlob,progCovers={}){
   for(const assetId of oldAssets)await deleteAsset(assetId);
   updateStorage();
 
-  toast(`設定を読み込みました（音源${stored}件${coverBlob?'・サムネイル画像':''}。音量はこの端末の設定のままです）`,5000);
+  toast(`設定を読み込みました（音源${stored}件${coverBlob?'・サムネイル画像':''}。${liveLocalOn()?'音量もファイルの値にしました':'音量はこの端末の設定のままです'}）`,5000);
 }
 
 $('#exportBtn').onclick=exportLive;
@@ -7582,6 +7614,7 @@ $('#importFile').onchange=async e=>{
       await applyImported(incoming,n,cover,progCovers);
       if(pack.head.look)lookCommit(lookSanitize(pack.head.look));
       await st.apply(pack.head.studio,studioBlobs);
+      if(liveLocalOn()&&pack.head.local){const n=liveLocalRestore(pack.head.local);if(n)setTimeout(()=>toast('このブラウザだけの設定（歌枠管理シートのつなぎ先・YouTube の鍵・3D の設定など）も戻しました。3D のページを開いている場合は、開き直すと反映されます',8000),5200)}
       return;
     }
     throw Object.assign(Error(''),{userMessage:'配信処オトノハの設定ファイル（.live）ではありません'});
@@ -7886,6 +7919,19 @@ for(const el of [$('#bgmNowMain'),$('#miniBgmName')]){
   }
 }
 
+// 0.13.9：このサイトの保存を、ブラウザが空き容量の都合などで消さないように頼む（persist）。
+// 頼めたか・前の書き出しからの日数を、設定の「設定ファイル」に出す
+async function storageKeep(){
+  const el=document.getElementById('persistInfo');
+  let ok=false;
+  try{if(navigator.storage&&navigator.storage.persisted){ok=await navigator.storage.persisted();if(!ok&&navigator.storage.persist)ok=await navigator.storage.persist()}}catch(_){}
+  let last=0;try{last=Number(localStorage.getItem((typeof OTONOHA_NS==='string'?OTONOHA_NS:'')+'otonoha-last-export'))||0}catch(_){}
+  const days=last?Math.floor((Date.now()-last)/864e5):-1;
+  if(el)el.textContent=(ok?'このブラウザに、このサイトの保存を消さないよう頼んであります（ブラウザの「閲覧データの削除」で消したときは消えます）。':'このブラウザは、このサイトの保存を「消さない」扱いにしていません。空き容量が少ないときなどに消えることがあるので、ときどき .live を書き出してください。')+
+    (days<0?'まだこのブラウザから .live を書き出していません。':'前に書き出したのは '+(days===0?'今日':days+'日前')+'です。');
+  if(!ok&&days>=7)toast('前に .live を書き出してから'+days+'日たちました。「設定」の「設定ファイル」で控えを書き出せます',8000);
+  return ok
+}
 (async()=>{
   try{
     db=await openDB();
@@ -7894,7 +7940,8 @@ for(const el of [$('#bgmNowMain'),$('#miniBgmName')]){
       stored=localStorage.getItem(KEY)
     }catch(_){}
     cfg=normalize(stored?JSON.parse(stored):null);
-    persist()
+    persist();
+    setTimeout(storageKeep,1500)
   }
  catch(err){
     console.warn('保存領域を使えないため一時保存で動作します',err);
@@ -8118,6 +8165,7 @@ window.addEventListener('storage',e=>{
     sinkId:'',
     aspect:'landscape',
     res3d:1080,
+    res2d:720,
     motionAmt:100,
     motionSing:100,
     motionSingSpeed:100,
@@ -8205,6 +8253,11 @@ window.addEventListener('storage',e=>{
   // 保存形式の版。1＝0.6.8まで（動画一覧を設定内に保持）、2＝動画の目録を設定から分離。
   const STATE_FMT=2;
   let stateRawBackup=null,stateRawFmt=0,stateLoadBroken='';
+  // 映像の向きの組：3D のページは、立ち絵のページ（全部入り・obs.html・rec.html）とは別の向きを持つ。
+  // 前は同じ向きを分け合っていて、3D のページで縦（SNS 向け）にすると、立ち絵のページまで縦になり、マスコットの大きさが換算し直されていた
+  const ASP_GROUP=OTONOHA_TARGET==='3d'?'3d':'2d',ASP_PREF_LS='otonoha-aspect-'+ASP_GROUP;
+  function aspPrefGet(){try{const v=localStorage.getItem(ASP_PREF_LS);return ['landscape','portrait','x34'].includes(v)?v:''}catch(_){return ''}}
+  function aspPrefSet(v){try{localStorage.setItem(ASP_PREF_LS,v)}catch(_){}}
   function migrateState(s){
     if(!s||typeof s!=='object'||Array.isArray(s))return s;
     const f=Number(s.fmt)||1;
@@ -8236,6 +8289,8 @@ window.addEventListener('storage',e=>{
     clearTimeout(saveTm);saveTm=0;saveFirst=0;
     if(stateLoadBroken){saveSt='failed';saveBadge?.();return false}
     try{
+      // 0.13.9：どのページの組（3D のページか、立ち絵のページか）が書いたか。向きは組ごとに持つ（90-startup.js の adoptSaved）
+      state.aspGroup=ASP_GROUP;
       const json=JSON.stringify(state);
       localStorage.setItem(KEY_S,json);
       saveSt='saved';
@@ -8302,6 +8357,7 @@ function sanitize(v){
     if(typeof v.sinkId==='string')out.sinkId=v.sinkId.slice(0,300);
     if(['landscape','portrait','x34'].includes(v.aspect))out.aspect=v.aspect;
     if(v.res3d===720||v.res3d===1080)out.res3d=v.res3d;
+    if(v.res2d===720||v.res2d===1080)out.res2d=v.res2d;
     for(const k of ['motionAmt','motionSing','motionSingSpeed','motionHop','motionShake','motionWander','motionIya','motionHopSpeed','motionShakeSpeed','motionWanderSpeed','motionIyaSpeed']){
       const n=Number(v[k]);
       if(Number.isFinite(n))out[k]=Math.max(CHAR_RANGES[k][0],Math.min(CHAR_RANGES[k][1],n))
@@ -14469,7 +14525,7 @@ const TELOP_ANIM={band:'帯で出す（テロップ）',pop:'中央にどん',sc
     const now=performance.now(),anim=TELOP_ANIM[st.anim]?st.anim:'band';
     // 帯・中央は、同じ出し方の前のものと入れ替える（重ならないように）
     if(anim==='band'||anim==='pop')telops=telops.filter(t=>t.anim!==anim);
-    const n=Math.max(1,Math.min(16,st.n||8)),cnt=anim==='scatter'?(lightEff()?Math.ceil(n/2):n):1;
+    const n=Math.max(1,Math.min(16,st.n||8)),cnt=anim==='scatter'?(fxEff()?Math.ceil(n/2):n):1;
     const parts=[];
     // 散らす：画面を升目に分けて、重ならない升に1つずつ（升の中で少しずらす）
     const cols=W>H?4:2,rows=W>H?4:8,cells=[];
@@ -14734,7 +14790,7 @@ const MANPU={sweat:{name:'汗',img:'deco-sweat'},spark:{name:'きらめき（笑
   // 漫符の量：少なめ（2〜3コ）／ふつう／多め（とても焦る様子）
   const MANPU_AMT={few:{sweat:3,spark:3,heart:2},mid:{sweat:5,spark:5,heart:3},many:{sweat:8,spark:7,heart:5}};
   function manpuEmit(id,now){
-    const mc=mpCfg(id),amt=MANPU_AMT[mc.a]||MANPU_AMT.mid,n=Math.max(1,Math.round(amt[id]*(lightEff()?.6:1)));
+    const mc=mpCfg(id),amt=MANPU_AMT[mc.a]||MANPU_AMT.mid,n=Math.max(1,Math.round(amt[id]*(fxEff()?.6:1)));
     if(id==='sweat'){
       // 汗：頭のまわり（顔の外）に、上半分の弧に沿って並べる。しずくの先はキャラクター（頭の中心）へ向ける。ぴ・ぴ・ぴと順に出る
       const few=mc.a==='few';
@@ -14822,7 +14878,7 @@ const MANPU={sweat:{name:'汗',img:'deco-sweat'},spark:{name:'きらめき（笑
   function decoBusy(){return !!decoReady&&(decos.length>0||manpuOn.size>0)}
   function decoClear(){decos=[];if(typeof renderTelopNow==='function')renderTelopNow()}
   function decoSpawn(kind){
-    const rc=rcCfg(kind),now=performance.now(),k=Math.min(W,H)/720,n=Math.min(rc.n,lightEff()?5:12),rs=rc.s/100;
+    const rc=rcCfg(kind),now=performance.now(),k=Math.min(W,H)/720,n=Math.min(rc.n,fxEff()?5:12),rs=rc.s/100;
     for(let i=0;i<n;i++){
       if(kind==='grass'){
         // 秒数：画面の端から端まで跳ねていくのにかかる時間（1つずつ少しずつ違う）
@@ -15868,7 +15924,7 @@ let W=1280,
     if(fx==='none')return;
     if(fx==='autumn'||fx==='winter')autumnNeed();
     const S=fxSet(),
-      N=lightEff()?Math.min(S.count,40):S.count;
+      N=fxEff()?Math.min(S.count,40):S.count;
     const t=now/1000,
       u=H/720,
       m=70*u,
@@ -15932,7 +15988,7 @@ let W=1280,
     const fx=curEffect();
     if(fx==='none')return;
     const S=fxSet(),
-      N=lightEff()?Math.min(S.count,40):S.count;
+      N=fxEff()?Math.min(S.count,40):S.count;
     const t=now/1000,
       geo=avatarGeom(),
       faceR=Math.max(.6,Math.min(1.6,geo.h/612)),
@@ -16106,7 +16162,8 @@ function applyAspect(){
     const a=state.aspect;
     // 0.13.7：3d.html は映像そのものを 1920×1080（縦は 1080×1920）で作れる（state.res3d。はじめは 1080）。
     // 文字・飾り・マスコットは画面の大きさに合わせて描くので、並び方は変わらない
-    const R=OTONOHA_TARGET==='3d'&&state.res3d!==720?1.5:1;
+    // 0.13.9：立ち絵（2D）のページも選べる（state.res2d。はじめは 720。1080 にすると、配信ソフトで広げずに済むぶん、絵がくっきりする）
+    const R=(OTONOHA_TARGET==='3d'?state.res3d!==720:state.res2d===1080)?1.5:1;
     W=Math.round((a==='portrait'?720:a==='x34'?960:1280)*R);
     H=Math.round((a==='landscape'?720:1280)*R);
     if(canvas.width!==W||canvas.height!==H){
@@ -16134,6 +16191,7 @@ function applyAspect(){
     aspectStash(prev);
     state.aspect=next;
     aspectRestore(next,prev);
+    aspPrefSet(next);
     save();
     applyAspect();
     renderValues();
@@ -16791,17 +16849,21 @@ let frameToken=0,
   // ---- 0.13.6：重くなったら、自動で軽くする（state.autoPerf。はじめから入）
   // 段階（perfLv）は保存しない。設定の値はそのままにして、上から「上限」をかけるだけ（軽くなれば、少しずつ元へ戻す）。
   // 重さは、1コマを描くのにかかった時間と、実際に描けているコマ数で見る。収録中は、なめらかさ（fps）だけは変えない
-  const PERF_2D=[{},{light:true},{light:true,fps:15},{light:true,fps:10}],
-    PERF_3D=[{},{aa:false,face:15},{aa:false,face:10,spring:false},{aa:false,face:10,spring:false,outline:false},{aa:false,face:10,spring:false,outline:false,light:true,fps:15},{aa:false,face:10,spring:false,outline:false,light:true,fps:10}];
+  // 0.13.9：自動では、絵の細かさ（縮めるときのなめらかさ）と、1秒あたりのコマ数（立ち絵の画面）は下げない。
+  // 立ち絵の画面で下げるのは、降らせるもの・漫符・紙吹雪などの数だけ（fx）。前は軽量モード・15／10fps まで下げていて、立ち絵が粗く、降るものがカクついて見えた
+  const PERF_2D=[{},{fx:true}],
+    PERF_3D=[{},{aa:false,face:15},{aa:false,face:10,spring:false},{aa:false,face:10,spring:false,outline:false},{aa:false,face:10,spring:false,outline:false,fx:true,fps:15},{aa:false,face:10,spring:false,outline:false,fx:true,fps:10}];
   // 0.13.7：3D の細かさ（解像度）は、自動では下げない（作者の判断：解像度が低いと使えない）
   let perfLv=0;
   const perfSteps=()=>OTONOHA_TARGET==='3d'?PERF_3D:PERF_2D,perfCap=()=>perfSteps()[perfLv]||{};
   function fpsEff(){const f=state.fps||30,c=perfCap().fps;return c&&!studioCapturing&&!captureStarting?Math.min(f,c):f}
-  function lightEff(){return !!state.light||!!perfCap().light}
+  function lightEff(){return !!state.light}
+  // 数を減らす（降らせるもの・漫符など）：軽量モードか、自動で軽くしているとき
+  function fxEff(){return !!state.light||!!perfCap().fx}
   function perfDesc(lv){
     const c=perfSteps()[lv]||{},p=[];
     if(c.aa===false)p.push('ふちのギザギザ対策を止める');if(c.face)p.push('顔の読み取り 1秒に'+c.face+'回まで');
-    if(c.outline===false)p.push('輪郭線を描かない');if(c.spring===false)p.push('髪・服の揺れを止める');if(c.light)p.push('軽量モード');if(c.fps)p.push(c.fps+'fps');
+    if(c.outline===false)p.push('輪郭線を描かない');if(c.spring===false)p.push('髪・服の揺れを止める');if(c.fx)p.push('降らせるもの・漫符などの数を減らす');if(c.fps)p.push(c.fps+'fps');
     return p.join('・')
   }
   function perfSet(lv,down){
@@ -18123,6 +18185,7 @@ const FXK=['count','speed','fxSize','fxOpacity','imageMotion'],
   function applyPerf(){
     document.body.toggleAttribute('data-light',lightEff());
     window.__otoLight=lightEff();
+    {const r=E('studioRes');if(r)r.value=String(state.res2d===1080?1080:720)}
     {const a=E('studioAutoPerf');if(a)a.checked=state.autoPerf!==false;const i=E('perfAutoInfo');if(i)i.textContent=perfLv?'いま自動で軽くしています（'+perfDesc(perfLv)+'）。軽くなれば、少しずつ元に戻します。':state.autoPerf===false?'':'いまは設定どおりに動いています。'}
     E('studioFps').value=String(state.fps||30);
     E('studioLight').checked=!!state.light;
@@ -18139,6 +18202,10 @@ const FXK=['count','speed','fxSize','fxOpacity','imageMotion'],
     if(mediaRecorder&&mediaRecorder.state==='recording')toast('収録中の動画には、次の収録から反映されます',4000)
   };
 
+  E('studioRes').onchange=e=>{
+    if(mediaRecorder&&mediaRecorder.state!=='inactive'){toast('収録中は映像の大きさを変えられません',4000);e.target.value=String(state.res2d===1080?1080:720);return}
+    state.res2d=e.target.value==='1080'?1080:720;applyAspect();save()
+  };
   E('studioAutoPerf').onchange=e=>{
     state.autoPerf=e.target.checked;
     if(!state.autoPerf&&perfLv)perfSet(0,false);else applyPerf();
@@ -19000,6 +19067,8 @@ applyPerf();
     ensureProfiles();
     await loadAllChars();
     activateChar(state.charId,true);
+    // このページの組が前に使っていた向きに戻す（別の組のページが最後に保存していたとき）
+    {const pref=aspPrefGet();if(!pref)aspPrefSet(state.aspect);else if(pref!==state.aspect&&!(OTONOHA_TARGET==='obs'&&pref==='x34')){const from=state.aspect;aspectStash(from);state.aspect=pref;aspectRestore(pref,from);applyAspect();renderValues();renderMascotUI()}}
     syncBgmProfiles(true);
     renderStoredVideos();
     renderMascotUI();
@@ -19024,6 +19093,8 @@ applyPerf();
     stateAdopting=true;
     try{
       state=clean;
+      // 別の組のページ（3D のページ⇔立ち絵のページ）が書いた設定なら、こちらの向きのまま取り込む（向きを変えたときと同じ控え・換算で戻す）
+      if(saved.aspGroup&&saved.aspGroup!==ASP_GROUP&&state.aspect!==oldAsp){const from=state.aspect;aspectStash(from);state.aspect=oldAsp;aspectRestore(oldAsp,from)}
       if(state.aspect!==oldAsp)applyAspect();
       applyPerf();
       setMotion(state.motion);

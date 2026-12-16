@@ -140,6 +140,7 @@
   function applyPerf(){
     document.body.toggleAttribute('data-light',lightEff());
     window.__otoLight=lightEff();
+    {const r=E('studioRes');if(r)r.value=String(state.res2d===1080?1080:720)}
     {const a=E('studioAutoPerf');if(a)a.checked=state.autoPerf!==false;const i=E('perfAutoInfo');if(i)i.textContent=perfLv?'いま自動で軽くしています（'+perfDesc(perfLv)+'）。軽くなれば、少しずつ元に戻します。':state.autoPerf===false?'':'いまは設定どおりに動いています。'}
     E('studioFps').value=String(state.fps||30);
     E('studioLight').checked=!!state.light;
@@ -156,6 +157,10 @@
     if(mediaRecorder&&mediaRecorder.state==='recording')toast('収録中の動画には、次の収録から反映されます',4000)
   };
 
+  E('studioRes').onchange=e=>{
+    if(mediaRecorder&&mediaRecorder.state!=='inactive'){toast('収録中は映像の大きさを変えられません',4000);e.target.value=String(state.res2d===1080?1080:720);return}
+    state.res2d=e.target.value==='1080'?1080:720;applyAspect();save()
+  };
   E('studioAutoPerf').onchange=e=>{
     state.autoPerf=e.target.checked;
     if(!state.autoPerf&&perfLv)perfSet(0,false);else applyPerf();
