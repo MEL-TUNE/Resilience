@@ -6,7 +6,7 @@
      頭の向きは顔の変換行列から、まばたき・口・目線は blendshape（ARKit と同じ52の名前）から。
    - 画像は反転しない。「鏡のように動かす」は、読み取った動きの値（左右の向き・傾き・左右の目）だけを入れ替える。
    - VRM 0.x は向きが逆なので、three-vrm の rotateVRM0 で回し、骨の回転の x と z の符号を反対にする（three-vrm-animation と同じ扱い）。
-   - VRM の実体は IndexedDB の assets の 'vrm:<id>'。設定は localStorage の VRM_LS（0.12.1。点検は 01-sanitize.js の vrmClean）。.live には入れない。
+   - VRM の実体は IndexedDB の assets の 'vrm:<id>'。設定は localStorage の VRM_LS（0.12.1。点検は 01-sanitize.js の vrmClean）。0.13.10 から .live に入れる（10-files.js の kind 'vrm' と head.vrm）。
    - 3d.html は VRM とマスコットだけ（0.12.1）。いつもの立ち絵（PNG）は出さず、PNG の設定・表情・動きのボタンは隠す（data-not="3d"）。 */
 
   const VRM_MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35',
@@ -35,6 +35,13 @@
     const w=()=>{try{localStorage.setItem(VRM_LS,JSON.stringify(vrmCfg()))}catch(_){toast('3D の設定を保存できませんでした（ブラウザの保存の空きが足りないのかもしれません）',5000)}};
     if(now)w();else vrmSaveTm=setTimeout(w,300)
   }
+  // 0.13.10：.live の読み込みなどで、別のタブが 3D の設定を書き換えたら、こちらの古い写しを捨てる（古い写しで上書きしないため）
+  window.addEventListener('storage',e=>{
+    if(e.key!==VRM_LS||e.storageArea!==localStorage)return;
+    clearTimeout(vrmSaveTm);vrmC=null;
+    if(OTONOHA_TARGET==='3d')toast('3D の設定が別のタブで書き換えられました（.live の読み込みなど）。ページを開き直すと、モデルと動きも入れ替わります',8000)
+  });
+  window.__otonohaVrmForget=()=>{clearTimeout(vrmSaveTm);vrmC=null};
   function vrmModel(id){return vrmCfg().models.find(x=>x.id===id)||null}
   // 3d.html は VRM とマスコットだけ（0.12.1）。いつもの立ち絵（PNG）には戻さない
   function vrmWanted(){const c=vrmCfg();return OTONOHA_TARGET==='3d'&&vrmModel(c.sel)?c.sel:''}
