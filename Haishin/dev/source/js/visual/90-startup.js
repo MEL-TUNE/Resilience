@@ -40,6 +40,8 @@
     ensureProfiles();
     await loadAllChars();
     activateChar(state.charId,true);
+    // このページの組が前に使っていた向きに戻す（別の組のページが最後に保存していたとき）
+    {const pref=aspPrefGet();if(!pref)aspPrefSet(state.aspect);else if(pref!==state.aspect&&!(OTONOHA_TARGET==='obs'&&pref==='x34')){const from=state.aspect;aspectStash(from);state.aspect=pref;aspectRestore(pref,from);applyAspect();renderValues();renderMascotUI()}}
     syncBgmProfiles(true);
     renderStoredVideos();
     renderMascotUI();
@@ -64,6 +66,8 @@
     stateAdopting=true;
     try{
       state=clean;
+      // 別の組のページ（3D のページ⇔立ち絵のページ）が書いた設定なら、こちらの向きのまま取り込む（向きを変えたときと同じ控え・換算で戻す）
+      if(saved.aspGroup&&saved.aspGroup!==ASP_GROUP&&state.aspect!==oldAsp){const from=state.aspect;aspectStash(from);state.aspect=oldAsp;aspectRestore(oldAsp,from)}
       if(state.aspect!==oldAsp)applyAspect();
       applyPerf();
       setMotion(state.motion);

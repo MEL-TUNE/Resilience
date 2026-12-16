@@ -180,17 +180,21 @@
   // ---- 0.13.6：重くなったら、自動で軽くする（state.autoPerf。はじめから入）
   // 段階（perfLv）は保存しない。設定の値はそのままにして、上から「上限」をかけるだけ（軽くなれば、少しずつ元へ戻す）。
   // 重さは、1コマを描くのにかかった時間と、実際に描けているコマ数で見る。収録中は、なめらかさ（fps）だけは変えない
-  const PERF_2D=[{},{light:true},{light:true,fps:15},{light:true,fps:10}],
-    PERF_3D=[{},{aa:false,face:15},{aa:false,face:10,spring:false},{aa:false,face:10,spring:false,outline:false},{aa:false,face:10,spring:false,outline:false,light:true,fps:15},{aa:false,face:10,spring:false,outline:false,light:true,fps:10}];
+  // 0.13.9：自動では、絵の細かさ（縮めるときのなめらかさ）と、1秒あたりのコマ数（立ち絵の画面）は下げない。
+  // 立ち絵の画面で下げるのは、降らせるもの・漫符・紙吹雪などの数だけ（fx）。前は軽量モード・15／10fps まで下げていて、立ち絵が粗く、降るものがカクついて見えた
+  const PERF_2D=[{},{fx:true}],
+    PERF_3D=[{},{aa:false,face:15},{aa:false,face:10,spring:false},{aa:false,face:10,spring:false,outline:false},{aa:false,face:10,spring:false,outline:false,fx:true,fps:15},{aa:false,face:10,spring:false,outline:false,fx:true,fps:10}];
   // 0.13.7：3D の細かさ（解像度）は、自動では下げない（作者の判断：解像度が低いと使えない）
   let perfLv=0;
   const perfSteps=()=>OTONOHA_TARGET==='3d'?PERF_3D:PERF_2D,perfCap=()=>perfSteps()[perfLv]||{};
   function fpsEff(){const f=state.fps||30,c=perfCap().fps;return c&&!studioCapturing&&!captureStarting?Math.min(f,c):f}
-  function lightEff(){return !!state.light||!!perfCap().light}
+  function lightEff(){return !!state.light}
+  // 数を減らす（降らせるもの・漫符など）：軽量モードか、自動で軽くしているとき
+  function fxEff(){return !!state.light||!!perfCap().fx}
   function perfDesc(lv){
     const c=perfSteps()[lv]||{},p=[];
     if(c.aa===false)p.push('ふちのギザギザ対策を止める');if(c.face)p.push('顔の読み取り 1秒に'+c.face+'回まで');
-    if(c.outline===false)p.push('輪郭線を描かない');if(c.spring===false)p.push('髪・服の揺れを止める');if(c.light)p.push('軽量モード');if(c.fps)p.push(c.fps+'fps');
+    if(c.outline===false)p.push('輪郭線を描かない');if(c.spring===false)p.push('髪・服の揺れを止める');if(c.fx)p.push('降らせるもの・漫符などの数を減らす');if(c.fps)p.push(c.fps+'fps');
     return p.join('・')
   }
   function perfSet(lv,down){

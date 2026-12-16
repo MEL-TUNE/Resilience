@@ -88,6 +88,19 @@ for(const el of [$('#bgmNowMain'),$('#miniBgmName')]){
   }
 }
 
+// 0.13.9：このサイトの保存を、ブラウザが空き容量の都合などで消さないように頼む（persist）。
+// 頼めたか・前の書き出しからの日数を、設定の「設定ファイル」に出す
+async function storageKeep(){
+  const el=document.getElementById('persistInfo');
+  let ok=false;
+  try{if(navigator.storage&&navigator.storage.persisted){ok=await navigator.storage.persisted();if(!ok&&navigator.storage.persist)ok=await navigator.storage.persist()}}catch(_){}
+  let last=0;try{last=Number(localStorage.getItem((typeof OTONOHA_NS==='string'?OTONOHA_NS:'')+'otonoha-last-export'))||0}catch(_){}
+  const days=last?Math.floor((Date.now()-last)/864e5):-1;
+  if(el)el.textContent=(ok?'このブラウザに、このサイトの保存を消さないよう頼んであります（ブラウザの「閲覧データの削除」で消したときは消えます）。':'このブラウザは、このサイトの保存を「消さない」扱いにしていません。空き容量が少ないときなどに消えることがあるので、ときどき .live を書き出してください。')+
+    (days<0?'まだこのブラウザから .live を書き出していません。':'前に書き出したのは '+(days===0?'今日':days+'日前')+'です。');
+  if(!ok&&days>=7)toast('前に .live を書き出してから'+days+'日たちました。「設定」の「設定ファイル」で控えを書き出せます',8000);
+  return ok
+}
 (async()=>{
   try{
     db=await openDB();
@@ -96,7 +109,8 @@ for(const el of [$('#bgmNowMain'),$('#miniBgmName')]){
       stored=localStorage.getItem(KEY)
     }catch(_){}
     cfg=normalize(stored?JSON.parse(stored):null);
-    persist()
+    persist();
+    setTimeout(storageKeep,1500)
   }
  catch(err){
     console.warn('保存領域を使えないため一時保存で動作します',err);

@@ -36,6 +36,30 @@ function packBlob(magic,head,blobs){
   return new Blob([magic,len,h,...blobs],{type:'application/octet-stream'})
 }
 
+// 0.13.9：このブラウザだけに置いている設定（歌枠管理シートのつなぎ先・YouTube や AI の鍵・3D の設定・本番の画面の開き具合など）。
+// 「このブラウザだけの設定も入れる」のときに .live へ入れ、読み込むときに戻す。音量も、ファイルの値に戻す
+const LIVE_LOCAL_RE=/^(otonoha|haishin-|meltune-)/,LIVE_LOCAL_SKIP=/sheet-cache|kara-offered/;
+function liveLocalOn(){const c=document.getElementById('liveLocal');return !c||c.checked}
+function liveLocalCollect(){
+  const out={};let size=0;
+  try{for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(!k||!LIVE_LOCAL_RE.test(k)||LIVE_LOCAL_SKIP.test(k)||k===KEY||/visual-studio-v1$/.test(k)||k===LOOK_KEY)continue;
+    const v=localStorage.getItem(k);if(v==null)continue;
+    size+=k.length+v.length;if(size>2e6)break;
+    out[k]=v
+  }}catch(_){}
+  return out
+}
+function liveLocalRestore(o){
+  let n=0;if(!o||typeof o!=='object')return 0;
+  for(const [k,v] of Object.entries(o)){
+    if(typeof k!=='string'||typeof v!=='string'||!LIVE_LOCAL_RE.test(k)||LIVE_LOCAL_SKIP.test(k)||k===KEY||/visual-studio-v1$/.test(k)||k===LOOK_KEY||v.length>1e6)continue;
+    try{localStorage.setItem(k,v);n++}catch(_){}
+  }
+  return n
+}
+
 async function exportLive(){
   const st=window.__otonohaStudio;
   if(!st){toast('映像側の準備中です。少し待ってからお試しください');return}
@@ -60,7 +84,10 @@ async function exportLive(){
       assets.push({key:'app-'+a.id,kind:'studio',offset:off,size:bb.size,type:'text/html'});
       blobs.push(bb);off+=bb.size;apps++
     }
-    download(packBlob(LIVE_MAGIC,{format:LIVE_FORMAT,version:1,app:look.title,created:new Date().toISOString(),config:conf,look:lookForExport(),studio:studio.state,assets},blobs),packFileName());
+    const local=liveLocalOn()?liveLocalCollect():null;
+    download(packBlob(LIVE_MAGIC,{format:LIVE_FORMAT,version:1,app:look.title,created:new Date().toISOString(),config:conf,look:lookForExport(),studio:studio.state,assets,...(local?{local}:{})},blobs),packFileName());
+    try{localStorage.setItem((typeof OTONOHA_NS==='string'?OTONOHA_NS:'')+'otonoha-last-export',String(Date.now()))}catch(_){}
+    if(typeof storageKeep==='function')storageKeep();
     toast(`すべての設定を書き出しました（.live・音源${assets.filter(a=>a.kind==='audio').length}件・画像${images}枚・アプリ${apps}件・${(off/1048576).toFixed(1)}MB）`,5000);
   }catch(e){
     console.error(e);
@@ -129,8 +156,11 @@ async function applyImported(incoming,stored,coverBlob,progCovers={}){
   stopAll();
   cfg=nextConfig;
   if(!incoming.rec)cfg.rec=keepRec;
-  Object.assign(cfg,{master:keepVol.master,seDb:keepVol.seDb,bgmDb:keepVol.bgmDb,voDb:keepVol.voDb,envDb:keepVol.envDb});
-  cfg.rec.micVolume=keepVol.micVolume;
+  // 「このブラウザだけの設定も入れる・戻す」が入っていれば、音量もファイルの値にする（同じ端末で戻すとき）。切っていれば、この端末の音量のまま（別の端末へ移すとき）
+  if(!liveLocalOn()){
+    Object.assign(cfg,{master:keepVol.master,seDb:keepVol.seDb,bgmDb:keepVol.bgmDb,voDb:keepVol.voDb,envDb:keepVol.envDb});
+    cfg.rec.micVolume=keepVol.micVolume
+  }
   emojiTab=0;
   textTab=0;
   bgmTab=0;
@@ -152,7 +182,7 @@ async function applyImported(incoming,stored,coverBlob,progCovers={}){
   for(const assetId of oldAssets)await deleteAsset(assetId);
   updateStorage();
 
-  toast(`設定を読み込みました（音源${stored}件${coverBlob?'・サムネイル画像':''}。音量はこの端末の設定のままです）`,5000);
+  toast(`設定を読み込みました（音源${stored}件${coverBlob?'・サムネイル画像':''}。${liveLocalOn()?'音量もファイルの値にしました':'音量はこの端末の設定のままです'}）`,5000);
 }
 
 $('#exportBtn').onclick=exportLive;
@@ -228,6 +258,7 @@ $('#importFile').onchange=async e=>{
       await applyImported(incoming,n,cover,progCovers);
       if(pack.head.look)lookCommit(lookSanitize(pack.head.look));
       await st.apply(pack.head.studio,studioBlobs);
+      if(liveLocalOn()&&pack.head.local){const n=liveLocalRestore(pack.head.local);if(n)setTimeout(()=>toast('このブラウザだけの設定（歌枠管理シートのつなぎ先・YouTube の鍵・3D の設定など）も戻しました。3D のページを開いている場合は、開き直すと反映されます',8000),5200)}
       return;
     }
     throw Object.assign(Error(''),{userMessage:'配信処オトノハの設定ファイル（.live）ではありません'});

@@ -32,6 +32,7 @@
     if(typeof v.sinkId==='string')out.sinkId=v.sinkId.slice(0,300);
     if(['landscape','portrait','x34'].includes(v.aspect))out.aspect=v.aspect;
     if(v.res3d===720||v.res3d===1080)out.res3d=v.res3d;
+    if(v.res2d===720||v.res2d===1080)out.res2d=v.res2d;
     for(const k of ['motionAmt','motionSing','motionSingSpeed','motionHop','motionShake','motionWander','motionIya','motionHopSpeed','motionShakeSpeed','motionWanderSpeed','motionIyaSpeed']){
       const n=Number(v[k]);
       if(Number.isFinite(n))out[k]=Math.max(CHAR_RANGES[k][0],Math.min(CHAR_RANGES[k][1],n))

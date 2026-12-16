@@ -95,6 +95,7 @@
     sinkId:'',
     aspect:'landscape',
     res3d:1080,
+    res2d:720,
     motionAmt:100,
     motionSing:100,
     motionSingSpeed:100,
@@ -182,6 +183,11 @@
   // 保存形式の版。1＝0.6.8まで（動画一覧を設定内に保持）、2＝動画の目録を設定から分離。
   const STATE_FMT=2;
   let stateRawBackup=null,stateRawFmt=0,stateLoadBroken='';
+  // 映像の向きの組：3D のページは、立ち絵のページ（全部入り・obs.html・rec.html）とは別の向きを持つ。
+  // 前は同じ向きを分け合っていて、3D のページで縦（SNS 向け）にすると、立ち絵のページまで縦になり、マスコットの大きさが換算し直されていた
+  const ASP_GROUP=OTONOHA_TARGET==='3d'?'3d':'2d',ASP_PREF_LS='otonoha-aspect-'+ASP_GROUP;
+  function aspPrefGet(){try{const v=localStorage.getItem(ASP_PREF_LS);return ['landscape','portrait','x34'].includes(v)?v:''}catch(_){return ''}}
+  function aspPrefSet(v){try{localStorage.setItem(ASP_PREF_LS,v)}catch(_){}}
   function migrateState(s){
     if(!s||typeof s!=='object'||Array.isArray(s))return s;
     const f=Number(s.fmt)||1;
@@ -213,6 +219,8 @@
     clearTimeout(saveTm);saveTm=0;saveFirst=0;
     if(stateLoadBroken){saveSt='failed';saveBadge?.();return false}
     try{
+      // 0.13.9：どのページの組（3D のページか、立ち絵のページか）が書いたか。向きは組ごとに持つ（90-startup.js の adoptSaved）
+      state.aspGroup=ASP_GROUP;
       const json=JSON.stringify(state);
       localStorage.setItem(KEY_S,json);
       saveSt='saved';
