@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.9 / データを守る・向きを分ける・自動の軽量化で絵を粗くしない</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.10 / .live に 3D のモデルと動きも入れる</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -732,7 +732,7 @@
   <div class="end-row"><button class="btn" id="exportBtn">すべてを書き出す（.live）</button><button class="btn" id="importBtn">設定を読み込む（.live）</button></div>
   <label class="note"><input type="checkbox" id="liveLocal" checked> このブラウザだけの設定も入れる・戻す（音量、歌枠管理シートのつなぎ先、YouTube や AI の鍵、3D の設定など。鍵やつなぎ先が入るので、このファイルは人に渡さないでください。別の端末へ移して、音量をその端末のままにしたいときは切ります）</label>
   <p class="note" id="persistInfo" aria-live="polite"></p>
-  <p class="note">.live：効果音・ボイス・BGM・環境音・動画用サムネイル・名前と着せ替えに、立ち絵・名義・降らせる画像・背景・台本・映像設定・歌枠ノートまで、すべてを1つのファイルにまとめます。録音したテイクと収録済みの動画は入りません。</p><p class="note save-state" id="saveState" data-s="saved">設定の保存：保存済み</p>
+  <p class="note">.live：効果音・ボイス・BGM・環境音・動画用サムネイル・名前と着せ替えに、立ち絵・名義・降らせる画像・背景・台本・映像設定・歌枠ノート・3D のモデルと動き（VRM・VRMA）まで、すべてを1つのファイルにまとめます。録音したテイクと収録済みの動画は入りません。</p><p class="note save-state" id="saveState" data-s="saved">設定の保存：保存済み</p>
  </section>
 
 

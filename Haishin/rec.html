@@ -1541,7 +1541,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.9 / データを守る・向きを分ける・自動の軽量化で絵を粗くしない</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.10 / .live に 3D のモデルと動きも入れる</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -2261,7 +2261,7 @@ lookPaint(look);
   <div class="end-row"><button class="btn" id="exportBtn">すべてを書き出す（.live）</button><button class="btn" id="importBtn">設定を読み込む（.live）</button></div>
   <label class="note"><input type="checkbox" id="liveLocal" checked> このブラウザだけの設定も入れる・戻す（音量、歌枠管理シートのつなぎ先、YouTube や AI の鍵、3D の設定など。鍵やつなぎ先が入るので、このファイルは人に渡さないでください。別の端末へ移して、音量をその端末のままにしたいときは切ります）</label>
   <p class="note" id="persistInfo" aria-live="polite"></p>
-  <p class="note">.live：効果音・ボイス・BGM・環境音・動画用サムネイル・名前と着せ替えに、立ち絵・名義・降らせる画像・背景・台本・映像設定・歌枠ノートまで、すべてを1つのファイルにまとめます。録音したテイクと収録済みの動画は入りません。</p><p class="note save-state" id="saveState" data-s="saved">設定の保存：保存済み</p>
+  <p class="note">.live：効果音・ボイス・BGM・環境音・動画用サムネイル・名前と着せ替えに、立ち絵・名義・降らせる画像・背景・台本・映像設定・歌枠ノート・3D のモデルと動き（VRM・VRMA）まで、すべてを1つのファイルにまとめます。録音したテイクと収録済みの動画は入りません。</p><p class="note save-state" id="saveState" data-s="saved">設定の保存：保存済み</p>
  </section>
 
 
@@ -7417,6 +7417,11 @@ function liveLocalRestore(o){
   return n
 }
 
+// 3D（3d.html）の設定と実体。設定は localStorage の 'otonoha-vrm-v1'（31-vrm.js の VRM_LS）、実体は IndexedDB の 'vrm:<id>'・'vrma:<id>'
+const LIVE_VRM_LS='otonoha-vrm-v1',LIVE_VRM_KEY=/^vrma?:[a-z0-9]{1,16}$/;
+function liveVrmRaw(){try{const r=localStorage.getItem(LIVE_VRM_LS);if(!r)return '';const o=JSON.parse(r);return o&&typeof o==='object'&&!Array.isArray(o)?r:''}catch(_){return ''}}
+function liveVrmIds(raw){try{const o=JSON.parse(raw||'null')||{};return [...(o.models||[]).map(m=>m&&m.id&&'vrm:'+m.id),...(o.motions||[]).map(m=>m&&m.id&&'vrma:'+m.id)].filter(k=>k&&LIVE_VRM_KEY.test(k))}catch(_){return []}}
+
 async function exportLive(){
   const st=window.__otonohaStudio;
   if(!st){toast('映像側の準備中です。少し待ってからお試しください');return}
@@ -7441,11 +7446,24 @@ async function exportLive(){
       assets.push({key:'app-'+a.id,kind:'studio',offset:off,size:bb.size,type:'text/html'});
       blobs.push(bb);off+=bb.size;apps++
     }
+    // 0.13.10：3D のモデル（VRM）と動き（VRMA）の実体も入れる。どれを使うかの設定（VRM_LS）は head.vrm に入れる
+    // （「このブラウザだけの設定」を切っていても入れる。モデルと設定は一組なので）
+    let vrms=0;const vrmRaw=liveVrmRaw();
+    if(vrmRaw){
+      let vc=null;try{vc=JSON.parse(vrmRaw)}catch(_){}
+      const ids=[...((vc&&vc.models)||[]).map(m=>m&&m.id&&'vrm:'+m.id),...((vc&&vc.motions)||[]).map(m=>m&&m.id&&'vrma:'+m.id)].filter(k=>k&&LIVE_VRM_KEY.test(k));
+      for(const k of new Set(ids)){
+        const b=await getAsset(k);if(!b)continue;
+        const bb=b instanceof Blob?b:new Blob([b]);
+        assets.push({key:k,kind:'vrm',offset:off,size:bb.size,type:'model/gltf-binary'});
+        blobs.push(bb);off+=bb.size;vrms++
+      }
+    }
     const local=liveLocalOn()?liveLocalCollect():null;
-    download(packBlob(LIVE_MAGIC,{format:LIVE_FORMAT,version:1,app:look.title,created:new Date().toISOString(),config:conf,look:lookForExport(),studio:studio.state,assets,...(local?{local}:{})},blobs),packFileName());
+    download(packBlob(LIVE_MAGIC,{format:LIVE_FORMAT,version:1,app:look.title,created:new Date().toISOString(),config:conf,look:lookForExport(),studio:studio.state,assets,...(vrmRaw?{vrm:vrmRaw}:{}),...(local?{local}:{})},blobs),packFileName());
     try{localStorage.setItem((typeof OTONOHA_NS==='string'?OTONOHA_NS:'')+'otonoha-last-export',String(Date.now()))}catch(_){}
     if(typeof storageKeep==='function')storageKeep();
-    toast(`すべての設定を書き出しました（.live・音源${assets.filter(a=>a.kind==='audio').length}件・画像${images}枚・アプリ${apps}件・${(off/1048576).toFixed(1)}MB）`,5000);
+    toast(`すべての設定を書き出しました（.live・音源${assets.filter(a=>a.kind==='audio').length}件・画像${images}枚・アプリ${apps}件${vrms?'・3D のモデルと動き'+vrms+'件':''}・${(off/1048576).toFixed(1)}MB）`,5000);
   }catch(e){
     console.error(e);
     toast('書き出しに失敗しました（'+errText(e)+'）',6000)
@@ -7480,9 +7498,10 @@ async function readPackHeader(file){
   let end=0;
 
   for(const a of head.assets){
-    if(!a||typeof a.key!=='string'||!['audio','image','cover','studio'].includes(a.kind)||!Number.isSafeInteger(a.offset)||!Number.isSafeInteger(a.size)||a.offset<end||a.size<0||a.offset+a.size>file.size-12-len)throw Error('設定ファイルの音源・画像の範囲が壊れています');
+    if(!a||typeof a.key!=='string'||!['audio','image','cover','studio','vrm'].includes(a.kind)||!Number.isSafeInteger(a.offset)||!Number.isSafeInteger(a.size)||a.offset<end||a.size<0||a.offset+a.size>file.size-12-len)throw Error('設定ファイルの音源・画像の範囲が壊れています');
 
-    const key=(a.kind==='cover'?'cover:':a.kind==='studio'?'studio:':'asset:')+a.key;
+    if(a.kind==='vrm'&&(!LIVE_VRM_KEY.test(a.key)||a.size>300*1024*1024))throw Error('設定ファイルの 3D のデータが正しくありません');
+    const key=(a.kind==='cover'?'cover:':a.kind==='studio'?'studio:':a.kind==='vrm'?'vrm:':'asset:')+a.key;
     if(seen.has(key))throw Error('設定ファイルの音源・画像キーが重複しています');
     seen.add(key);
     end=a.offset+a.size;
@@ -7573,7 +7592,7 @@ $('#importFile').onchange=async e=>{
         }
         await st.validate(studioBlobs)
       }
-      if(!await askConfirm('現在の効果音・BGM・立ち絵・名義・降らせる画像・背景・台本・映像設定・歌枠ノートを、読み込む内容ですべて置き換えますか？\n録音したテイクと収録済みの動画は残ります。','置き換える','すべての設定の読み込み（.live）')){
+      if(!await askConfirm('現在の効果音・BGM・立ち絵・名義・降らせる画像・背景・台本・映像設定・歌枠ノート（3D のモデルと動きが入っているファイルなら、それも）を、読み込む内容ですべて置き換えますか？\n録音したテイクと収録済みの動画は残ります。','置き換える','すべての設定の読み込み（.live）')){
         toast('読み込みを取り消しました');
         return
       }
@@ -7591,7 +7610,7 @@ $('#importFile').onchange=async e=>{
 
         if(blob.size!==a.size)throw Object.assign(Error(''),{userMessage:'ファイルが途中で切れています。書き出し直したファイルでお試しください'});
 
-        if(a.kind==='studio')continue;
+        if(a.kind==='studio'||a.kind==='vrm')continue;
         if(a.kind==='cover'){
           const cb=new Blob([await blob.arrayBuffer()],{type:a.type});
           if(a.key==='default')cover=cb;else progCovers[a.key]=cb;
@@ -7615,6 +7634,25 @@ $('#importFile').onchange=async e=>{
       await applyImported(incoming,n,cover,progCovers);
       if(pack.head.look)lookCommit(lookSanitize(pack.head.look));
       await st.apply(pack.head.studio,studioBlobs);
+      // 3D のモデル・動き（このファイルに入っているときだけ、いまのものと入れ替える。前の版の .live には入っていない）
+      if(typeof pack.head.vrm==='string'&&pack.head.vrm.length<2e6){
+        let ok=false;try{const o=JSON.parse(pack.head.vrm);ok=!!o&&typeof o==='object'&&!Array.isArray(o)}catch(_){}
+        if(ok){
+          let nv=0;
+          const keep=new Set();
+          for(const a of pack.head.assets)if(a.kind==='vrm'){
+            const blob=file.slice(pack.base+a.offset,pack.base+a.offset+a.size);
+            if(blob.size!==a.size)throw Object.assign(Error(''),{userMessage:'ファイルが途中で切れています。書き出し直したファイルでお試しください'});
+            await putAsset(a.key,new Blob([await blob.arrayBuffer()],{type:'model/gltf-binary'}));keep.add(a.key);nv++
+          }
+          for(const k of liveVrmIds(liveVrmRaw()))if(!keep.has(k))try{await deleteAsset(k)}catch(_){}
+          if(window.__otonohaVrmForget)window.__otonohaVrmForget();
+          try{localStorage.setItem(LIVE_VRM_LS,pack.head.vrm)}catch(_){}
+          // 3D のページで読み込んだときは、モデルを入れ替えるため開き直す
+          if(OTONOHA_TARGET==='3d'){toast('3D のモデルと動きを入れ替えるため、ページを開き直します',4000);setTimeout(()=>location.reload(),2500)}
+          if(nv)setTimeout(()=>toast('3D のモデルと動き（'+nv+'件）も読み込みました。3D のページを開いている場合は、開き直すと反映されます',8000),10400)
+        }
+      }
       if(liveLocalOn()&&pack.head.local){const n=liveLocalRestore(pack.head.local);if(n)setTimeout(()=>toast('このブラウザだけの設定（歌枠管理シートのつなぎ先・YouTube の鍵・3D の設定など）も戻しました。3D のページを開いている場合は、開き直すと反映されます',8000),5200)}
       return;
     }
