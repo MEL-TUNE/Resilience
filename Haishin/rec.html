@@ -1154,6 +1154,8 @@ html[data-target="3d"] #settingsPreview.vrm-pv-drag{cursor:grab;touch-action:non
 .vrm-mix-grid label{font-size:.85em}
 .sb-man-num input{width:7em}
 .celeb-thumb{width:36px;height:36px;object-fit:contain;border-radius:4px;background:var(--d-p-60)}
+.set-sync.set-ask{border-color:var(--accent);border-width:2px}
+.set-sync button:disabled{opacity:.6}
 
 </style>
 <style>
@@ -1541,7 +1543,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.11 / スマホで 3D の描画が止まり続ける件</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.12 / 今日のセトリをほかの端末とそろえる</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1582,7 +1584,7 @@ lookPaint(look);
 </nav>
 <div class="deck-panels" id="deckPanels">
 <section class="studio-card deck-panel" data-panel="kikaku" aria-label="企画">
-<details class="deck-set" id="deckSet" hidden><summary><span>🎤 セトリ</span><small id="deckSetCount"></small></summary><div class="deck-set-bar"><button type="button" id="deckSessBtn" class="sb-sess-btn">● 歌唱の記録を始める</button><button type="button" id="deckSetUndo" hidden>直前の記録を取り消す</button></div><p class="studio-mini deck-set-now" id="deckSetNow" aria-live="polite"></p><ol class="sb-list deck-setlist" id="deckSongList"></ol><p class="studio-mini">並べ替え・追加・外すのは「🛠 準備」の「🎤 歌枠ノート」でできます。</p></details>
+<details class="deck-set" id="deckSet" hidden><summary><span>🎤 セトリ</span><small id="deckSetCount"></small></summary><div class="deck-set-bar"><button type="button" id="deckSessBtn" class="sb-sess-btn">● 歌唱の記録を始める</button><button type="button" id="deckSetUndo" hidden>直前の記録を取り消す</button></div><p class="studio-mini deck-set-now" id="deckSetNow" aria-live="polite"></p><div class="sheet-bar set-sync" id="deckSetSync" hidden></div><ol class="sb-list deck-setlist" id="deckSongList"></ol><p class="studio-mini">並べ替え・追加・外すのは「🛠 準備」の「🎤 歌枠ノート」でできます。</p></details>
 <section class="pon-bar" id="ponBar" aria-label="企画"><div class="pon-head"><strong>企画</strong><button type="button" class="pon-clear" id="ponClear">画面から消す</button></div>
 <p class="pon-now" title="いま配信画面に出ているもの" id="ponNow" aria-live="polite"></p>
 <div class="pon-sub"><button type="button" id="ponSlotRe" hidden>🎰 役柄だけ引き直す</button><button type="button" id="ponSlotRb" hidden>🎰 セリフだけ引き直す</button></div>
@@ -1815,6 +1817,7 @@ lookPaint(look);
 <div class="sheet-bar" id="sheetBar"></div>
 <nav class="sb-jump" id="sbJump" aria-label="歌枠ノートの場所"><button type="button" data-jump="sbH1">① セトリ <b id="sbJ1"></b></button><button type="button" data-jump="sbH2">② 本番</button><button type="button" data-jump="sbH3">③ 曲リスト <b id="sbJ3"></b></button><button type="button" data-jump="sbH4">④ 配信のあと</button><button type="button" data-jump="sbH5">⑤ シート</button></nav>
 <h3 class="kara-h" id="sbH1">① セトリ（今日歌う予定） <small id="songCount"></small></h3>
+<div class="sheet-bar set-sync" id="setSyncBar" hidden></div>
 <div class="studio-inline sb-dest"><label class="studio-field">配信先（使える音源の見分け）<select id="okeDest"><option value="">選ばない（すべての音源をそのまま出す）</option><option value="yt">YouTube</option><option value="iriam">IRIAM（収益化済み・JASRAC と NexTone に提携）</option><option value="l17">17LIVE（収益化済み・JASRAC だけに提携）</option></select></label></div>
 <p class="studio-mini" id="okeDestInfo" aria-live="polite"></p>
 <ol id="songList" class="studio-setlist sb-list"></ol><div class="sb-tools"><div class="sb-tool-group"><span class="sb-tool-h">配信の前に</span><div class="studio-row"><button id="songOpenAllBtn" type="button" title="セトリの曲の YouTube の音源を、1曲に1つずつ新しいタブで開きます">▶ セトリの音源をまとめて開く</button><button id="songSrcCopy" type="button" class="accent" title="セトリの曲で使う音源の動画URLと提供者（チャンネル）を、概要欄の「使用音源」と同じ書き方でコピーします。配信の前に、概要欄へ貼っておくときに">📋 使う音源とチャンネルをコピー</button><button id="songChanCopy" type="button" title="提供者（チャンネル）の名前と URL だけを、1行に1つ">チャンネルだけ</button><button id="songUrlCopy" type="button" title="音源の動画 URL だけを、1行に1つ">動画URLだけ</button></div></div><div class="sb-tool-group"><span class="sb-tool-h">セトリ</span><div class="studio-row"><button id="songCopy" type="button">セトリをコピー</button><button id="songClear" type="button">セトリを空にする</button></div></div></div>
@@ -1847,9 +1850,10 @@ lookPaint(look);
 <p class="studio-mini" id="sheetInfo" aria-live="polite"></p>
 <p class="studio-mini">URLと合言葉は、このブラウザの中だけに保存します（設定ファイルや書き出しには入りません）。URLと合言葉を知っている人は誰でもシートを読み書きできるので、人に見せないでください。シートに書き込むのは手で入力する列だけで、自動で計算する列には書きません。</p>
 <h4 class="sb-h4">はじめてつなぐ・Apps Script のコードを入れ替える</h4>
-<p class="studio-mini">いまのコードは版6です（版5に、オトノハの曲リストで外した音源の行を「音源」タブから消す働きを足したもの。版5は、版4に「提供者」タブの略称の列を足したもの。版4は、配信一覧の配信先・収益化・枠タイトル、オープニング・エンディングの行、同じ配信の送り直しを足した版）。版2〜版5をお使いなら、Apps Script のコードを全部置き換えて保存し、「デプロイ」→「デプロイを管理」→ 鉛筆の印 → バージョン「新バージョン」→「デプロイ」で入れ替えます（URLと合言葉はそのままです。合言葉の行は、いまの合言葉に直してから保存します）。版3のままでも、曲・音源の読み書きと、曲の行だけの配信ログは使えます。版4のままだと「略称」の列は読み込まれず、長いチャンネル名はオトノハが自動で短くして出します（シートに書いた略称を使うには版5が要ります）。</p>
+<p class="studio-mini">いまのコードは版7です（版6に、今日のセトリをほかの端末とそろえる「今日のセトリ」タブを足したもの。版6は、版5に、オトノハの曲リストで外した音源の行を「音源」タブから消す働きを足したもの。版5は、版4に「提供者」タブの略称の列を足したもの。版4は、配信一覧の配信先・収益化・枠タイトル、オープニング・エンディングの行、同じ配信の送り直しを足した版）。版2〜版6をお使いなら、Apps Script のコードを全部置き換えて保存し、「デプロイ」→「デプロイを管理」→ 鉛筆の印 → バージョン「新バージョン」→「デプロイ」で入れ替えます（URLと合言葉はそのままです。この端末につなぎ先を保存してあれば、「コードをコピー」で写るコードに、いまの合言葉が入っています。保存していなければ、合言葉の行を、いまの合言葉に直してから保存します）。版3のままでも、曲・音源の読み書きと、曲の行だけの配信ログは使えます。版4のままだと「略称」の列は読み込まれず、長いチャンネル名はオトノハが自動で短くして出します（シートに書いた略称を使うには版5が要ります）。</p>
 <ol class="studio-mini sb-steps"><li>シートを開き、メニューの「拡張機能」→「Apps Script」を開きます。</li><li>下の「コードをコピー」で写したコードを、最初からあるコードと全部置き換えて貼り付けます。</li><li>コードの中の <code>ここに合言葉</code> を、自分だけの合言葉（英数字で12文字以上がおすすめ）に書き換えて保存します。</li><li>「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」、次のユーザーとして実行「自分」、アクセスできるユーザー「全員」でデプロイし、表示される許可の画面で許可します。</li><li>出てきた「ウェブアプリ」のURL（…/exec）と合言葉を、上に入れて「保存して確かめる」を押します。</li></ol>
 <div class="studio-row"><button type="button" id="sheetGasCopy">コードをコピー</button><button type="button" id="sheetGasSave">コードをファイルに保存</button></div>
+<p class="studio-mini" id="sheetGasInfo" aria-live="polite"></p>
 <h4 class="sb-h4">つながずに、貼り付けで読み込む</h4>
 <p class="studio-mini">シートの「曲」タブか「音源」タブで、見出しの行から最後の行まで（列はAから最後まで）選んでコピーし、下に貼り付けて「読み込む」を押します。曲タブ→音源タブの順に読み込むと、シートの表記のまま曲と音源がつながります。同じ曲・同じ音源は重ねて登録しません。</p>
 <textarea id="sheetPaste" class="studio-textarea" rows="3" placeholder="シートからコピーした表をここに貼り付け"></textarea>
@@ -8163,6 +8167,7 @@ window.addEventListener('storage',e=>{
     script:'',
     show:false,
     songs:[],
+    setSync:null,
     repertoire:[],
     fmt:2,
     legacyVideos:[],
@@ -8395,6 +8400,8 @@ function sanitize(v){
     if(['none','spring','summer','autumn','winter'].includes(v.effect)||/^p:[a-z0-9]{1,24}$/.test(v.effect))out.effect=v.effect;
     if(['cafe','transparent','green','blue','black','image'].includes(v.bg))out.bg=v.bg;
     if(Array.isArray(v.songs))out.songs=v.songs.slice(0,300).filter(x=>x&&typeof x.title==='string').map(x=>({title:x.title.slice(0,200),artist:String(x.artist||'').slice(0,200)}));
+    // セトリを、シートを通してほかの端末とそろえるための控え（19t-set-sync.js）。セトリと必ず同じ保存の中に置く
+    if(v.setSync&&typeof v.setSync==='object'&&Array.isArray(v.setSync.base))out.setSync={to:String(v.setSync.to||'').slice(0,40),base:v.setSync.base.slice(0,300).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[0]).map(x=>[x[0].slice(0,200),String(x[1]||'').slice(0,200)])};else out.setSync=null;
     {const S=(x,n)=>String(x??'').slice(0,n),iso=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT/.test(x)?x.slice(0,30):'';
      if(Array.isArray(v.repertoire))out.repertoire=v.repertoire.filter(x=>x&&typeof x.title==='string'&&x.title).slice(0,3000).map(x=>({id:S(x.id,16)||Math.random().toString(36).slice(2,10),title:S(x.title,200),artist:S(x.artist,200),memo:S(x.memo,200),count:Math.max(0,Math.floor(Number(x.count)||0)),last:iso(x.last),...(()=>{const o={};
        const http=u=>{const t=S(u,500);return /^https?:\/\//i.test(t)?t:''};

@@ -1,10 +1,10 @@
 /**
- * 配信処オトノハ ⇄ 歌枠管理シート（Apps Script・版6）
+ * 配信処オトノハ ⇄ 歌枠管理シート（Apps Script・版7）
  * @OnlyCurrentDoc  … このスクリプトが触れられるのは、このスプレッドシートだけです（ドライブのほかのファイルには触れません）
  *
  * 1. 下の OTONOHA_KEY を、自分だけの合言葉に書き換えます（英数字で12文字以上がおすすめ）。
  * 2. デプロイ → 新しいデプロイ → 種類「ウェブアプリ」、次のユーザーとして実行「自分」、アクセスできるユーザー「全員」。
- *    版2・版3から入れ替えるときは、デプロイ → デプロイを管理 → 鉛筆の印 → バージョン「新バージョン」→ デプロイ（URLは変わりません）。
+ *    前の版から入れ替えるときは、デプロイ → デプロイを管理 → 鉛筆の印 → バージョン「新バージョン」→ デプロイ（URLは変わりません）。
  * 3. 出てきたウェブアプリのURLと合言葉を、オトノハの「歌枠管理シートとつなぐ」に入れます。
  *
  * 書き込むのは、1行目に数式がない列（手で入力する列）だけです。1行目が数式の列（自動の列）には書きません。
@@ -18,9 +18,12 @@
  * 版6で足したこと：オトノハの曲リストで「この音源を外す」をして保存したとき、「音源」タブのその行を消す（del）。
  *   消せるのは「音源」タブの行だけで、オトノハが読んだときと中身（曲・音源名・URL）が同じ行に限ります。消した行の中身は「編集の記録」に残します。
  *   曲・提供者の行を消す働きはありません（消すときは、シートで行を選んで消します）。
+ * 版7で足したこと：「今日のセトリ」タブ（set・setw）。オトノハのセトリを、このタブを通してほかの端末とそろえる。
+ *   タブは、はじめてセトリを書くときに作ります。1行に1曲、上から歌う順。シートで直しても、オトノハに入ります。
+ *   書くのは「今日のセトリ」タブの A 列と B 列だけです。
  */
 const OTONOHA_KEY = 'ここに合言葉';
-const GAS_VERSION = 6;
+const GAS_VERSION = 7;
 
 function doGet(e) { return out_(handle_((e && e.parameter) || {})); }
 function doPost(e) {
@@ -39,7 +42,8 @@ function handle_(p) {
     if (p.op === 'read') return read_(ss);
     if (p.op === 'sheet') return sheet_(ss);
     if (p.op === 'history') return history_(ss, p);
-    const writers = { log: log_, save: save_, del: del_, labels: labels_, setup: setup_, backup: backup_ };
+    if (p.op === 'set') return set_(ss);
+    const writers = { log: log_, save: save_, del: del_, labels: labels_, setup: setup_, backup: backup_, setw: setw_ };
     if (writers[p.op]) {
       const lock = LockService.getDocumentLock();
       lock.waitLock(20000);
@@ -452,6 +456,42 @@ function labels_(ss, p) {
   hist_(ss, [[stamp_(ss), LABEL_TAB_, 'ラベル一覧', 'ラベルの並び', base.join('、'), list.map(function (x) { return x.name; }).join('、'), 'ラベル', '',
     (Object.keys(ren).length ? '名前を変えた ' + Object.keys(ren).map(function (k) { return k + '→' + ren[k]; }).join('、') + '　' : '') + (Object.keys(gone).length ? '消した ' + Object.keys(gone).join('、') + '　' : '') + '曲 ' + songs + '曲を直した']]);
   return { ok: true, labels: list.map(function (x) { return { name: x.name, group: x.group, mark: x.mark, memo: x.memo }; }), songs: songs };
+}
+
+// ===================== 版7：今日のセトリ（端末どうしでそろえる） =====================
+
+const SET_TAB_ = '今日のセトリ';
+const SET_HEAD_ = ['曲名（上から歌う順）', 'アーティスト'];
+// 曲名のある行だけを、上から順に読む
+function setRead_(sh) {
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, 2).getDisplayValues().map(setRow_).filter(function (r) { return r[0]; });
+}
+function setRow_(r) {
+  return [0, 1].map(function (i) { return String(!r || r[i] == null ? '' : r[i]).replace(/[\t\r\n]+/g, ' ').replace(/^'=/, '=').trim().slice(0, 200); });
+}
+// has＝タブがあるか（まだ一度も使っていないのと、空にしたのを見分ける）
+function set_(ss) {
+  const sh = ss.getSheetByName(SET_TAB_);
+  return { ok: true, version: GAS_VERSION, name: ss.getName(), id: ss.getId(), has: !!sh, list: sh ? setRead_(sh) : [] };
+}
+// p = {base:[[曲名, アーティスト]], list:[[曲名, アーティスト]]}
+// base＝オトノハが読んだときのセトリ。いまのシートと違えば書かずに、いまの中身を返す（オトノハが合わせ直して、もう一度送る）
+function setw_(ss, p) {
+  const rows = function (v) { return (Array.isArray(v) ? v : []).slice(0, 300).map(setRow_).filter(function (r) { return r[0]; }); };
+  const base = rows(p.base), list = rows(p.list), now = set_(ss);
+  if (JSON.stringify(base) !== JSON.stringify(now.list)) return { ok: false, conflict: true, error: 'ほかの端末で、セトリが変わっています', has: now.has, list: now.list };
+  let sh = ss.getSheetByName(SET_TAB_);
+  if (!sh) {
+    sh = ss.insertSheet(SET_TAB_, 1);
+    sh.getRange(1, 1, 1, SET_HEAD_.length).setValues([SET_HEAD_]).setFontWeight('bold').setFontColor('#ffffff').setBackground('#234c40');
+    sh.setFrozenRows(1);
+  }
+  const old = Math.max(sh.getLastRow() - 1, 0);
+  if (old) sh.getRange(2, 1, old, 2).clearContent();
+  if (list.length) sh.getRange(2, 1, list.length, 2).setNumberFormat('@').setValues(list.map(function (r) { return r.map(text_); }));
+  return { ok: true, version: GAS_VERSION, has: true, list: list };
 }
 
 // ===================== 版3：編集の記録と控え =====================

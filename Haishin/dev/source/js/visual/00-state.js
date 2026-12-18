@@ -36,6 +36,7 @@
     script:'',
     show:false,
     songs:[],
+    setSync:null,
     repertoire:[],
     fmt:2,
     legacyVideos:[],
