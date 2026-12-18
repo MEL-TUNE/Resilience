@@ -342,7 +342,7 @@
       SB.set.append(li)
     });
     if(!state.songs.length)SB.set.append(sbEmpty('li','セトリは空です。下の「③ 曲リスト」の「セトリへ」か、「＋ 曲を登録する」の「登録してセトリにも入れる」で追加できます'))
-    renderDeckSet();renderOkeDest();
+    renderDeckSet();renderOkeDest();setSyncTouch();
     // 0.11.22：曲数（見出しと、上の場所の案内）。セトリが空のときは、配信の前のボタンを押せないように
     {const n=state.songs.length,t=n?n+'曲':'';E('songCount').textContent=t;E('sbJ1').textContent=t;
      for(const id of ['songOpenAllBtn','songSrcCopy','songChanCopy','songUrlCopy','songCopy','songClear']){const b=E(id);if(b)b.disabled=!n}}

@@ -759,3 +759,15 @@
 - 試験用の VRM：試験の環境で作った最小の VRM 1.0（vrm/box.vrm：箱の体と人型の骨17本）。本物の見た目・表情・揺れものはない。
 - テスト：t0152（12件。Chromium の iPhone SE のまね）。t0151 は「細かさは持ち込まない」に合わせた。
 - 未確認：本物の iPhone（Safari）での動き・重さ。顔の読み取り（MediaPipe）の iPhone での重さ。
+
+## 2026-12-18 追記（STUDIO 0.13.12：今日のセトリをほかの端末とそろえる）
+
+- 作者の要望：歌枠管理シートを使って、複数の端末から今日のセットリストを編集・追加したい（読み取りのときに毎回そろえる案）。
+- otonoha-sheet.gs は版7。set（GET。{has, list:[[曲名, アーティスト]]}）と setw（POST。{base, list}。base がいまのシートと違えば書かずに conflict と list を返す）。タブ「今日のセトリ」は setw が作る。19-sheet.js の SHEET_GAS は、このファイルを JSON の文字列にしたもの（直したら入れ直す。json.dumps(…, ensure_ascii=False) と同じ）。
+- 19t-set-sync.js（新設）：state.setSync＝{to:シートの印, base:[[曲名, アーティスト]]}。セトリと同じ保存（KEY_S）に置く理由は、別々に置くと、別のページが「新しい控え＋古いセトリ」を見て、足された曲を「外した」と取り違えるため。setMerge が控え・この端末・シートの3つを合わせる（試験用 window.__otonohaSetSync.merge）。setw の返事を待つ間に state.setSync が別の物に替わっていたら（adoptSaved）、控えを付けずに読み直す。
+- renderSet の終わりに setSyncTouch を呼ぶ。セトリを変える所は多いが、どこも renderSet を呼ぶので、ここだけで拾える。読み込みの途中で呼ばれるので、SETS は var。
+- タブがない（has が false）ときは、この端末のセトリから作り直す（全部外した、とは取らない）。タブがあって空のときは、空にしたとみなす。
+- setFill：ほかの端末から来た曲が曲リストにない（か、音源がない）とき、read で読んで、その曲と音源だけを sheetImport（sync なし）する。3回まで。
+- 「コードをコピー」は、保存してある合言葉を書き込んだコードを写す（sheetGasMine）。ファイルに保存するほうは素のまま。
+- テスト：t0153（Apps Script のまねは、リポジトリの otonoha-sheet.gs をそのまま動かす。端末＝別々のブラウザの保存場所）。
+- 未確認：本物の Google の上での版7の動き（作者の入れ替えが要る）と、返事が来るまでの時間。本物の iPhone（Safari）。

@@ -650,3 +650,5 @@ html[data-target="3d"] #settingsPreview.vrm-pv-drag{cursor:grab;touch-action:non
 .vrm-mix-grid label{font-size:.85em}
 .sb-man-num input{width:7em}
 .celeb-thumb{width:36px;height:36px;object-fit:contain;border-radius:4px;background:var(--d-p-60)}
+.set-sync.set-ask{border-color:var(--accent);border-width:2px}
+.set-sync button:disabled{opacity:.6}
