@@ -1546,7 +1546,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.13 / 大感謝の位置・歌い終わった曲の色・3:4 では配信用の表示を出さない</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.14 / 本番の画面に、シートの同期を出さない</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1587,7 +1587,7 @@ lookPaint(look);
 </nav>
 <div class="deck-panels" id="deckPanels">
 <section class="studio-card deck-panel" data-panel="kikaku" aria-label="企画">
-<details class="deck-set" id="deckSet" hidden><summary><span>🎤 セトリ</span><small id="deckSetCount"></small></summary><div class="deck-set-bar"><button type="button" id="deckSessBtn" class="sb-sess-btn">● 歌唱の記録を始める</button><button type="button" id="deckSetUndo" hidden>直前の記録を取り消す</button></div><p class="studio-mini deck-set-now" id="deckSetNow" aria-live="polite"></p><div class="sheet-bar set-sync" id="deckSetSync" hidden></div><ol class="sb-list deck-setlist" id="deckSongList"></ol><p class="studio-mini">並べ替え・追加・外すのは「🛠 準備」の「🎤 歌枠ノート」でできます。</p></details>
+<details class="deck-set" id="deckSet" hidden><summary><span>🎤 セトリ</span><small id="deckSetCount"></small></summary><div class="deck-set-bar"><button type="button" id="deckSessBtn" class="sb-sess-btn">● 歌唱の記録を始める</button><button type="button" id="deckSetUndo" hidden>直前の記録を取り消す</button></div><p class="studio-mini deck-set-now" id="deckSetNow" aria-live="polite"></p><ol class="sb-list deck-setlist" id="deckSongList"></ol><p class="studio-mini">並べ替え・追加・外すのは「🛠 準備」の「🎤 歌枠ノート」でできます。</p></details>
 <section class="pon-bar" id="ponBar" aria-label="企画"><div class="pon-head"><strong>企画</strong><button type="button" class="pon-clear" id="ponClear">画面から消す</button></div>
 <p class="pon-now" title="いま配信画面に出ているもの" id="ponNow" aria-live="polite"></p>
 <div class="pon-sub"><button type="button" id="ponSlotRe" hidden>🎰 役柄だけ引き直す</button><button type="button" id="ponSlotRb" hidden>🎰 セリフだけ引き直す</button></div>
@@ -12564,7 +12564,8 @@ const SHEET_GAS="/**\n * 配信処オトノハ ⇄ 歌枠管理シート（Apps 
     const add=list.filter(r=>!had.has(songKey(r[0],r[1]))),gone=now.filter(r=>!next.has(songKey(r[0],r[1])));
     for(const r of add)if(!(local.get(songKey(r[0],r[1]))?.srcs||[]).length)SETS.want.set(r[0]+'／'+r[1],0);
     const name=l=>l.slice(0,3).map(r=>'「'+r[0]+'」').join('')+(l.length>3?'など'+l.length+'曲':'');
-    toast('ほかの端末でのセトリの変更を取り込みました'+(add.length?'。入った曲：'+name(add):'')+(gone.length?'。外れた曲：'+name(gone):'')+(!add.length&&!gone.length?'（順番）':''),6000)
+    // 0.13.14：知らせは、歌枠ノートのセトリを見ているときだけ（本番の画面には、同期のことは何も出さない。配信中に気が散るため）
+    if(SETS.bar&&SETS.bar.offsetParent)toast('ほかの端末でのセトリの変更を取り込みました'+(add.length?'。入った曲：'+name(add):'')+(gone.length?'。外れた曲：'+name(gone):'')+(!add.length&&!gone.length?'（順番）':''),6000)
   }
   function setKeep(to,base){state.setSync={to,base:base.map(r=>r.slice())};saveNow();return state.setSync}
 
@@ -12651,7 +12652,7 @@ const SHEET_GAS="/**\n * 配信処オトノハ ⇄ 歌枠管理シート（Apps 
     SETS.filling=false
   }
 
-  // ---- 画面：歌枠ノートの「① セトリ」と、本番の「🎤 セトリ」の中に、そろえた時刻と操作を出す
+  // ---- 画面：歌枠ノートの「① セトリ」にだけ、そろえた時刻と操作を出す（本番の画面には出さない）
   function setChoose(how){
     const a=SETS.ask;if(!a)return;
     const mine=setMine(),theirs=a.list;
@@ -12663,8 +12664,8 @@ const SHEET_GAS="/**\n * 配信処オトノハ ⇄ 歌枠管理シート（Apps 
   function setSyncDraw(){
     if(!SETS)return;
     const linked=!!sheetLink(),on=setSyncOn(),time=t=>new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-    for(const [el,full] of [[SETS.bar,true],[SETS.deck,false]]){
-      if(!el)continue;
+    const el=SETS.bar;
+    if(el){
       const say=document.createElement('span'),nodes=[say];say.className='sheet-bar-say';
       if(!on)say.textContent='🔁 セトリは、この端末だけのものです';
       else if(SETS.ask){
@@ -12678,11 +12679,11 @@ const SHEET_GAS="/**\n * 配信処オトノハ ⇄ 歌枠管理シート（Apps 
       else if(SETS.busy&&!SETS.ok)say.textContent='🔁 ほかの端末とセトリをそろえています…';
       else say.textContent='🔁 セトリを、シートを通してほかの端末とそろえています'+(SETS.ok?'（'+time(SETS.ok)+' に確認）':'');
       if(on&&!SETS.ask){const b=rowBtn(SETS.busy?'確認中…':'今すぐそろえる','',()=>setSync(true));b.disabled=SETS.busy;nodes.push(b)}
-      if(full)nodes.push(rowBtn(on?'そろえるのをやめる':'ほかの端末とそろえる','',()=>{
+      nodes.push(rowBtn(on?'そろえるのをやめる':'ほかの端末とそろえる','',()=>{
         try{localStorage.setItem(SET_SYNC_LS,on?'0':'1')}catch(_){}
         SETS.ask=null;SETS.err='';clearTimeout(SETS.tm);setSyncDraw();if(!on)setSync(true)
       },'この端末だけの設定です'));
-      el.hidden=!linked||(!full&&!on);
+      el.hidden=!linked;
       el.classList.toggle('set-ask',on&&!!SETS.ask);
       // 文が変わっただけ（時刻など）なら、ボタンは作り直さない（押している途中のボタンが入れ替わらないように）
       const sig=nodes.slice(1).map(b=>b.textContent+b.disabled).join('|');
@@ -12691,7 +12692,7 @@ const SHEET_GAS="/**\n * 配信処オトノハ ⇄ 歌枠管理シート（Apps 
     }
   }
 
-  SETS={busy:false,again:false,tm:0,last:0,ok:0,err:'',old:false,ask:null,want:new Map(),filling:false,fillAt:0,bar:E('setSyncBar'),deck:E('deckSetSync')};
+  SETS={busy:false,again:false,tm:0,last:0,ok:0,err:'',old:false,ask:null,want:new Map(),filling:false,fillAt:0,bar:E('setSyncBar')};
   setSyncDraw();
   // 見ているあいだは30秒ごと。画面に戻ってきたとき・ネットがつながったときはすぐ（5秒以内に読んでいれば省く）
   const setSeen=()=>!document.hidden||(SB.core.ownerDocument!==document&&!SB.core.ownerDocument.hidden);
