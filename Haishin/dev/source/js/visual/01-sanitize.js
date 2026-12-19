@@ -212,6 +212,8 @@
     const N=(x,lo,hi,d)=>{const n=Number(x);return Number.isFinite(n)?Math.round(Math.max(lo,Math.min(hi,n))):d},B=(x,d)=>typeof x==='boolean'?x:d,S=(x,n,d)=>typeof x==='string'?x.slice(0,n):d,P=(x,a,d)=>a.includes(x)?x:d,
       hex=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x);
     const L=v.look&&typeof v.look==='object'?v.look:{},T=v.ticker&&typeof v.ticker==='object'?v.ticker:{},St=v.stats&&typeof v.stats==='object'?v.stats:{},C=v.celeb&&typeof v.celeb==='object'?v.celeb:{};
+    const CA={};
+    for(const [a,y] of [['landscape',38],['portrait',70]]){const o=C.at&&typeof C.at==='object'&&C.at[a]&&typeof C.at[a]==='object'?C.at[a]:{};CA[a]={x:N(o.x,0,100,50),y:N(o.y,0,100,y)}}
     return {
       look:{color:P(L.color,['classic','theme','custom'],'classic'),colors:Array.isArray(L.colors)&&L.colors.length===5&&L.colors.every(hex)?L.colors.slice():['#e8c984','#fffdf7','#dfb4c3','#a9cfa7','#5e4a43']},
       ticker:{on:B(T.on,false),text:S(T.text,1000,LIVE_TICKER),pos:P(T.pos,['top','bottom'],'bottom'),speed:N(T.speed,20,300,80),size:N(T.size,50,200,100)},
@@ -222,7 +224,9 @@
         // 0.13.2：大感謝の画像（サイリウムなど）。kinds：どの大感謝で出すか
         imgs:(Array.isArray(C.imgs)?C.imgs:[]).filter(x=>x&&typeof x==='object'&&/^[a-z0-9]{1,16}$/.test(x.id)).slice(0,12).map(x=>({id:x.id,name:S(x.name,30,'画像'),pixel:B(x.pixel,false),kinds:{likes:B(x.kinds&&x.kinds.likes,true),views:B(x.kinds&&x.kinds.views,true),viewers:B(x.kinds&&x.kinds.viewers,true),free:B(x.kinds&&x.kinds.free,true)}})),
         imgMotion:P(C.imgMotion,['swing','pop'],'swing'),imgCount:N(C.imgCount,1,12,6),imgSize:N(C.imgSize,30,200,100),views:N(C.views,0,1000000,100),viewers:N(C.viewers,0,100000,0),
-        lLikes:S(C.lLikes,30,'高評価'),lViews:S(C.lViews,30,'視聴回数'),lViewers:S(C.lViewers,30,'同時視聴者'),num:P(C.num,['plus','total'],'plus'),big:S(C.big,30,'大感謝！'),free:S(C.free,30,'いつもありがとう'),size:N(C.size,50,200,100),sec:N(C.sec,2,10,5)}
+        lLikes:S(C.lLikes,30,'高評価'),lViews:S(C.lViews,30,'視聴回数'),lViewers:S(C.lViewers,30,'同時視聴者'),num:P(C.num,['plus','total'],'plus'),big:S(C.big,30,'大感謝！'),free:S(C.free,30,'いつもありがとう'),size:N(C.size,50,200,100),sec:N(C.sec,2,10,5),
+        // 0.13.13：札の位置。auto＝顔・お品書き・数字を避けて置く。manual＝自分で決めた位置（札の真ん中。画面に対する％。映像の向きごと）
+        place:P(C.place,['auto','manual'],'auto'),at:CA}
     }
   }
   // 3D の立ち絵（VRM）の設定（0.12.0）。3d.html だけが使うが、ほかのページで保存しても消えないよう、ここで点検する（31-vrm.js は 3d.html だけ）

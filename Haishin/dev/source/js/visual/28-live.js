@@ -8,6 +8,12 @@
   const LIVE_CLASSIC=['#e8c984','#fffdf7','#dfb4c3','#a9cfa7','#5e4a43'],
     YT_LS='otonoha-yt-v1',YT_LV='otonoha-yt-level-v1';
   const liveOcc={tl:0,tr:0,bl:0,br:0};
+  // この1コマで描いた、お品書き・数字の四角（大感謝の札が避けるため。drawLive の終わりに空にする）
+  const liveRects=[];
+  let liveSeen=[];
+  // 0.13.13：配信中にしか要らないもの（流れるテロップ・お品書き／曲名・数字・配信時間・大感謝）を出してよい画面か。
+  // 3:4（SNS に載せる動画の比率）と、収録のページ（rec.html）では、設定がオンでも出さない。設定の値は変えない
+  function liveOnAir(){return OTONOHA_TARGET!=='rec'&&state.aspect!=='x34'}
   function liveCfg(){return state.live||(state.live=liveClean(null))}
   function liveHex(h){const n=parseInt(String(h).slice(1),16);return [n>>16&255,n>>8&255,n&255]}
   function liveMix(a,b,t){const x=liveHex(a),y=liveHex(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
@@ -39,7 +45,7 @@
   function liveFit(s,maxW){if(g.measureText(s).width<=maxW)return s;let t=s;while(t.length>1&&g.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'}
 
   // ---- 流れるテロップ
-  function liveTickerH(){const t=liveCfg().ticker;return t.on&&t.text.trim()?Math.round(50*Math.min(W,H)/720*t.size/100):0}
+  function liveTickerH(){const t=liveCfg().ticker;return liveOnAir()&&t.on&&t.text.trim()?Math.round(50*Math.min(W,H)/720*t.size/100):0}
   function liveBand(side){const t=liveCfg().ticker;return t.pos===side?liveTickerH():0}
   function drawTicker(now){
     const t=liveCfg().ticker,h=liveTickerH();
@@ -65,8 +71,10 @@
   const YT_PAGE=(location.pathname.split('/').pop()||'index.html');
   function ytConn(){try{const o=JSON.parse(localStorage.getItem(YT_LS)||'{}');
     return {key:String(o.key||''),url:String(o.url||''),ch:String(o.ch||''),chId:String(o.chId||''),chFor:String(o.chFor||''),
-      autoAt:Array.isArray(o.autoAt)?o.autoAt.filter(x=>typeof x==='string').slice(0,8):[],every:[15,30,60,120].includes(o.every)?o.every:30}}
-    catch(_){return {key:'',url:'',ch:'',chId:'',chFor:'',autoAt:[],every:30}}}
+      autoAt:Array.isArray(o.autoAt)?o.autoAt.filter(x=>typeof x==='string').slice(0,8):[],every:ytEvery(o),ev:2}}
+    catch(_){return {key:'',url:'',ch:'',chId:'',chFor:'',autoAt:[],every:10,ev:2}}}
+  // 0.13.13：間隔に5秒・10秒を足し、はじめの値を10秒に。ev のない前の保存で、前のはじめの値（30秒）のままなら10秒に読み替える
+  function ytEvery(o){return ![5,10,15,30,60,120].includes(o.every)||(o.ev!==2&&o.every===30)?10:o.every}
   function ytConnSet(o){try{localStorage.setItem(YT_LS,JSON.stringify(o))}catch(_){}}
   function ytVid(u){
     u=String(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;
@@ -123,7 +131,7 @@
     const gen=YT.gen;
     const c=ytConn(),fixed=ytVid(c.url);
     if(!c.key||(!fixed&&!c.ch)){YT.err=!c.key?'API キーを入れてください':'チャンネル（@ハンドル）か、配信の URL を入れてください';renderYt();return}
-    YT.busy=true;
+    YT.busy=true;YT.asked=Date.now();
     try{
       let it=null;
       if(fixed){
@@ -148,9 +156,17 @@
     const c=ytConn();
     if(!c.key||(!ytVid(c.url)&&!c.ch)){YT.err=!c.key?'API キーを入れてください':'チャンネル（@ハンドル）か、配信の URL を入れてください';renderYt();return}
     ytStop(true);YT.gen++;YT.on=true;YT.last=null;YT.vid='';YT.auto=false;YT.wait=false;YT.lastSearch=0;ytPoll();
-    YT.timer=setInterval(ytPoll,c.every*1000);renderYt()
+    YT.timer=ytTicker(()=>{if(!YT.wait||Date.now()-YT.asked>=Math.max(30,c.every)*1000-500)ytPoll()},c.every*1000);renderYt()
   }
-  function ytStop(quiet){clearInterval(YT.timer);YT.timer=0;YT.on=false;YT.gen++;YT.again=false;if(!quiet)renderYt()}
+  // ページが後ろに隠れていると、ふつうのタイマーは1分に1回まで間引かれることがあるので、別の働き手（Worker）に数えさせる。
+  // 配信が始まるのを待っているあいだ（1回で2、ときどき100を使う）は、短い間隔を選んでいても30秒ごと
+  function ytTicker(fn,ms){
+    try{
+      const u=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),'+Number(ms)+')'],{type:'text/javascript'})),w=new Worker(u);
+      URL.revokeObjectURL(u);w.onmessage=fn;return {stop:()=>w.terminate()}
+    }catch(_){const t=setInterval(fn,ms);return {stop:()=>clearInterval(t)}}
+  }
+  function ytStop(quiet){if(YT.timer)YT.timer.stop();YT.timer=0;YT.on=false;YT.gen++;YT.again=false;if(!quiet)renderYt()}
   function ytMilestones(){
     const c=liveCfg().celeb,L=YT.last,lv=ytLevels(),mine=lv[YT.vid]||(lv[YT.vid]={});
     let best=null;
@@ -175,6 +191,8 @@
     celebrate(YT.pend);YT.pend=null;YT.lastAuto=now
   }
   setInterval(livePendCheck,1000);
+  // 動画は読めているのに高評価の数だけ届かないとき（YouTube 側で、高評価の数を表示しない設定になっていると、数そのものが返ってこない）
+  const ytNoLikes=()=>!!(YT.on&&YT.last&&YT.last.likes==null);
   function ytNumText(){
     const L=YT.last;if(!L)return '';
     const f=n=>n==null?'—':n.toLocaleString('ja-JP');
@@ -185,6 +203,8 @@
     const tm=d=>new Date(d).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     const t=YT.err?YT.err:YT.on?(YT.wait?'チャンネルで、いまライブ配信中の動画を待っています（'+tm(Date.now())+'に確かめました。配信が始まると自動で読み取ります）':
       YT.last?ytNumText()+'（'+tm(YT.last.at)+'に読み取り'+(YT.last.live?'':'・ライブ配信中ではありません')+(YT.found?'・自動で見つけた配信':'')+'）':'読み取っています…'):'';
+    if(E('ytLikesNote'))E('ytLikesNote').hidden=!ytNoLikes();
+    if(E('ytQuickLikes'))E('ytQuickLikes').hidden=!ytNoLikes();
     if(info)info.textContent=t||(ytConn().key?'API キーは入っています。「読み取りを始める」で始まります。':'');
     if(q)q.textContent=YT.on||YT.err?(YT.err?'YouTube：'+YT.err:'YouTube：'+(YT.wait?'配信が始まるのを待っています':YT.last?ytNumText():'読み取っています…')):''
   }
@@ -194,10 +214,11 @@
   function liveDur(ms){const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=t%60;return (h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(s).padStart(2,'0')}
   function drawStats(){
     const s=liveCfg().stats,L=YT.last;
-    if(!s.on)return;
+    if(!s.on||!liveOnAir())return;
     const f=n=>n==null?'—':n.toLocaleString('ja-JP'),parts=[];
     if(L){
-      if(s.likes)parts.push(['高評価',f(L.likes)]);
+      // 数が届かないもの（高評価を非公開にしている配信など）は、「—」を出し続けずに省く
+      if(s.likes&&L.likes!=null)parts.push(['高評価',f(L.likes)]);
       if(s.viewers)parts.push(['同時視聴',L.live?f(L.viewers):'—']);
       if(s.views)parts.push(['視聴回数',f(L.views)]);
     }
@@ -207,7 +228,10 @@
     g.save();g.textBaseline='middle';
     const ws=parts.map(([a,b])=>{g.font=sceneFontCss(fl,a);const wa=g.measureText(a).width;g.font=sceneFontCss(fs,b);return Math.max(wa,g.measureText(b).width)});
     const w=ws.reduce((a,b)=>a+b,0)+gapX*(parts.length-1)+pad*2+14*k,h=fs*1.25+fl*1.3+pad*1.3+14*k,m=24*k,pos=s.pos;
-    const x=pos.endsWith('l')?m:W-m-w,top=pos.startsWith('t'),y=top?m+liveBand('top')+liveOcc[pos]:H-m-h-liveBand('bottom')-liveOcc[pos];
+    const x=pos.endsWith('l')?m:W-m-w,top=pos.startsWith('t');
+    let y=top?m+liveBand('top')+liveOcc[pos]:H-m-h-liveBand('bottom')-liveOcc[pos];
+    // 反対側の隅のお品書きが幅いっぱいに近いとき（縦の画面など）は、重ならないよう、その下（上）へずらす
+    for(const r of liveRects)if(x<r.x+r.w&&x+w>r.x&&y<r.y+r.h&&y+h>r.y)y=top?r.y+r.h+10*k:r.y-h-10*k;
     const b=liveBox(x,y,w,h,k,P,false);
     let xx=b.ix+pad;
     parts.forEach(([a,v],i)=>{
@@ -217,7 +241,7 @@
       if(i<parts.length-1){g.fillStyle=P.badgeL;g.fillRect(xx+cw+gapX/2-k*.75,b.iy+pad*.5,1.5*k,b.ih-pad)}
       xx+=cw+gapX
     });
-    liveOcc[pos]+=h+10*k;
+    liveOcc[pos]+=h+10*k;liveRects.push({x,y,w,h});
     g.restore()
   }
 
@@ -236,7 +260,30 @@
     CEL.q.push({label:String(o.label||'').slice(0,30),num:String(o.num||'').slice(0,20),kind:o.kind||'free',text:[o.label,o.num].filter(Boolean).join(' ')});
     if(CEL.q.length>5)CEL.q.splice(0,CEL.q.length-5)
   }
+  // 札の真ん中の位置。cw・ch は札の幅と高さ
+  function celebAt(c,w,h){
+    const C=liveCfg().celeb,m=14*Math.min(W,H)/720,lo=m+h/2+liveBand('top'),hi=H-m-h/2-liveBand('bottom'),
+      fit=p=>({x:Math.max(m+w/2,Math.min(W-m-w/2,p.x)),y:Math.max(lo,Math.min(Math.max(lo,hi),p.y))});
+    if(C.place==='manual'){const a=C.at[state.aspect]||C.at.landscape;return fit({x:W*a.x/100,y:H*a.y/100})}
+    // おまかせ：出し始めに一度だけ決める（出ている途中で動かない）。顔・お品書き・数字に、いちばん掛からない所を選ぶ
+    if(c.spot&&c.spot.k===W+'x'+H)return c.spot.p;
+    const q=avHead,boxes=[...liveRects.map(r=>({...r,v:6}))];
+    if(q){
+      // 頭のあたり。立ち絵は上半身だけの絵や頭身の低い絵もあるので広めに、3D は全身の比率なので狭めに見る
+      const d3=OTONOHA_TARGET==='3d',fw=d3?q.h*.2:Math.min(q.w*.7,q.h*.42),fh=q.h*(d3?.2:.36);
+      boxes.push({x:q.x-fw/2,y:q.y,w:fw,h:fh,v:10},{x:q.x-Math.min(q.w,q.h*.6)/2,y:q.y,w:Math.min(q.w,q.h*.6),h:q.h,v:1})
+    }else boxes.push({x:W*.35,y:H*.1,w:W*.3,h:H*.4,v:3});
+    const hit=(p,r)=>Math.max(0,Math.min(p.x+w/2,r.x+r.w)-Math.max(p.x-w/2,r.x))*Math.max(0,Math.min(p.y+h/2,r.y+r.h)-Math.max(p.y-h/2,r.y))/(w*h);
+    let best=null,n=0;
+    for(const y of [H*.45,H*.62,H,0])for(const x of [W,0,W/2]){
+      const p=fit({x,y}),s=boxes.reduce((a,r)=>a+hit(p,r)*r.v,0)+(n++)*.004;
+      if(!best||s<best.s-1e-9)best={s,p}
+    }
+    c.spot={k:W+'x'+H,p:best.p};return best.p
+  }
   function drawCeleb(now){
+    // 出さない画面では、待っているものもためない（向きを戻したときに、まとめて出ないように）
+    if(!liveOnAir()){CEL.q.length=0;CEL.cur=null;return}
     if(!CEL.cur&&CEL.q.length){
       const c=CEL.q.shift(),P=livePal(),cols=[P.acc,P.deco,P.frame,P.badgeL];
       c.at=now;c.bits=Array.from({length:70},(_,i)=>({x:Math.random(),d:Math.random()*.25,v:.35+Math.random()*.45,sw:(Math.random()-.5)*.08,ph:Math.random()*6.3,r:Math.random()*6.3,vr:(Math.random()-.5)*8,c:cols[i%cols.length],s:.6+Math.random()*.8}));
@@ -269,7 +316,7 @@
     if(!rows.length){g.restore();return}
     g.textAlign='center';g.textBaseline='middle';
     let wmax=0;for(const r of rows){g.font=sceneFontCss(r.fs,r.t);wmax=Math.max(wmax,g.measureText(r.t).width)}
-    const w=Math.min(W*.9,wmax+110*k),h=rows.reduce((a,r)=>a+r.h,0)+56*k,cx=W/2,cy=Math.max(h/2+20*k,H*.38);
+    const w=Math.min(W*.9,wmax+110*k),h=rows.reduce((a,r)=>a+r.h,0)+56*k,{x:cx,y:cy}=celebAt(c,w,h);c.box={x:cx-w/2,y:cy-h/2,w,h};
     g.globalAlpha=alpha;g.translate(cx,cy);
     const s0=ease(sec/.22);g.scale(.7+.3*s0,.7+.3*s0);
     const b=liveBox(-w/2,-h/2,w,h,k,P);
@@ -299,7 +346,7 @@
       g.save();g.globalAlpha=alpha;g.imageSmoothingEnabled=!o.it.pixel;
       if(C.imgMotion==='pop'){
         // 札の左右・上下に散らす（真ん中は札なので避ける）
-        const side=i%2?1:-1,x=W/2+side*(W*.2+o.rx*W*.25),y=H*.15+o.ry*H*.6,u=Math.min(1,life/.25),
+        const side=i%2?1:-1,x=c.box&&Math.abs(c.box.x+c.box.w/2-W/2)>W*.1?W*(.1+o.rx*.8):W/2+side*(W*.2+o.rx*W*.25),y=H*.15+o.ry*H*.6,u=Math.min(1,life/.25),
           sc=u<1?.3+.7*(1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2)):1;
         g.translate(x,y);g.rotate(o.tilt);g.scale(sc,sc);g.drawImage(img,-w/2,-h/2,w,h)
       }else{
@@ -319,7 +366,7 @@
     drawTicker(now);
     drawStats();
     drawCeleb(now);
-    liveOcc.tl=liveOcc.tr=liveOcc.bl=liveOcc.br=0
+    liveOcc.tl=liveOcc.tr=liveOcc.bl=liveOcc.br=0;liveSeen=liveRects.splice(0)
   }
 
   // ---- 設定の画面
@@ -336,8 +383,11 @@
     renderCelebImgs();put('statsPos',s.pos);put('statsSize',s.size);out('statsSizeVal',s.size+'%');
     chk('celebAuto',c.auto);put('celebStepLikes',c.likes);put('celebStepViews',c.views);put('celebStepViewers',c.viewers);
     put('celebCool',c.cool);out('celebCoolVal',c.cool+'秒');put('celebSec',c.sec);out('celebSecVal',c.sec+'秒');put('celebSize',c.size);out('celebSizeVal',c.size+'%');
+    {const a=c.at[state.aspect==='portrait'?'portrait':'landscape'];
+      put('celebPlace',c.place);E('celebPos').hidden=c.place!=='manual';put('celebX',a.x);out('celebXVal',a.x+'%');put('celebY',a.y);out('celebYVal',a.y+'%')}
     put('celebBig',c.big);put('celebFreeText',c.free);put('celebLLikes',c.lLikes);put('celebLViews',c.lViews);put('celebLViewers',c.lViewers);put('celebNum',c.num);
     put('ytKey',yc.key);put('ytUrl',yc.url);put('ytCh',yc.ch);if(E('ytAuto'))E('ytAuto').checked=yc.autoAt.includes(YT_PAGE);put('ytEvery',String(yc.every));
+    for(const id of ['liveOffNote','liveOffNote2'])if(E(id))E(id).hidden=liveOnAir();
     renderYt()
   }
   function renderCelebImgs(){
@@ -390,10 +440,17 @@
     for(const [id,k,max] of [['celebStepLikes','likes',100000],['celebStepViews','views',1000000],['celebStepViewers','viewers',100000]])E(id).onchange=e=>{L().celeb[k]=Math.max(0,Math.min(max,Math.round(Number(e.target.value)||0)));e.target.value=L().celeb[k];save()};
     for(const [id,k,o] of [['celebCool','cool','celebCoolVal'],['celebSec','sec','celebSecVal']])E(id).oninput=e=>{L().celeb[k]=Number(e.target.value);E(o).textContent=e.target.value+'秒';save()};
     E('celebSize').oninput=e=>{L().celeb.size=Number(e.target.value);E('celebSizeVal').textContent=e.target.value+'%';save()};
+    // 位置を動かしているあいだは、見本の札を出しておく（動かすと、そのままついてくる）
+    const posShow=()=>{if(!liveOnAir()){toast('3:4 のあいだは、大感謝を出しません。横か縦 9:16 にすると見本が出ます',5000);return}
+      if(CEL.cur&&CEL.cur.kind==='sample'&&performance.now()-CEL.cur.at<L().celeb.sec*600)return;
+      if(CEL.cur&&CEL.cur.kind==='sample')CEL.cur.at=performance.now()-400;else if(!CEL.cur)celebrate({label:'位置の見本',num:'+10',kind:'sample'})};
+    E('celebPlace').onchange=e=>{L().celeb.place=e.target.value==='manual'?'manual':'auto';save();renderLive();posShow()};
+    for(const [id,k] of [['celebX','x'],['celebY','y']])E(id).oninput=e=>{L().celeb.at[state.aspect==='portrait'?'portrait':'landscape'][k]=Number(e.target.value);E(id+'Val').textContent=e.target.value+'%';save();posShow()};
     for(const [id,k,n] of [['celebBig','big',30],['celebFreeText','free',30],['celebLLikes','lLikes',30],['celebLViews','lViews',30],['celebLViewers','lViewers',30]])E(id).oninput=e=>{L().celeb[k]=e.target.value.slice(0,n);save()};
     E('celebNum').onchange=e=>{L().celeb.num=e.target.value==='total'?'total':'plus';save()};
     // 手で出す：見出しと「大感謝！」（数は、本番の欄に入れたときだけ）
     const manual=kind=>{
+      if(!liveOnAir()){toast('3:4（SNS 用の動画の比率）のあいだは、大感謝を出しません',4000);return}
       const c=L().celeb,num=(E(kind==='likes'?'celebNumLikes':kind==='views'?'celebNumViews':'celebNumFree').value||'').trim().slice(0,20);
       celebrate({label:kind==='likes'?c.lLikes:kind==='views'?c.lViews:c.free,num,kind})
     };
@@ -402,7 +459,7 @@
     E('celebFree').onclick=()=>manual('free');
     // YouTube のつなぎ先
     const conn=()=>{const o=ytConn(),at=o.autoAt.filter(x=>x!==YT_PAGE);if(E('ytAuto').checked)at.push(YT_PAGE);
-      return Object.assign(o,{key:E('ytKey').value.trim(),url:E('ytUrl').value.trim(),ch:E('ytCh').value.trim(),autoAt:at,every:Number(E('ytEvery').value)||30})};
+      return Object.assign(o,{key:E('ytKey').value.trim(),url:E('ytUrl').value.trim(),ch:E('ytCh').value.trim(),autoAt:at,every:Number(E('ytEvery').value)||10,ev:2})};
     E('ytKey').onchange=E('ytUrl').onchange=E('ytCh').onchange=E('ytEvery').onchange=()=>{ytConnSet(conn());if(YT.on)ytStart();else renderYt()};
     E('ytAuto').onchange=()=>ytConnSet(conn());
     E('ytUrlClear').onclick=()=>{E('ytUrl').value='';ytConnSet(conn());if(YT.on)ytStart();else renderYt()};
@@ -416,4 +473,5 @@
   }
   // 試験・確かめ用（見るだけ）
   window.__otonohaLive={yt:()=>({on:YT.on,last:YT.last,err:YT.err,pend:YT.pend,n:YT.n,vid:YT.vid,wait:YT.wait,found:YT.found}),cel:()=>({cur:CEL.cur&&CEL.cur.text,q:CEL.q.map(x=>x.text),label:CEL.cur&&CEL.cur.label,num:CEL.cur&&CEL.cur.num,imgs:CEL.cur&&CEL.cur.imgs?CEL.cur.imgs.length:0,loaded:CEL.cur&&CEL.cur.imgs?CEL.cur.imgs.filter(o=>celebImg(o.it.id)).length:0}),
+    box:()=>CEL.cur&&CEL.cur.box?{...CEL.cur.box}:null,onAir:()=>liveOnAir(),rects:()=>liveSeen.map(r=>({...r})),
     ticker:()=>liveTickerH(),occ:()=>({...liveOcc})};

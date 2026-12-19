@@ -344,23 +344,41 @@
     if(!state.songs.length)SB.set.append(sbEmpty('li','セトリは空です。下の「③ 曲リスト」の「セトリへ」か、「＋ 曲を登録する」の「登録してセトリにも入れる」で追加できます'))
     renderDeckSet();renderOkeDest();setSyncTouch();
     // 0.11.22：曲数（見出しと、上の場所の案内）。セトリが空のときは、配信の前のボタンを押せないように
-    {const n=state.songs.length,t=n?n+'曲':'';E('songCount').textContent=t;E('sbJ1').textContent=t;
+    {const n=state.songs.length,t=n?n+'曲':'';E('sbJ1').textContent=t;
      for(const id of ['songOpenAllBtn','songSrcCopy','songChanCopy','songUrlCopy','songCopy','songClear']){const b=E(id);if(b)b.disabled=!n}}
   }
 
   // 本番の「🎲 企画」タブに出すセトリ（0.10.5）。セトリに曲があるか、歌唱を記録しているときだけ出す。
   // 「♪ 歌い始め」・音源・記録の開始と終了だけを置き、並べ替えや追加は歌枠ノートで行う
+  // 0.13.13：今回の記録で歌った曲と、いま歌っている曲
+  function setSung(){
+    const ss=state.singSess,last=sbLast;
+    return {ss,sung:new Set(ss?logList().filter(x=>x.sess===ss.id).map(x=>songKey(x.title,x.artist)):[]),nowK:last&&ss&&last.sess===ss.id?songKey(last.title,last.artist):''}
+  }
+  // 「19曲・歌った 3・残り 16」。記録していないときは曲数だけ
+  function setCountText({ss,sung}){
+    const n=state.songs.length,did=ss?state.songs.filter(s=>sung.has(songKey(s.title,s.artist))).length:0;
+    return n?n+'曲'+(ss?'・歌った '+did+'・残り '+(n-did):''):''
+  }
+  // 歌枠ノートの「① セトリ」にも、歌い終わった曲・いまの曲の印を付ける（行は作り直さない）
+  function markSet(q){
+    E('songCount').textContent=setCountText(q);
+    state.songs.forEach((s,i)=>{
+      const li=SB.set.children[i],k=songKey(s.title,s.artist),no=li?.querySelector('.sb-no');if(!no)return;
+      li.classList.toggle('sung',q.sung.has(k));li.classList.toggle('now',k===q.nowK);no.textContent=q.sung.has(k)?'✓':i+1
+    })
+  }
   let deckSetSig='';
   const DECK_SET_LS='otonoha-deck-setlist-open';
   function renderDeckSet(){
     const box=E('deckSet');if(!box)return;
-    const ss=state.singSess,sung=new Set(ss?logList().filter(x=>x.sess===ss.id).map(x=>songKey(x.title,x.artist)):[]),last=sbLast;
-    const nowK=last&&ss&&last.sess===ss.id?songKey(last.title,last.artist):'';
+    const q=setSung(),{ss,sung,nowK}=q,last=sbLast;
+    if(SB.set.children.length>=state.songs.length)markSet(q);
     const sig=JSON.stringify([state.okeDest||'',sheetCache()?.at||0,state.songs.map(s=>[s.title,s.artist,(repFind(s.title,s.artist)?.srcs||[]).map(x=>x.u+x.by+(x.kk||'')+(x.f||'')+(x.ly||'')).join('|')+(repFind(s.title,s.artist)?.lu||''),repFind(s.title,s.artist)?.useSrc||'']),!!ss,[...sung],nowK]);
     box.hidden=!state.songs.length&&!ss;
     if(sig===deckSetSig)return;
     deckSetSig=sig;
-    E('deckSetCount').textContent=state.songs.length?state.songs.length+'曲'+(ss?'・歌った '+state.songs.filter(s=>sung.has(songKey(s.title,s.artist))).length:''):'';
+    E('deckSetCount').textContent=setCountText(q);
     E('deckSessBtn').textContent=ss?'■ 記録を終える':'● 歌唱の記録を始める';
     E('deckSessBtn').classList.toggle('recording',!!ss);
     E('deckSetUndo').hidden=!(ss&&last&&last.sess===ss.id);
@@ -772,6 +790,7 @@
   // 配信画面（PNGTuber画面）に、いま歌っている曲・これまでの曲を描く
   function slFit(s,maxW){if(g.measureText(s).width<=maxW)return s;let t=s;while(t.length>1&&g.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'}
   function drawSetlist(){
+    if(!liveOnAir())return;
     const mode=state.setlistShow,ss=state.singSess;
     if(mode==='menu'){drawSetlistMenu(ss);return}
     if(mode==='off'||!ss)return;
@@ -789,7 +808,7 @@
     const lines=rows.map(r=>{g.font=sceneFontCss(r.size*k,r.t);const t=slFit((r.mark?'♪ ':'')+r.t,maxW);return {...r,t,w:g.measureText(t).width,h:r.size*k*1.45}});
     const w=Math.max(...lines.map(l=>l.w))+pad*2,h=lines.reduce((a,l)=>a+l.h,0)+pad*1.4;
     const x=state.setlistPos.endsWith('l')?m:W-m-w,y=state.setlistPos.startsWith('t')?m+liveBand('top'):H-m-h-liveBand('bottom');
-    liveOcc[state.setlistPos]+=h+10*k;
+    liveOcc[state.setlistPos]+=h+10*k;liveRects.push({x,y,w,h});
     g.fillStyle='rgba(22,34,29,.66)';g.beginPath();g.roundRect(x,y,w,h,14*k);g.fill();
     g.strokeStyle='rgba(255,248,232,.35)';g.lineWidth=1;g.beginPath();g.roundRect(x+5*k,y+5*k,w-10*k,h-10*k,10*k);g.stroke();
     let yy=y+pad*.7;
@@ -845,7 +864,7 @@
       if(i<shown.length-1&&!on&&shown[i+1]!==cur){g.strokeStyle=P.badgeL;g.lineWidth=1*k;g.setLineDash([3*k,4*k]);g.beginPath();g.moveTo(tx,yy+rowH);g.lineTo(rx+rw-8*k,yy+rowH);g.stroke();g.setLineDash([])}
       yy+=rowH
     });
-    liveOcc[pos]+=h+10*k;
+    liveOcc[pos]+=h+10*k;liveRects.push({x,y,w,h});
     g.restore()
   }
 
