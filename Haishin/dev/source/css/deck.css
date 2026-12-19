@@ -187,9 +187,12 @@ body[data-app="radio"] .bgm-now-row,body[data-app="radio"] .live-prog{display:no
 .deck-setlist li{gap:6px}
 .deck-setlist .deck-set-no{flex:0 0 1.6em;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
 .deck-setlist .sb-sing{min-height:36px}
-.deck-setlist li.sung .sb-name{color:var(--muted)}
+/* 歌い終わった曲：着せ替えの飾りの色を薄く敷き、左に帯。いま歌っている曲：アクセントの色で、太い枠 */
+.deck-setlist li.sung:not(.now),.studio-setlist li.sung:not(.now){background:var(--d-p-30);border-radius:8px;box-shadow:inset 5px 0 0 var(--decor);padding-left:9px;padding-right:4px}
+.studio-setlist li.sung .sb-no{color:var(--accent);font-weight:700}
+.studio-setlist li.now{background:var(--a-p-12);border-radius:8px;box-shadow:inset 0 0 0 2px var(--accent);padding-left:6px;padding-right:4px}
 .deck-setlist li.sung .deck-set-no{color:var(--accent);font-weight:700}
-.deck-setlist li.now{background:var(--a-p-12);border-radius:8px;padding-left:4px;padding-right:4px}
+.deck-setlist li.now{background:var(--a-p-12);border-radius:8px;box-shadow:inset 0 0 0 2px var(--accent);padding-left:6px;padding-right:4px}
 .deck-setlist li.now .sb-name{font-weight:700;color:var(--ink)}
 
 /* 本番の「🎲 企画」タブ（0.10.5）：種類ごとにまとめ、ボタンの高さと文字の行数をそろえる */

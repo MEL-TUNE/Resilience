@@ -17,7 +17,8 @@
     if(OTONOHA_TARGET==='obs'&&state.aspect==='x34')state.aspect='portrait';
     document.body.dataset.studioAspect=state.aspect;
     E('studioAspect').value=state.aspect;
-    applyPerfLabel()
+    applyPerfLabel();
+    renderLive()
   }
 
   E('studioAspect').onchange=e=>{
