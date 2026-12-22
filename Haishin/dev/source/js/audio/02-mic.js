@@ -13,8 +13,9 @@ const peakHold={mic:{v:-99,t:0},mix:{v:-99,t:0}};
 let clipUntil=0;
 
 async function enableMic(auto=false){
-  // 0.13.8：3d.html はマイクを開かない（3D はカメラで動かし、音声は録らない）
-  if(OTONOHA_TARGET==='3d')return false;
+  // 0.13.15：3d.html は、動画（収録）のときだけマイクを開く（配信のときは開かない。口はカメラで動かす）。
+  // 0.13.8 で外していたが、スマホ・タブレットで声入りの動画が撮れなくなっていた
+  if(OTONOHA_TARGET==='3d'&&document.body.dataset.view!=='video')return false;
   try{
     audioEngine();
     if(auto)ctx.resume().catch(()=>{});else await ctx.resume();

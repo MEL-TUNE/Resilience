@@ -41,6 +41,8 @@ function setApp(app,kind){
   document.body.dataset.view=app==='radio'?'radio':kind;
   try{localStorage.setItem(APP_KEY,app==='radio'?'radio':kind)}catch(_){}
   if(ctx)updateGains();
+  // 0.13.15：3d.html で動画に切り替えたら、マイクを開く（許可が済んでいれば、そのままつながる）。起動の途中（設定を読む前）は、起動の終わりでつなぐので何もしない
+  if(OTONOHA_TARGET==='3d'&&kind==='video'&&app==='live'&&window.__otonohaAudioUp&&!micLive())enableMic(true);
   window.__otonohaAppChanged?.(app)
 }
 function savedApp(){
