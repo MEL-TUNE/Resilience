@@ -147,6 +147,7 @@ async function storageKeep(){
   }
 
   updateStorage();
+  window.__otonohaAudioUp=true;
 
   if(!navigator.mediaDevices?.getUserMedia){
     $('#micBtn').disabled=true;

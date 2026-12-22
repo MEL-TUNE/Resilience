@@ -795,3 +795,10 @@
 ## 2026-12-19 追記（STUDIO 0.13.14）
 
 - 作者の希望：シートの同期は、本番の画面に出さない（配信中に気が散る）。deckSetSync をなくし、取り込みの知らせ（toast）も、歌枠ノートの setSyncBar が見えているときだけにした。本番の画面に、裏で続く処理の状態を足さないこと。
+
+## 2026-12-22 追記（STUDIO 0.13.15：3D のページの動画にマイク）
+
+- 作者の報告：iPhone・iPad で 3d.html を開くと、マイクまわりがなく、動画に声が入らない（BGM・効果音だけ）。原因は 0.13.8 で、作者の「3d.html に音声を録る項目は要らない」を、動画の収録のマイクまで外すと読んだこと。作者が要らなかったのは音声（ラジオ）とボイス録り。
+- 02-mic.js：3d では body.dataset.view が video のときだけ開く。61-capture.js：3d の例外をやめ、ほかのページと同じくマイクが要る。12-pages.js：3d で動画に切り替えたら enableMic(true)（起動の途中は window.__otonohaAudioUp がまだないので何もしない。起動の終わりの 13-minibar がつなぐ）。
+- 表示：data-3dvideo（base.css）＝3d.html では動画のときだけ出す。マイクの接続・音量計・studioMute・マイクの設定・マイクの音量・モニター・ダッキング。setRadio（BGMの締め）・vr-block・navRadio は data-not="3d" のまま。
+- 未確認：本物の iPhone・iPad で、カメラ（顔の読み取り）とマイクを同時に開いたときの動き。試験は Chromium の iPhone SE のまね（t0149）。

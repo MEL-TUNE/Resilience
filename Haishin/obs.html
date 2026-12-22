@@ -482,6 +482,8 @@ a{color:var(--accent)}
 /* 分けたページ（obs.html・rec.html）で使わないもの */
 html[data-target="obs"] [data-not~="obs"],html[data-target="rec"] [data-not~="rec"]{display:none!important}
 html:not([data-target="3d"]) [data-only~="3d"],html[data-target="3d"] [data-not~="3d"]{display:none!important}
+/* 0.13.15：3d.html では、動画（スマホ・タブレットの収録）のときだけ出すもの（マイクまわり） */
+html[data-target="3d"] body:not([data-view="video"]) [data-3dvideo]{display:none!important}
 
 /* ---- 0.11.1：部屋の骨格（色は着せ替えのまま。変えるのは外枠・見出しの飾り・背景の模様・看板だけ） ---- */
 .room-plate{display:none}
@@ -1546,7 +1548,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.14 / 本番の画面に、シートの同期を出さない</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.15 / 3D のページの動画にマイクの声を入れる</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1571,7 +1573,7 @@ lookPaint(look);
 <aside class="deck-side" id="deckSide" aria-label="映像と、いつも使う操作">
 <div class="stage-preview" id="stagePreview"><div class="stage-head"><small class="stream-only">プレビュー（OBSには「配信用の映像ウインドウ」を取り込みます）</small><small id="studioSizeLabel">1280 × 720 / 30fps</small></div>
 <p class="outwin-note">配信用の映像ウインドウを表示中のため、ここのプレビューは止めています。<button type="button" id="pvToggle">プレビューも表示する</button></p><div id="studioStageWrap" class="stage-wrap"><canvas id="studioCanvas" width="1280" height="720" aria-label="配信映像プレビュー"></canvas><canvas id="studioCanvasLite" aria-hidden="true"></canvas></div><span id="studioRecTime" role="status" class="rec-time" data-modes="video">未収録</span></div>
-<div class="deck-strip" id="deckStrip"><button id="studioRec" class="rec-big rec-start" data-modes="video" type="button">● 収録開始</button><button id="studioStop" class="rec-big rec-stop" data-modes="video" type="button" disabled>■ 停止して保存</button><div class="strip-scene" id="sceneSlotStrip"></div><button id="studioMute" type="button" data-modes="video" data-not="3d" aria-pressed="false">マイク：オン</button><button type="button" class="stop-btn stop-all" id="consoleAllStop" title="効果音・ボイス・環境音・BGMをすべて止めます">■ 全音停止</button></div>
+<div class="deck-strip" id="deckStrip"><button id="studioRec" class="rec-big rec-start" data-modes="video" type="button">● 収録開始</button><button id="studioStop" class="rec-big rec-stop" data-modes="video" type="button" disabled>■ 停止して保存</button><div class="strip-scene" id="sceneSlotStrip"></div><button id="studioMute" type="button" data-modes="video" data-3dvideo aria-pressed="false">マイク：オン</button><button type="button" class="stop-btn stop-all" id="consoleAllStop" title="効果音・ボイス・環境音・BGMをすべて止めます">■ 全音停止</button></div>
 <p class="perf-hint" id="perfHint" hidden>動きが重くなっています。<button type="button" id="perfHintGo">軽くする</button><button type="button" id="perfHintNo">このまま</button></p>
 </aside>
 <div class="deck-main">
@@ -1637,9 +1639,9 @@ lookPaint(look);
 <section class="studio-card deck-panel" data-panel="tools" aria-label="収録・接続">
 <div class="rec-panel" aria-label="映像の収録" data-modes="video"><h3>動画の収録</h3><div class="rec-extra"><button id="studioRetake" type="button" disabled title="今の収録を消して、同じBGMを頭から流して録り直します">↺ 録り直し</button><button id="studioDiscard" class="discard" type="button" disabled title="収録を止めて、保存せずに捨てます">✕ 停止して破棄</button></div><h3 class="vid-h">収録した動画</h3><p class="rec-note">止めた動画はこのブラウザの中に残ります。収録中も数秒ごとに書き足しているので、途中で画面が閉じても、次に開いたときに取り戻します。</p><div id="studioVideos" class="studio-tray" aria-label="収録した動画"></div><p class="rec-note" id="studioVideoInfo"></p><h3 class="vid-h">収録の設定</h3><div class="rec-sub"><label class="rec-opt">番組<select id="vidProg" aria-label="番組（初期BGM）"></select></label><label class="rec-opt">形式<select id="vidFormat"><option value="mp4">MP4（写真アプリ向け）</option><option value="webm">WebM</option></select></label><label class="rec-opt">収録のしかた<select id="vidEngine"><option value="auto">自動（おすすめ）</option><option value="xmp4">X 向け MP4（H.264・AAC／端末の部品も使う）</option><option value="webcodecs">崩れにくい方法（1コマずつ圧縮・WebM）</option><option value="mediarecorder">ブラウザ標準（MP4 も選べる）</option></select></label><label class="rec-opt">画質<select id="vidQuality"><option value="8">高画質</option><option value="16">最高画質（容量大）</option><option value="4.5">標準</option><option value="2.5">軽い（容量小・低スペック向け）</option></select></label></div><p class="rec-note" id="vidProgNote"></p><p class="rec-note">「自動」は、X（旧Twitter）にそのまま載せられる MP4（映像 H.264・音 AAC・目次が先頭）で録れるときはそれで録ります。Android では絵が崩れないよう、端末の圧縮の部品を使わずに録れるときだけです。録れないとき（デスクトップの Linux や Firefox など）は、Android は崩れにくい方法（WebM）、ほかはブラウザ標準で録ります。</p></div>
 <div class="live-console" id="liveConsole"><h3>場面</h3><div class="onair-head"><span class="onair-lamp" aria-hidden="true"></span><strong id="studioSceneState" role="status">配信中</strong></div><div id="sceneSlotPanel"><div class="scene-switch" role="group" aria-label="配信の状態"><button type="button" data-scene="live" class="selected" aria-pressed="true">配信中</button><button type="button" data-scene="standby" aria-pressed="false">準備中</button><button type="button" data-scene="away" aria-pressed="false">離席中</button><button type="button" data-scene="end" aria-pressed="false">配信終了</button></div></div></div>
-<div class="tools-box"><h3><span data-not="3d">マイク・</span>映像の窓</h3>
-<div class="studio-row stage-tools"><button id="studioMic" class="accent" data-not="3d">マイクを接続</button><button id="studioTest" data-not="3d">口パクを試す</button><button id="studioOutput">映像だけ別窓</button><button id="studioFullscreen">全画面</button><span id="studioState" class="studio-state" data-not="3d">マイク未接続</span></div>
-<div class="studio-meter" aria-label="マイク音量" data-not="3d"><i id="studioMeter"></i></div>
+<div class="tools-box"><h3><span data-3dvideo>マイク・</span>映像の窓</h3>
+<div class="studio-row stage-tools"><button id="studioMic" class="accent" data-3dvideo>マイクを接続</button><button id="studioTest" data-not="3d">口パクを試す</button><button id="studioOutput">映像だけ別窓</button><button id="studioFullscreen">全画面</button><span id="studioState" class="studio-state" data-3dvideo>マイク未接続</span></div>
+<div class="studio-meter" aria-label="マイク音量" data-3dvideo><i id="studioMeter"></i></div>
 <div class="studio-row"><button type="button" id="pvPin" class="pv-pin" aria-pressed="true">📌 上に固定：オン</button><small class="studio-mini" data-modes="stream">OBSには「配信用の映像ウインドウ」を取り込みます</small></div></div>
 </section>
 <section class="studio-card mode-section deck-panel" id="studioPlan" data-panel="plan">
@@ -2003,7 +2005,7 @@ lookPaint(look);
 <li><strong>■ 全音停止</strong>：効果音・ボイス・環境音・BGMをすべて止めます。</li>
 </ul>
 <p data-modes="stream"><strong>配信（PC＋OBS）</strong>：このアプリは映像と、効果音・BGM・環境音だけを作ります。マイクの声は口パクの判定にだけ使い、アプリからは出しません。OBSでは「配信用の映像ウインドウ」（🎛 接続 のタブにあります）をウィンドウキャプチャで取り込み、音はブラウザの音（効果音・BGM）とマイク（AG03など）を別々に取り込みます。録画はOBS側で行ってください。帯の「配信中・準備中・離席中・配信終了」で、画面を切り替えます。</p>
-<div data-modes="video"><p><strong>動画（スマホ・タブレット向け）</strong>：立ち絵とBGM・効果音つきの動画を、この画面で収録します。<span data-not="3d">マイクの声も動画に入ります。</span><span data-only="3d">このページでは、マイクの声は入りません（映像と、アプリで鳴らした効果音・BGM だけ）。</span></p>
+<div data-modes="video"><p><strong>動画（スマホ・タブレット向け）</strong>：立ち絵とBGM・効果音つきの動画を、この画面で収録します。マイクの声も動画に入ります。<span data-only="3d">このページでは、マイクは口の動きには使いません（口はカメラで動かします）。配信（OBS）のときは、マイクを開きません。</span></p>
 <ul class="help-list">
 <li>帯の「● 収録開始」で始め、「■ 停止して保存」で止めます。止めると「🎛 収録」のタブが開き、動画の一覧に出ます。</li>
 <li>収録中のデータは、数秒ごとにこのブラウザの中へ書き足しています。途中で画面が閉じたり固まったりしても、次に開いたときに、そこまでの分を動画として取り戻します（終わりの数秒は欠けることがあります）。</li>
@@ -2224,7 +2226,7 @@ lookPaint(look);
   <p class="film-status" id="filmStatus" role="status"></p>
   <p class="note">演出は書き出す動画にも入ります。プレビューは共通画像で表示し、書き出しでは各テイク・番組の画像設定が優先されます。動きのある動画は静止画より変換時間と容量が増えます。</p>
  </section>
- <h2 class="set-group" id="setCommon">音<span data-not="3d">とマイク</span>・共通</h2>
+ <h2 class="set-group" id="setCommon">音<span data-3dvideo>とマイク</span>・共通</h2>
  <section class="panel grp-common" aria-labelledby="lookTitle">
   <h3 id="lookTitle">名前と着せ替え <span id="lookState">保存済み</span></h3>
   <div class="look-names"><label>看板の上の小さな文字<input id="lookEyebrowIn" maxlength="30" autocomplete="off"></label><label>タイトル<input id="lookTitleIn" maxlength="30" autocomplete="off"></label><label>サブタイトル<input id="lookSubIn" maxlength="80" autocomplete="off"></label></div>
@@ -2234,8 +2236,8 @@ lookPaint(look);
   <div class="end-row"><button class="btn primary" type="button" id="lookSave">保存</button><button class="btn" type="button" id="lookRevert">変更を取り消す</button><button class="btn" type="button" id="lookReset">初期状態に戻す</button></div>
  </section>
  <section class="panel grp-audio" aria-labelledby="mixTitle">
-  <h3 id="mixTitle">音量 <span data-modes="video radio" data-not="3d">ヘッドホン音量は録音に影響しません</span><span data-modes="stream">「出力」はOBSに届く音量にも効きます</span></h3>
-  <div class="volume-row" data-not="3d"><label for="micVolume">マイク</label><input id="micVolume" type="range" min="0" max="300"><output id="micVal"></output></div>
+  <h3 id="mixTitle">音量 <span data-modes="video radio" data-3dvideo>ヘッドホン音量は録音に影響しません</span><span data-modes="stream">「出力」はOBSに届く音量にも効きます</span></h3>
+  <div class="volume-row" data-3dvideo><label for="micVolume">マイク</label><input id="micVolume" type="range" min="0" max="300"><output id="micVal"></output></div>
   <div class="volume-row"><label for="seVolume">効果音</label><input id="seVolume" type="range" min="-60" max="0" step="0.5"><output id="seVal"></output></div>
   <div class="volume-row"><label for="bgmVolume">BGM</label><input id="bgmVolume" type="range" min="-60" max="0" step="0.5"><output id="bgmVal"></output></div>
   <div class="volume-row"><label for="voVolume">ボイス</label><input id="voVolume" type="range" min="-60" max="0" step="0.5"><output id="voVal"></output></div>
@@ -2246,18 +2248,18 @@ lookPaint(look);
   <div class="opts"><label><input type="checkbox" id="bgmLevel">BGMごとの音量差をそろえる（音の大きい曲は下げ、小さい曲は上げる）</label></div>
   <div class="volume-row"><label for="masterVolume"><span data-modes="video radio">ヘッドホン</span><span data-modes="stream">出力</span></label><input id="masterVolume" type="range" min="0" max="100"><output id="masterVal"></output></div>
   <div class="opts"><label><input type="checkbox" id="optLimiter">音割れ防止リミッター</label></div>
-  <div class="opts" data-modes="video radio" data-not="3d"><label><input type="checkbox" id="previewFull">録音していないときは、効果音とBGMを端末の音量いっぱいで鳴らす（比率はそのまま）</label></div>
-  <p class="note" data-modes="video radio" data-not="3d" id="previewInfo"></p>
-  <div class="end-row" data-modes="video radio" data-not="3d"><label for="monitorMode">録音中のモニター音</label><select id="monitorMode"><option value="auto">自動（イヤホンでなければ消す）</option><option value="muteRec">録音中は必ず消す</option><option value="always">消さない</option></select></div>
-  <p class="note" data-modes="video radio" data-not="3d" id="outputInfo">出力先を確認中…</p>
+  <div class="opts" data-modes="video radio" data-3dvideo><label><input type="checkbox" id="previewFull">録音していないときは、効果音とBGMを端末の音量いっぱいで鳴らす（比率はそのまま）</label></div>
+  <p class="note" data-modes="video radio" data-3dvideo id="previewInfo"></p>
+  <div class="end-row" data-modes="video radio" data-3dvideo><label for="monitorMode">録音中のモニター音</label><select id="monitorMode"><option value="auto">自動（イヤホンでなければ消す）</option><option value="muteRec">録音中は必ず消す</option><option value="always">消さない</option></select></div>
+  <p class="note" data-modes="video radio" data-3dvideo id="outputInfo">出力先を確認中…</p>
  </section>
- <section class="panel grp-audio" data-not="3d" aria-labelledby="duckTitle">
+ <section class="panel grp-audio" data-3dvideo aria-labelledby="duckTitle">
   <h3 id="duckTitle"><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" id="duckOn" style="accent-color:var(--accent)">話すとBGMを下げる</label><span class="duck-state" id="duckState">待機</span></h3>
   <div class="volume-row"><label for="duckDepth">下げ幅</label><input id="duckDepth" type="range" min="3" max="30"><output id="duckDepthVal"></output></div>
   <div class="volume-row"><label for="duckThresh">反応する声</label><input id="duckThresh" type="range" min="-65" max="-15"><output id="duckThreshVal"></output></div>
   <p class="note">マイクの音が「反応する声」を超えるとBGMが下がり、話し終えて約0.5秒で戻ります。右へ動かすほど大きな声にだけ反応します。</p>
  </section>
- <section class="panel grp-audio" data-not="3d" aria-labelledby="micTitle">
+ <section class="panel grp-audio" data-3dvideo aria-labelledby="micTitle">
   <h3 id="micTitle">マイク <span id="micInfo">未接続</span></h3>
   <div class="mic-row"><select id="micSelect" aria-label="使うマイク"><option value="">既定のマイク</option></select><button class="btn primary" id="micBtn">マイクを有効にする</button></div>
   <div class="opts">
@@ -3427,8 +3429,9 @@ const peakHold={mic:{v:-99,t:0},mix:{v:-99,t:0}};
 let clipUntil=0;
 
 async function enableMic(auto=false){
-  // 0.13.8：3d.html はマイクを開かない（3D はカメラで動かし、音声は録らない）
-  if(OTONOHA_TARGET==='3d')return false;
+  // 0.13.15：3d.html は、動画（収録）のときだけマイクを開く（配信のときは開かない。口はカメラで動かす）。
+  // 0.13.8 で外していたが、スマホ・タブレットで声入りの動画が撮れなくなっていた
+  if(OTONOHA_TARGET==='3d'&&document.body.dataset.view!=='video')return false;
   try{
     audioEngine();
     if(auto)ctx.resume().catch(()=>{});else await ctx.resume();
@@ -7623,6 +7626,8 @@ function setApp(app,kind){
   document.body.dataset.view=app==='radio'?'radio':kind;
   try{localStorage.setItem(APP_KEY,app==='radio'?'radio':kind)}catch(_){}
   if(ctx)updateGains();
+  // 0.13.15：3d.html で動画に切り替えたら、マイクを開く（許可が済んでいれば、そのままつながる）。起動の途中（設定を読む前）は、起動の終わりでつなぐので何もしない
+  if(OTONOHA_TARGET==='3d'&&kind==='video'&&app==='live'&&window.__otonohaAudioUp&&!micLive())enableMic(true);
   window.__otonohaAppChanged?.(app)
 }
 function savedApp(){
@@ -7824,6 +7829,7 @@ async function storageKeep(){
   }
 
   updateStorage();
+  window.__otonohaAudioUp=true;
 
   if(!navigator.mediaDevices?.getUserMedia){
     $('#micBtn').disabled=true;
