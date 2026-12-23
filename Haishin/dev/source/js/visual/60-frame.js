@@ -63,6 +63,7 @@
   function renderNeeded(){
     if(outputWindow&&!outputWindow.closed)return true;
     if(appWinOpen())return true;
+    if(OTONOHA_SYS&&sysLinkActive())return true;
     if(studioCapturing||captureStarting)return true;
     const b=document.body.dataset;
     if(b.app!=='live')return false;
@@ -133,7 +134,11 @@
     background();
     effects(dt,now,'back');
     avHead=null;
-    if(sceneAvatar()){
+    // システムだけ（sys.html）：立ち絵（と、立ち絵に付く漫符）は描かない。マスコット・ミニキャラは、出すと決めたときだけ
+    if(OTONOHA_SYS){
+      if(sceneAvatar()&&sysShowMascot())drawMascots(now);
+      appLayerEmpty=true
+    }else if(sceneAvatar()){
       drawMascots(now);
       // アプリ表示で「キャラクターだけ」を使うときは、立ち絵を透過のレイヤーに描いてから配信画面へ写す（同じ動きをアプリ表示にも使う）
       const av=drawAvatar(now,mouth&&selfSpeak(),blink);
@@ -158,6 +163,7 @@
         outContext=null
       }
     }
+    if(OTONOHA_SYS)sysFrame();
     previewMirror(now);
     liteMirror(now);
     if(typeof vcFrame==='function')vcFrame(now);

@@ -802,3 +802,16 @@
 - 02-mic.js：3d では body.dataset.view が video のときだけ開く。61-capture.js：3d の例外をやめ、ほかのページと同じくマイクが要る。12-pages.js：3d で動画に切り替えたら enableMic(true)（起動の途中は window.__otonohaAudioUp がまだないので何もしない。起動の終わりの 13-minibar がつなぐ）。
 - 表示：data-3dvideo（base.css）＝3d.html では動画のときだけ出す。マイクの接続・音量計・studioMute・マイクの設定・マイクの音量・モニター・ダッキング。setRadio（BGMの締め）・vr-block・navRadio は data-not="3d" のまま。
 - 未確認：本物の iPhone・iPad で、カメラ（顔の読み取り）とマイクを同時に開いたときの動き。試験は Chromium の iPhone SE のまね（t0149）。
+
+## 2026-12-23 追記（STUDIO 0.13.16：システムだけ sys.html と、透過で送る sysview.html）
+
+- 作者の依頼：新しいパソコン（Windows 11）で、Live2D（nizima LIVE など）の立ち絵を OBS で重ね、オトノハは立ち絵なし・背景なし・ほかの仕組みは透過で出したい。作者の選択で「緑の背景（クロマキー）」と「本当の透過」の両方を作った。
+- build.py：sys.html は obs.html と同じものを外し、OTONOHA_BUILD_TARGET='obs' と OTONOHA_BUILD_SYS=true で組む（obs の決まりがそのまま効く）。js/visual/64-syslink.js は sys.html だけに入る（ONLY_SYS）。sysview.html は組み立てずに source/ から写す。
+- theme.js：OTONOHA_SYS（全部のページにある。sys 以外は false）。html[data-sys]。base.css：[data-sys-only] は sys だけ、[data-3dvideo]（マイクまわり）と #studioTest は sys で隠す。
+- 60-frame.js：OTONOHA_SYS のとき drawAvatar・drawManpu を呼ばない。マスコットは sysShowMascot() のときだけ。描き終わりに sysFrame()。renderNeeded は送っているあいだ true。
+- 30-drawing.js background()：OTONOHA_SYS なら sysBgNow()（送っているあいだは transparent、ほかは緑・青・透過の選択）。state.bg は書き換えない。
+- 02-mic.js：OTONOHA_SYS なら enableMic しない。
+- 設定は localStorage の otonoha-sys（bg・mascot・port・pw・auto）。合言葉はこのブラウザに平文で残る（OBS の WebSocket の合言葉。作者に伝えてある）。
+- 送り方：OBS WebSocket 版5（Hello→Identify（eventSubscriptions=1 で CustomEvent を受ける）→Identified、BroadcastCustomEvent）。eventData.otonoha='otonoha-sys1'、k=here/hello/offer/answer、from/to。ICE は集め終わってから一度に送る（trickle なし）。STUN は stun.l.google.com を足してある。
+- 並べ方：W≥H なら上下（上が黒の上の色、下が透明度の白）、縦長なら左右。受け取り側は videoWidth<videoHeight で上下と見分ける。WebGL で min(色,透明度) と透明度を出す（premultipliedAlpha）。
+- 試験：t0156（20件）、mockobs.js（8792、合言葉 himitsu）。本物の OBS（Windows）では未確認。とくに Chrome→OBS の CEF への WebRTC（mDNS の候補）、裏に回ったときの captureStream、Chrome の「ローカル ネットワークへのアクセス」の確認。

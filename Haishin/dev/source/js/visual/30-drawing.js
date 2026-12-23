@@ -660,6 +660,7 @@
   }
 
   function background(){
+    if(OTONOHA_SYS){backgroundFill(sysBgNow());return}
     const c=curChar();
     if(c&&c.bgMode==='own'){
       const im=charImgs[charKey(state.charId,'bg')];

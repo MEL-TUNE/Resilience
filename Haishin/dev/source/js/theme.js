@@ -5,6 +5,9 @@ const OTONOHA_NS=location.protocol==='file:'?'':'haishin-';
 // 分けたページ（obs.html＝配信（OBS）用、rec.html＝収録用）。index.html は全部入り。保存場所は3つとも共有する
 const OTONOHA_TARGET=(typeof OTONOHA_BUILD_TARGET==='string'&&OTONOHA_BUILD_TARGET)||'';
 if(OTONOHA_TARGET)document.documentElement.dataset.target=OTONOHA_TARGET;
+// システムだけ（sys.html）：配信（OBS）のページと同じ作りで、立ち絵を描かず、背景を緑・青・透過にする（0.13.16）
+const OTONOHA_SYS=typeof OTONOHA_BUILD_SYS!=='undefined'&&!!OTONOHA_BUILD_SYS;
+if(OTONOHA_SYS)document.documentElement.dataset.sys='';
 const LOOK_KEY=OTONOHA_NS?'meltune-haishin-studio-look-v1':'meltune-kissa-studio-look-v1';
 
 // 0.11.2：食べ物の色をより美味しそうに（地は食べ物の色を薄く、差し色は食べ物そのものの色、装飾は添え物の色）

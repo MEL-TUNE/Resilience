@@ -484,6 +484,17 @@ html[data-target="obs"] [data-not~="obs"],html[data-target="rec"] [data-not~="re
 html:not([data-target="3d"]) [data-only~="3d"],html[data-target="3d"] [data-not~="3d"]{display:none!important}
 /* 0.13.15：3d.html では、動画（スマホ・タブレットの収録）のときだけ出すもの（マイクまわり） */
 html[data-target="3d"] body:not([data-view="video"]) [data-3dvideo]{display:none!important}
+html:not([data-sys]) [data-sys-only]{display:none!important}
+html[data-sys] [data-3dvideo],html[data-sys] #studioTest,html[data-sys] [data-sys-not]{display:none!important}
+.sys-box .studio-row label{display:inline-flex;align-items:center;gap:4px}
+.sys-h{font-weight:700;margin-right:6px}
+.sys-h4{margin:12px 0 4px;font-size:14px}
+.sys-port input{width:7em}
+.sys-pw input{width:14em}
+.sys-state{margin:6px 0;padding:6px 10px;border-radius:8px;background:var(--i-p-12);font-size:13px}
+.sys-state[data-kind="ok"]{background:var(--a-p-20)}
+.sys-state[data-kind="ng"]{background:var(--w-p-20,var(--w-p-12))}
+.sys-url{word-break:break-all;font-family:monospace;font-size:11px}
 
 /* ---- 0.11.1：部屋の骨格（色は着せ替えのまま。変えるのは外枠・見出しの飾り・背景の模様・看板だけ） ---- */
 .room-plate{display:none}
@@ -1419,6 +1430,9 @@ const OTONOHA_NS=location.protocol==='file:'?'':'haishin-';
 // 分けたページ（obs.html＝配信（OBS）用、rec.html＝収録用）。index.html は全部入り。保存場所は3つとも共有する
 const OTONOHA_TARGET=(typeof OTONOHA_BUILD_TARGET==='string'&&OTONOHA_BUILD_TARGET)||'';
 if(OTONOHA_TARGET)document.documentElement.dataset.target=OTONOHA_TARGET;
+// システムだけ（sys.html）：配信（OBS）のページと同じ作りで、立ち絵を描かず、背景を緑・青・透過にする（0.13.16）
+const OTONOHA_SYS=typeof OTONOHA_BUILD_SYS!=='undefined'&&!!OTONOHA_BUILD_SYS;
+if(OTONOHA_SYS)document.documentElement.dataset.sys='';
 const LOOK_KEY=OTONOHA_NS?'meltune-haishin-studio-look-v1':'meltune-kissa-studio-look-v1';
 
 // 0.11.2：食べ物の色をより美味しそうに（地は食べ物の色を薄く、差し色は食べ物そのものの色、装飾は添え物の色）
@@ -1548,7 +1562,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.15 / 3D のページの動画にマイクの声を入れる</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.16 / システムだけ（立ち絵なし）の配信ページ</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1643,6 +1657,18 @@ lookPaint(look);
 <div class="studio-row stage-tools"><button id="studioMic" class="accent" data-3dvideo>マイクを接続</button><button id="studioTest" data-not="3d">口パクを試す</button><button id="studioOutput">映像だけ別窓</button><button id="studioFullscreen">全画面</button><span id="studioState" class="studio-state" data-3dvideo>マイク未接続</span></div>
 <div class="studio-meter" aria-label="マイク音量" data-3dvideo><i id="studioMeter"></i></div>
 <div class="studio-row"><button type="button" id="pvPin" class="pv-pin" aria-pressed="true">📌 上に固定：オン</button><small class="studio-mini" data-modes="stream">OBSには「配信用の映像ウインドウ」を取り込みます</small></div></div>
+<div class="tools-box sys-box" data-sys-only><h3>システムだけ（立ち絵なし）</h3>
+<p class="studio-note">このページは立ち絵を描きません。降らせる演出・テロップ・セトリ・高評価・大感謝などだけを出し、Live2D など別のソフトの立ち絵と、OBS で重ねるためのページです。登録した音・画像・セトリは、ほかのページと同じものを使います。</p>
+<div class="studio-row" role="radiogroup" aria-label="背景"><span class="sys-h">背景</span><label><input type="radio" name="sysBg" value="green"> 緑</label><label><input type="radio" name="sysBg" value="blue"> 青</label><label><input type="radio" name="sysBg" value="transparent"> 透過</label></div>
+<p class="studio-mini">緑・青：「映像だけ別窓」を OBS のウインドウキャプチャで取り込み、フィルタの「クロマキー」で抜きます。半透明のところ（光・影・ぼかし）は、ふちに色が残ったり薄くなったりします。<br>透過：下の「OBS へ透過で送る」を使います（別窓の背景は黒になります）。</p>
+<div class="studio-row"><label><input type="checkbox" id="sysMascot"> マスコット・ミニキャラを出す</label></div>
+<h4 class="sys-h4">OBS へ透過で送る</h4>
+<p class="studio-mini">OBS の「ツール」→「WebSocket サーバー設定」で、WebSocket サーバーを有効にします。「接続情報を表示」に出るポートと合言葉（パスワード）を、下に入れます。</p>
+<div class="studio-row"><label class="studio-field sys-port">ポート<input type="number" id="sysPort" min="1" max="65535" inputmode="numeric"></label><label class="studio-field sys-pw">合言葉（パスワード）<input type="password" id="sysPw" autocomplete="off" spellcheck="false"></label></div>
+<div class="studio-row"><button type="button" id="sysLinkBtn" class="accent">▶ OBS へ透過で送る</button><button type="button" id="sysUrlCopy">OBS 用の URL をコピー</button><label><input type="checkbox" id="sysAuto"> ページを開いたら、すぐ送り始める</label></div>
+<p class="sys-state" id="sysLinkState" role="status">止めています</p>
+<p class="studio-mini">OBS では「ソース」の「＋」→「ブラウザ」を足し、URL にコピーした URL を貼ります。幅と高さは、この映像と同じ（横なら 1920×1080 か 1280×720、縦なら 1080×1920 か 720×1280）にします。URL：<span id="sysViewUrl" class="sys-url"></span></p>
+<p class="studio-mini">コピーした URL には合言葉が入っています。人に見せないでください。このページを最小化すると、ブラウザが描くのを止めて映像が止まることがあります。別のウインドウにして、ほかの窓の後ろに置いてください。</p></div>
 </section>
 <section class="studio-card mode-section deck-panel" id="studioPlan" data-panel="plan">
 <h2>企画の準備</h2><p class="studio-note plan-lead">見出しを押すと開きます。ここで登録したものが、本番の「🎲 企画」にボタンとして並びます。</p>
@@ -3432,6 +3458,8 @@ async function enableMic(auto=false){
   // 0.13.15：3d.html は、動画（収録）のときだけマイクを開く（配信のときは開かない。口はカメラで動かす）。
   // 0.13.8 で外していたが、スマホ・タブレットで声入りの動画が撮れなくなっていた
   if(OTONOHA_TARGET==='3d'&&document.body.dataset.view!=='video')return false;
+  // 0.13.16：システムだけ（sys.html）は立ち絵がないので、口パクのためのマイクを開かない
+  if(OTONOHA_SYS)return false;
   try{
     audioEngine();
     if(auto)ctx.resume().catch(()=>{});else await ctx.resume();
@@ -12852,6 +12880,7 @@ let W=1280,
   }
 
   function background(){
+    if(OTONOHA_SYS){backgroundFill(sysBgNow());return}
     const c=curChar();
     if(c&&c.bgMode==='own'){
       const im=charImgs[charKey(state.charId,'bg')];
@@ -13462,6 +13491,7 @@ let frameToken=0,
   function renderNeeded(){
     if(outputWindow&&!outputWindow.closed)return true;
     if(appWinOpen())return true;
+    if(OTONOHA_SYS&&sysLinkActive())return true;
     if(studioCapturing||captureStarting)return true;
     const b=document.body.dataset;
     if(b.app!=='live')return false;
@@ -13532,7 +13562,11 @@ let frameToken=0,
     background();
     effects(dt,now,'back');
     avHead=null;
-    if(sceneAvatar()){
+    // システムだけ（sys.html）：立ち絵（と、立ち絵に付く漫符）は描かない。マスコット・ミニキャラは、出すと決めたときだけ
+    if(OTONOHA_SYS){
+      if(sceneAvatar()&&sysShowMascot())drawMascots(now);
+      appLayerEmpty=true
+    }else if(sceneAvatar()){
       drawMascots(now);
       // アプリ表示で「キャラクターだけ」を使うときは、立ち絵を透過のレイヤーに描いてから配信画面へ写す（同じ動きをアプリ表示にも使う）
       const av=drawAvatar(now,mouth&&selfSpeak(),blink);
@@ -13557,6 +13591,7 @@ let frameToken=0,
         outContext=null
       }
     }
+    if(OTONOHA_SYS)sysFrame();
     previewMirror(now);
     liteMirror(now);
     if(typeof vcFrame==='function')vcFrame(now);
