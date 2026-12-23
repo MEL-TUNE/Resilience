@@ -102,6 +102,7 @@
 | 61w-mp4.js | 動画の収録（0.11.17）：X にそのまま載せられる MP4（H.264・AAC）で録る Mp4Recorder（VcRecorder を継承、収録中は細切れの MP4 で途中保存）と、書き出すときに目次を先頭へ並べ直す mp4Faststart。obs.html には入れない |
 | 62-videos.js | 収録した動画の一覧と保存、途中で終わった収録の取り戻し |
 | 63-studio-files.js | .live の映像側（立ち絵・背景・アプリの HTML など）の受け渡し |
+| 64-syslink.js | システムだけ（sys.html だけに入る）：背景の緑・青・透過、マスコットを出すか、OBS へ透過で送る（OBS の WebSocket で取り次ぎ、WebRTC で sysview.html へ） |
 | 70-effects-perf.js | 季節の演出・画像のプリセット、なめらかさ・軽量モード、プレビュー |
 | 80-expressions.js | 表情差分 |
 | 81-mascots.js | マスコット |

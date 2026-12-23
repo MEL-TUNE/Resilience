@@ -16,6 +16,8 @@ async function enableMic(auto=false){
   // 0.13.15：3d.html は、動画（収録）のときだけマイクを開く（配信のときは開かない。口はカメラで動かす）。
   // 0.13.8 で外していたが、スマホ・タブレットで声入りの動画が撮れなくなっていた
   if(OTONOHA_TARGET==='3d'&&document.body.dataset.view!=='video')return false;
+  // 0.13.16：システムだけ（sys.html）は立ち絵がないので、口パクのためのマイクを開かない
+  if(OTONOHA_SYS)return false;
   try{
     audioEngine();
     if(auto)ctx.resume().catch(()=>{});else await ctx.resume();
