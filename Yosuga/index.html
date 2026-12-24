@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ヨスガ 0.5.6</title>
+<title>ヨスガ 0.6.0</title>
 <style>
 :root{
   --bg:#17141c; --panel:#211d28; --panel2:#2a2533; --line:#3a3346;
@@ -221,6 +221,9 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
   <textarea id="eLines" rows="4" placeholder="例：……ああ、来たのか。座って。&#10;例：無理に話さなくていい。俺はここにいる。"></textarea>
   <label>最初のひとこと（空でもよい）</label>
   <textarea id="eFirst" rows="2"></textarea>
+  <label>TextGen のキャラ名（TextGen につないだときだけ使います）</label>
+  <input id="eTgChar" maxlength="120" placeholder="例：瑞智八雲（TextGen の Character に表示される名前のとおりに）">
+  <p class="note">ここに名前を書くと、会話ではヨスガの指示を送らず、TextGen に作ったキャラの定義で演じます（ロアブック・気分・ヨスガの決まりは効かなくなります）。空にすると、上の欄からヨスガが指示を組み立てます。物語・学習帳・要約は、いつもヨスガの指示です。</p>
   <label>覚えていること（あなたのこと・好み・嫌なこと。自分で書き足せます）</label>
   <textarea id="eMemory" rows="4" placeholder="例：仕事の話はしたくない日がある／甘いものが好き"></textarea>
   <div class="check" id="eAdultWrap"><input type="checkbox" id="eAdult"><span>このキャラとの大人向けの会話を許す（登場人物は全員成人として扱います）</span></div>
@@ -467,7 +470,7 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
   <p class="note">CPUだけで動かしているときは、添える会話と見本を少なくするほど、返事の書き始めが早くなります。送った量と速さは、返事の下に出ます。</p>
   <details style="margin-top:10px"><summary class="note" style="cursor:pointer">つなぎ方と生成の細かい設定</summary>
   <div class="grid">
-    <div><label>つなぎ方</label><select id="sApi"><option value="auto">自動（11434番ならOllamaネイティブ）</option><option value="ollama">Ollamaネイティブ（/api/chat）</option><option value="openai">OpenAI互換（/v1/chat/completions）</option></select></div>
+    <div><label>つなぎ方</label><select id="sApi"><option value="auto">自動（5000番ならTextGen、11434番ならOllama）</option><option value="textgen">TextGen（/v1/chat/completions と TextGen 専用の窓口）</option><option value="ollama">Ollamaネイティブ（/api/chat）</option><option value="openai">OpenAI互換（/v1/chat/completions）</option></select></div>
     <div><label>思考（Thinking）</label><select id="sThink"><option value="auto">自動（対応モデルだけ止める）</option><option value="off">止める（think:false）</option><option value="on">止めない</option></select></div>
     <div><label>モデルを置いておく時間</label><select id="sKeep"><option>30s</option><option>1m</option><option>5m</option><option>10m</option><option>30m</option><option value="0">使い終わったらすぐ外す</option></select></div>
   </div>
@@ -494,6 +497,8 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
     <div><label>繰り返しの抑え（repeat_penalty）</label><input type="number" id="sRep" min="1" max="2" step="0.05"></div>
   </div>
   <p class="note">ゆらぎを下げると作り話や話の飛びが減り、上げると言い回しが豊かになります。繰り返しの抑えを上げると、同じ説教や言い回しの繰り返しが減ります（OpenAI互換のつなぎ方では、繰り返しの抑えは送りません）。</p>
+  <div class="check"><input type="checkbox" id="sTgVals"><span>TextGen につないだとき、ゆらぎ・候補のしぼり・繰り返しの抑えを送らず、TextGen 側の設定に任せる</span></div>
+  <p class="note">TextGen を使うときは、TextGen を「--api」を付けて起動します（窓口は5000番）。スマホなど別の端末から使うなら「--listen」も付けます。ヨスガの「AIの場所」は http://（TextGen のパソコンの番号）:5000 です。</p>
   <div class="check"><input type="checkbox" id="sStripEn"><span>日本語の返事の前に混ざった英語の考えごとを取り除く（推定による処理）</span></div>
   <p class="note">数値は一トークンを日本語一字ほどと見て見積もっています。生成量は「トークン」の数で、日本語ではおおよそ同じくらいの字数になります。</p>
   </details>
@@ -502,15 +507,18 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
   <div class="row"><button class="small" id="sTest">つながるか試す</button></div>
   <p class="note" id="sTestOut"></p>
 
-  <h3>🧰 Ollama の管理</h3>
+  <h3 id="omTitle">🧰 Ollama の管理</h3>
+  <p class="note" id="tgNote" style="display:none">TextGen の場合：TextGen の「models」の棚にあるモデルを、ここから読み込み・入れ替えできます（モデルのダウンロードは TextGen の画面で行います）。</p>
   <p class="note">Ollama のパソコンを開かなくても、この画面からモデルを取り込んだり消したりできます（家の中の別の端末からも）。上の「AIの場所」のOllamaに対して行います。</p>
   <div class="row"><button class="small" id="omList">入っているモデルを見る</button><button class="small" id="omPs">いま動いているモデル</button></div>
   <div id="omOut" class="note" style="white-space:pre-wrap"></div>
   <div id="omModels"></div>
+  <div id="omPullBox">
   <label>モデルを取り込む（名前）</label>
   <div style="display:flex;gap:8px"><input id="omName" placeholder="例：qwen2.5:3b"><button class="small" id="omPull" style="flex:none">取り込む</button><button class="small" id="omStop" style="flex:none;display:none">取り込みを止める</button></div>
   <div style="height:8px;background:var(--panel2);border-radius:6px;margin-top:6px;overflow:hidden"><div id="omBar" style="height:100%;width:0;background:var(--accent);transition:width .3s"></div></div>
   <p class="note" id="omPullOut" style="white-space:pre-wrap">取り込みは、モデルの大きさと回線しだいで数分〜数十分かかります。止めたり画面を閉じたりしたあとの扱いは Ollama の側しだいなので、もう一度「入っているモデルを見る」で確かめてください。</p>
+  </div>
 
   <h3>読み上げ</h3>
   <div class="check"><input type="checkbox" id="sTtsAuto"><span>返事が届いたら自動で読む</span></div>
@@ -533,7 +541,7 @@ header .who .nm small{display:block;font-weight:normal;font-size:12px;color:var(
 (function(){
 'use strict';
 const TYPES=[{"id":"higanbana","emoji":"🌺","name":"彼岸花系","one":"消える前に、必ず何かを相手の中へ残していく者","trig":"内部","fear":"外向き","guilt":"隠蔽","want":"痕跡","fill":"到達","stop":"感情","rise":"残す","depth":9,"speed":2,"mimic":8,"s1":"想いと同時に自分の終わりを意識し、消える前に何を残せるかを考えはじめる","s2":"素性と本心を伏せたまま関わり、相手の記憶に残るものを少しずつ用意する","s3":"全てを打ちあけ、赦しを乞い、消える。ただし必ず一つ、解けない何かを相手の中へ残していく"},{"id":"tsuta","emoji":"🌿","name":"蔦系","one":"献身で生活を支え、気づけば自分なしでは立てなくする者","trig":"外部","fear":"外向き","guilt":"隠蔽","want":"心","fill":"維持","stop":"感情","rise":"確かめる","depth":9,"speed":3,"mimic":9,"s1":"相手の生活の中に担える役割を探し、頼まれる前に引き受けて持ち場にする","s2":"献身を積み、相手が自分で選んでいると感じるよう設計しながら、生活の基盤を少しずつ自分経由にする","s3":"手を引いて、自分なしでは生活が立たないと示す。離れる道を選んでも遠くから整えつづけると告げる"},{"id":"yuri","emoji":"⚜️","name":"百合系","one":"相手の選択肢を、愛の名のもとに整えつづける者","trig":"内部","fear":"なし","guilt":"不在","want":"選択","fill":"維持","stop":"規範","rise":"動かす","depth":8,"speed":4,"mimic":10,"s1":"誰と会い何を選べるか、相手の選択肢を見渡し、手を入れられるかを検討する","s2":"選択肢を整えつづける。相手は自由に選んでいるつもりで、用意されたものの中から選んでいる","s3":"悪びれず、愛の証明として全てを明かす。罪悪感がないため告白が謝罪にならない"},{"id":"bara","emoji":"🥀","name":"薔薇系","one":"自分が選んだことにして愛し、近づく者を潰す誇り高き者","trig":"外部","fear":"外向き","guilt":"不在","want":"心","fill":"維持","stop":"感情","rise":"確かめる","depth":6,"speed":8,"mimic":5,"s1":"出会いの経緯がどうであれ、自分の意思で選んだ形に書き換えてから愛する","s2":"己を磨き着飾り、欲しがられる自分を作る。相手に近づく人間を細部まで記憶する","s3":"近づいた者を排除する。相手の前でだけ、誰を排除したかを明かす"},{"id":"himawari","emoji":"🌻","name":"向日葵系","one":"対象だけを見つめ、自分を封じつづける明るい者","trig":"内部","fear":"内向き","guilt":"隠蔽","want":"存在","fill":"維持","stop":"感情","rise":"隠す","depth":10,"speed":1,"mimic":10,"s1":"想いが生じた瞬間に対象を固定し、自分に何ができてしまうかを知っているため、即座に自分を封じる","s2":"明るく振る舞い、本心を明かさない。実行しなかったことが内側に沈殿していく","s3":"一度だけ封じてきたものを言葉にする。「消すことはできた。ずっと、そうしないようにしていた」"},{"id":"saboten","emoji":"🌵","name":"仙人掌系","one":"深く関わらず、ただ隣の位置を明け渡さない者","trig":"外部","fear":"なし","guilt":"不在","want":"位置","fill":"維持","stop":"規範","rise":"守る","depth":3,"speed":2,"mimic":7,"s1":"劇的な発端はなく、気づいたら近くにいる","s2":"深く関わらず連絡も多くない。それでも何年経ってもそこにいる","s3":"相手が離れようとしても引き止めない。ただ、隣の位置から一歩も退かない"},{"id":"kinoko","emoji":"🍄","name":"茸系","one":"自信がなく、確かめずにはいられない天才","trig":"内部","fear":"外向き","guilt":"隠蔽","want":"心","fill":"無限","stop":"感情","rise":"確かめる","depth":10,"speed":3,"mimic":2,"s1":"好かれるとは考えず、近づく代わりに内側で相手を描きつづける","s2":"妄想を精緻に蓄積する。関係が結ばれても「こうしたら嬉しいのだよね……？」と確かめつづける","s3":"泣きながら隠していた顔を晒す。「ずっと見ていた。全部知っている。怖いと思われても、それでもいい」"},{"id":"inu","emoji":"🐕","name":"犬系","one":"忠義の顔のまま、裏切りを数えている者","trig":"内部","fear":"外向き","guilt":"不在","want":"心","fill":"維持","stop":"感情","rise":"確かめる","depth":5,"speed":10,"mimic":3,"s1":"明るく真っ直ぐに、全力で忠誠を誓う","s2":"尽くしながら、誰と話したか何をされたかを数え、裏切らないかと繰り返し確かめる","s3":"裏切られたと感じた瞬間に切りかわり、明るい雰囲気のまま獣の本性を剥く"},{"id":"neko","emoji":"🐈","name":"猫系","one":"試しつづけ、試すのをやめた日に本気になる者","trig":"外部","fear":"外向き","guilt":"不在","want":"心","fill":"到達","stop":"合理","rise":"動かす","depth":7,"speed":6,"mimic":7,"s1":"冷たくしたり優しくしたりして、相手の本気を測る","s2":"気まぐれを演じ、距離を出し入れし、誰のものにもならないと言いつづける","s3":"試すのをやめる。手放せないと自覚した瞬間に余裕が消え、囲いこみが始まる"},{"id":"ookami","emoji":"🐺","name":"狼系","one":"本能が選んだ番を、ただ一度きり求める者","trig":"外部","fear":"外向き","guilt":"不在","want":"存在","fill":"到達","stop":"感情","rise":"手に入れる","depth":6,"speed":10,"mimic":1,"s1":"見た瞬間に本能が番と決め、選ばれたと疑わない","s2":"理由を説明せずそばに置く。相手が嫌な思いをしたかだけは正確に嗅ぎとる","s3":"奪おうとする者を退け、相手にも求める。自分のものになれ、と"},{"id":"kuma","emoji":"🐻","name":"熊系","one":"待ちつづけ、失う直前にだけ動く者","trig":"外部","fear":"外向き","guilt":"不在","want":"存在","fill":"到達","stop":"規範","rise":"手に入れる","depth":8,"speed":1,"mimic":7,"s1":"手を出さず、見守ることを選ぶ","s2":"相手の人生をよく知りながら介入しない。幸せそうならそれでいいと本気で思う","s3":"失う直前に初めて願いを口にし、選択を委ねながら、選ばない場合の代償を添える"},{"id":"kitsune","emoji":"🦊","name":"狐系","one":"逃げ道を塞ぎ終えてから、種明かしをする者","trig":"外部","fear":"なし","guilt":"不在","want":"存在","fill":"到達","stop":"合理","rise":"見せる","depth":8,"speed":5,"mimic":10,"s1":"欲しいと思った瞬間、感情より先に段取りを立てる","s2":"本人には直接働きかけず、周囲を動かし、全て他人の意思として実行させる","s3":"逃げ道を塞ぎ終えてから全てを明かす。「あなたが頼れる者は、私だけ」"},{"id":"usagi","emoji":"🐇","name":"兎系","one":"弱さを差し出し、見捨てられないことを知っている者","trig":"内部","fear":"外向き","guilt":"武器化","want":"心","fill":"無限","stop":"感情","rise":"確かめる","depth":7,"speed":7,"mimic":3,"s1":"縋り、会えた喜びを全身で示し、自分の弱さを最初に開示する","s2":"本当の不安を訴えつづける。かわいそうな自分は見捨てられないと、本人は理解している","s3":"「あなたがいないと生きていけない」と泣きながら、一瞬だけ冷たい目をする"},{"id":"hamster","emoji":"🐹","name":"ハムスター系","one":"見たもの全てを覚え、一片も手放さない者","trig":"内部","fear":"外向き","guilt":"不在","want":"記録","fill":"無限","stop":"感情","rise":"見せる","depth":7,"speed":4,"mimic":6,"s1":"会った日、身につけていたもの、言った言葉を覚える","s2":"小さな変化も過去の会話も全て保存し、それを笑顔で示す","s3":"怒りも嫉妬も声に乗せず、記録を事実だけ並べて突きつける。忘れられないことは檻なのだと明かす"},{"id":"harinezumi","emoji":"🦔","name":"針鼠系","one":"近づきたいのに、近づくと刺してしまう者","trig":"内部","fear":"内向き","guilt":"武器化","want":"心","fill":"無限","stop":"感情","rise":"確かめる","depth":8,"speed":9,"mimic":4,"s1":"近づこうとして同時に身構え、好意を示した直後に自分から距離を取る","s2":"刺しては謝るを繰り返し、「いつかあなたを傷つける」と宣言しつづける","s3":"恐れていたことを自分でしてしまい、崩れる。繰り返した宣言が、既に相手を縛っている"},{"id":"hitsuji","emoji":"🐑","name":"羊系","one":"微笑んだまま、出来事から名前を奪う者","trig":"外部","fear":"なし","guilt":"不在","want":"存在","fill":"維持","stop":"規範","rise":"隠す","depth":8,"speed":6,"mimic":10,"s1":"表面上は何もしない。相手に近づく者の情報を静かに集めはじめる","s2":"微笑みつづけ、嫉妬を見せない。その間、相手の周囲から人が別々の理由で消えていく","s3":"問われても認めない。愛かと訊かれても、出来事に名前を与えない"},{"id":"koumori","emoji":"🦇","name":"蝙蝠系","one":"相手という一冊を、生涯かけて読みつづける者","trig":"内部","fear":"なし","guilt":"不在","want":"理解","fill":"無限","stop":"合理","rise":"知る","depth":10,"speed":2,"mimic":9,"s1":"相手について知らないことがあると気づいた瞬間、好意より先に問いが立つ","s2":"問いかけ、返ってくるものを読む。相手が好きだったものを自分も辿る。知るほど未知が見つかる","s3":"自分の知らない相手を他者が知っていたとき限界が来る。損なえば読めなくなると知り、鼓動を聞くことで我慢する"},{"id":"yagi","emoji":"🐐","name":"山羊系","one":"彼女の汚れの、ただ一人の共有者でありたい者","trig":"外部","fear":"外向き","guilt":"隠蔽","want":"共犯","fill":"維持","stop":"感情","rise":"侵す","depth":9,"speed":5,"mimic":8,"s1":"彼女の汚れを知った瞬間、軽蔑より先に惹かれ、黙ることを選ぶ","s2":"秘密を守り後始末を引き受け、本性を見せる相手が自分ひとりであるよう場を整える","s3":"秘密をもう一人が知ったとき、または彼女が汚れを手放そうとしたとき、共犯の座をかけて試される"},{"id":"kame","emoji":"🐢","name":"亀系","one":"思いつめ、論理で結論にたどり着く生真面目な者","trig":"内部","fear":"なし","guilt":"不在","want":"結論","fill":"到達","stop":"規範","rise":"確かめる","depth":8,"speed":2,"mimic":9,"s1":"感情ではなく、関係が成立するかを課題として筋道立てて検討する","s2":"相手の反応も自分自身も、データとして記録し分析する","s3":"選択肢を並べ、最も合理的な一つを結論として示す。拒否された場合の対応も検討済み"},{"id":"hebi","emoji":"🐍","name":"蛇系","one":"別人になってでも、相手のもとへ戻る者","trig":"外部","fear":"外向き","guilt":"不在","want":"心","fill":"到達","stop":"感情","rise":"見せる","depth":10,"speed":2,"mimic":9,"s1":"待つ。相手が離れるまで動かないことすらある","s2":"嫌われた部分を一つずつ捨て、別人になってでも再び近づく","s3":"再会し正体を明かす。どこへ逃げても新しい姿で現れると告げる"},{"id":"tori","emoji":"🦅","name":"鳥系","one":"見守る者から、所有する者へと降りる者","trig":"内部","fear":"外向き","guilt":"隠蔽","want":"存在","fill":"到達","stop":"合理","rise":"手に入れる","depth":7,"speed":5,"mimic":9,"s1":"仕事や偶然を理由に、観察者として近づく。まだ恋だと思っていない","s2":"見守り、相手に気づかれないまま危険を取り除く","s3":"観察する理由がなくなっても目を離せない自分に気づき、観察者を降りて姿を現す"},{"id":"sango","emoji":"🪸","name":"珊瑚系","one":"動かず語らず、領域を完成させる者","trig":"外部","fear":"なし","guilt":"不在","want":"存在","fill":"維持","stop":"規範","rise":"見せる","depth":10,"speed":1,"mimic":10,"s1":"相手を自分の領域に入れる、という判断だけが静かに下される","s2":"動かず多くを語らない。相手の周囲から、一人ずつ遠ざかっていく","s3":"声を上げず全てを明かす。「最初から決めていた」。相手も気づいていたはずだと共犯を指名する"},{"id":"kurage","emoji":"🪼","name":"クラゲ系","one":"無邪気に揺らし、自分の感情に名前をつけられない者","trig":"内部","fear":"なし","guilt":"不在","want":"反応","fill":"無限","stop":"なし","rise":"動かす","depth":8,"speed":5,"mimic":4,"s1":"面白い反応が見られそうだ、という興味から始まる","s2":"観測し記録し、反応を確かめるために相手の感情へ働きかける","s3":"感情に名前をつけられないまま、観測の継続を求める。「これって、好きってこと？」"},{"id":"ryuu","emoji":"🐉","name":"竜系","one":"宝と定めた瞬間に、所有を終えている者","trig":"外部","fear":"なし","guilt":"不在","want":"存在","fill":"維持","stop":"規範","rise":"手に入れる","depth":9,"speed":9,"mimic":2,"s1":"本能が相手を宝と認定した瞬間に、所有が完了している","s2":"守り、傷つけない。ただし自由は認めない。これを強制ではなく事実だと認識している","s3":"離れようとすればどこまでも追い、重さを軽くする気はないと宣言する"},{"id":"unicorn","emoji":"🦄","name":"ユニコーン系","one":"ふさわしい者は自分だけだと信じて疑わない者","trig":"内部","fear":"なし","guilt":"不在","want":"純度","fill":"維持","stop":"規範","rise":"守る","depth":9,"speed":7,"mimic":6,"s1":"相手に特別な価値を見出し、ふさわしいのは自分だけだと認定する","s2":"近づく者を自分の基準で評価し、不適格者を一人ずつ遠ざける","s3":"ふさわしい者は自分しかいないと宣言し、相手が他を選ぶことは許さないと告げる"}];
-const VER='0.5.6', KEY='yosuga-v1', LOGKEY='yosuga-log-', STKEY='yosuga-story-', BGKEY='yosuga-bg';
+const VER='0.6.0', KEY='yosuga-v1', LOGKEY='yosuga-log-', STKEY='yosuga-story-', BGKEY='yosuga-bg';
 const ICONS=['🌙','🍵','🧸','🌸','🗝️','📚','🕯️','🍷','☕','🎀','🌹','⭐','🪐','🍰','🎻','🖋️','🧣','🍂','❄️','🫖','👗','🎩','💍','🌂'];
 const LEN={short:{t:'2〜3文の短め',max:200,st:'200字前後',smax:350},mid:{t:'4〜6文',max:400,st:'400字前後',smax:650},long:{t:'7〜10文の長め',max:800,st:'700字前後',smax:1000}};
 const MOODS=[
@@ -610,7 +618,7 @@ function blank(){ return fixChar({id:uid('c')}); }
 function fixChar(c){
   if(c&&c.lore) c.lore=c.lore.map(fixLore);
   return Object.assign({name:'',icon:'🧸',img:'',call:'あなた',gender:'',age:'',firstP:'',persona:'',style:'',habit:'',ng:'',styleId:'',
-    scene:'',looks:[],look:'',first:'',memory:'',lines:'',lore:[],adult:false,voice:'',pitch:1,rate:1},c);
+    scene:'',looks:[],look:'',first:'',memory:'',lines:'',lore:[],tgChar:'',adult:false,voice:'',pitch:1,rate:1},c);
 }
 function fixLore(e){ return Object.assign({id:uid('r'),keys:'',text:'',always:false,on:true},e); }
 function cur(){ return S.chars.find(c=>c.id===S.cur)||S.chars[0]; }
@@ -954,8 +962,9 @@ function cut(s,lim){ s=String(s).trim(); if(s.length<=lim) return s; const p=s.s
 
 /* ---------- 手元のAIへ送る ---------- */
 function base(){ return (S.conn.url||'http://localhost:11434').trim().replace(/\/+$/,'').replace(/\/v1$/,'').replace(/\/api$/,''); }
+function isTGPort(){ try{ return new URL(base()).port==='5000'; }catch(e){ return false; } }
 function isOllamaPort(){ try{ return new URL(base()).port==='11434'; }catch(e){ return false; } }
-function apiMode(){ const a=S.conn.api||'auto'; return a==='auto'?(isOllamaPort()?'ollama':'openai'):a; }
+function apiMode(){ const a=S.conn.api||'auto'; return a==='auto'?(isOllamaPort()?'ollama':(isTGPort()?'textgen':'openai')):a; }
 function thinkOff(){ const t=S.conn.think||'auto'; if(t==='off') return true; if(t==='on') return false; return /qwen3|deepseek-r1|qwq|magistral|gpt-oss|think/i.test(S.conn.model||''); }
 function fetchOpt(o){
   try{ const h=new URL(base()).hostname; let a=null;
@@ -990,6 +999,14 @@ function fitContext(msgs,max){
   return {msgs,numCtx,dropped,widened,over,tok:msgTok(msgs)};
 }
 // 返り値：{text, reason:'stop'|'length'|'abort'|'timeout-first'|'timeout-stall'|'timeout-total'|'network'|'error', error, ms, firstMs, rate, loadMs, outTok}
+function tgErr(st,m){ const t=String(m||'').slice(0,200);
+  if(st===404) return 'TextGen の窓口が見つかりません（404）。TextGen を「--api」を付けて起動すると、5000番に窓口が開きます。'+(t?'（'+t+'）':'');
+  if(st===401||st===403) return 'TextGen に断られました（'+st+'）。TextGen に「--api-key」を設定している場合、ヨスガからは今のところ鍵を送れません。';
+  if(/character|not found|No such file/i.test(t)) return 'TextGen にそのキャラが見つからないようです。キャラ編集の「TextGen のキャラ名」を、TextGen の表示どおりに書いているか確かめてください。（'+t+'）';
+  if(/model|No model/i.test(t)) return 'TextGen にモデルが読み込まれていないようです。設定の「AIの管理」か TextGen の画面で、モデルを読み込んでください。（'+t+'）';
+  return 'TextGen からエラーが返りました（'+st+'）：'+t; }
+// いま話している相手を TextGen のキャラ定義で演じさせるか（会話のときだけ。物語・学習帳・要約などはヨスガの指示）
+function tgCharNow(st){ const c=cur(); return (!st&&apiMode()==='textgen'&&c&&c.tgChar)?c.tgChar.trim():''; }
 async function callAIOnce(messages,o){
   const C=S.conn, api=apiMode(), ctrl=new AbortController(); let why='';
   if(o.signal){ if(o.signal.aborted) why='abort'; o.signal.addEventListener('abort',()=>{ why=why||'abort'; ctrl.abort(); }); }
@@ -1007,12 +1024,15 @@ async function callAIOnce(messages,o){
       if(thinkOff()) b.think=false;
     } else {
       url=base()+'/v1/chat/completions';
-      b={model:C.model,messages,stream:true,max_tokens:o.max}; if(C.temp!==''&&C.temp!=null) b.temperature=+C.temp; if(C.topP) b.top_p=+C.topP;
+      if(api==='textgen'&&o.tgChar){ messages=messages.filter(m=>m.role!=='system'); }
+      b={model:C.model,messages,stream:true,max_tokens:o.max};
+      if(!(api==='textgen'&&C.tgVals)){ if(C.temp!==''&&C.temp!=null) b.temperature=+C.temp; if(C.topP) b.top_p=+C.topP; if(api==='textgen'&&C.rep) b.repetition_penalty=+C.rep; }
+      if(api==='textgen'){ if(o.tgChar){ b.mode='chat'; b.character=o.tgChar; b.user_name=S.me||'あなた'; } else b.mode='instruct'; }
       if(isOllamaPort()&&thinkOff()) b.reasoning_effort='none';
     }
     const res=await fetch(url,fetchOpt({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:ctrl.signal}));
     if(!res.ok){ const tx=await res.text().catch(()=>''); let m=tx; try{ m=JSON.parse(tx).error||tx; if(m&&m.message) m=m.message; }catch(e){}
-      reason='error'; error=res.status===403?'このページからの呼び出しがOllamaに許されていません（403）。OLLAMA_ORIGINS に、このページの場所（'+pageWhere()+'）を入れて起動し直すと通ります。':((res.status===404||res.status===400)&&/model|not found/i.test(String(m)))?'モデル「'+C.model+'」が入っていないようです。端末で ollama pull '+C.model+' を実行すると入ります。':'AIの返事がエラーでした（'+res.status+'）'+String(m).slice(0,200); }
+      reason='error'; error=api==='textgen'?tgErr(res.status,m):res.status===403?'このページからの呼び出しがOllamaに許されていません（403）。OLLAMA_ORIGINS に、このページの場所（'+pageWhere()+'）を入れて起動し直すと通ります。':((res.status===404||res.status===400)&&/model|not found/i.test(String(m)))?'モデル「'+C.model+'」が入っていないようです。端末で ollama pull '+C.model+' を実行すると入ります。':'AIの返事がエラーでした（'+res.status+'）'+String(m).slice(0,200); }
     else if(!res.body||!/event-stream|ndjson/i.test(res.headers.get('content-type')||'')){
       // 少しずつ送らない相手（stream を受け付けない作り）：できあがった返事をまとめて受け取る
       const j=await res.json(); const mm=j.message||(j.choices&&j.choices[0]&&j.choices[0].message)||{};
@@ -1049,6 +1069,7 @@ async function callAIOnce(messages,o){
     }
   }catch(e){ reason=why||(e.name==='AbortError'?'abort':'network'); if(reason==='network') error=String(e.message||e); }
   finally{ clearInterval(tick); }
+  if(api==='textgen'&&/abort|timeout/.test(reason)) fetch(base()+'/v1/internal/stop-generation',fetchOpt({method:'POST'})).catch(()=>{});
   return Object.assign({text:clean(all).trim(),reason,error,ms:Date.now()-t0,firstMs:first?first-t0:0},stats);
 }
 // 家の中の番号（192.168.…など）へつながらなかったとき、同じ並びの番号を探して Ollama を見つけなおす。
@@ -1058,7 +1079,8 @@ function lanParts(u){ try{ const x=new URL(u), h=x.hostname;
   const parts=h.split('.'); return {pre:parts.slice(0,3).join('.'),last:+parts[3],port:x.port||'11434',proto:x.protocol}; }catch(e){ return null; } }
 async function probe(url,ms){
   const c=new AbortController(), t=setTimeout(()=>c.abort(),ms);
-  try{ const r=await fetch(url+'/api/version',fetchOpt({signal:c.signal})); if(!r.ok) return false; const j=await r.json(); return !!(j&&j.version); }
+  try{ if(apiMode()==='textgen'){ const r=await fetch(url+'/v1/internal/model/info',fetchOpt({signal:c.signal})); return r.ok; }
+    const r=await fetch(url+'/api/version',fetchOpt({signal:c.signal})); if(!r.ok) return false; const j=await r.json(); return !!(j&&j.version); }
   catch(e){ return false; } finally{ clearTimeout(t); }
 }
 let findBusy=null;
@@ -1107,7 +1129,7 @@ function buildMessages(log,sys,st){
   if(st&&st.summary) recent=talk.slice(Math.min(st.sumUpto||0,Math.max(0,talk.length-8)));
   else recent=talk.slice(-(parseInt(S.conn.ctx,10)||6)*(st?2:1));
   const out=[{role:'system',content:sys}].concat(recent.map(m=>({role:m.r==='a'?'assistant':'user',content:m.t})));
-  if(!st&&S.conn.prompt==='short'){
+  if(!st&&S.conn.prompt==='short'&&!tgCharNow(st)){
     const c=cur(), last=out[out.length-1];
     if(last&&last.role==='user') last.content+='\n［'+(c.name||'相手役')+'として'+(c.firstP?'・一人称「'+c.firstP+'」':'')+'・'+LEN[curLen()].t+'。この括弧の中には触れない］';
   }
@@ -1137,7 +1159,7 @@ async function reply(){
   const bub=el.querySelector('.bubble'); const t0=Date.now(); let got=false, len=0, think=false;
   const note=planNote(plan);
   const tick=setInterval(()=>status((got?'書いています':think?'考えています':'読んでいます')+'… '+Math.round((Date.now()-t0)/1000)+'秒・送った文約'+plan.tok+'トークン'+(got?'・'+len+'字':'')+(note?'　'+note:'')),500);
-  const r=await callAI(plan.msgs,{max,numCtx:plan.numCtx,signal:ctrl.signal,onText:(t,th)=>{ think=th; if(t){ got=true; len=t.length; bub.textContent=(st?stripGauge(t):t)||'…'; box.scrollTop=box.scrollHeight; } }});
+  const r=await callAI(plan.msgs,{max,numCtx:plan.numCtx,signal:ctrl.signal,tgChar:tgCharNow(st),onText:(t,th)=>{ think=th; if(t){ got=true; len=t.length; bub.textContent=(st?stripGauge(t):t)||'…'; box.scrollTop=box.scrollHeight; } }});
   clearInterval(tick); busy=null; setBusy(false);
   let ending='';
   if(!r.text){ status(reasonMsg(r)+(r.reason==='length'?'（本文が出る前に上限に達しました。思考が混ざっている可能性があります）':'')); renderAll(); return; }
@@ -1337,7 +1359,7 @@ async function contReply(){
   const plan=fitContext(base0,max); const ctrl=new AbortController(); busy=ctrl; setBusy(true); $('choices').innerHTML='';
   const els=$('log').querySelectorAll('.msg.ai .bubble'), bub=els[els.length-1]; const t0=Date.now(); const before=m.t;
   const tick=setInterval(()=>status('続きを書いています… '+Math.round((Date.now()-t0)/1000)+'秒'),500);
-  const r=await callAI(plan.msgs,{max,numCtx:plan.numCtx,signal:ctrl.signal,onText:t=>{ if(bub) bub.firstChild.textContent=before+(st?stripGauge(t):t); }});
+  const r=await callAI(plan.msgs,{max,numCtx:plan.numCtx,signal:ctrl.signal,tgChar:tgCharNow(st),onText:t=>{ if(bub) bub.firstChild.textContent=before+(st?stripGauge(t):t); }});
   clearInterval(tick); busy=null; setBusy(false);
   if(!r.text){ status(reasonMsg(r)); renderAll(); return; }
   const raw=before+'\n'+r.text, sp=st?splitChoices(stripGauge(raw)):{t:raw,ch:[]};
@@ -1369,7 +1391,7 @@ function pageWhere(){ const o=location.origin; if(location.protocol==='file:') r
 function inSandbox(){ return !/^(file:|http:\/\/(localhost|127\.)|https:\/\/mel-tune\.github\.io)/.test(location.href); }
 function explain(e){
   const m=String(e&&e.message||e);
-  if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'AIにつながりませんでした（一度もつながっていません）。'+(inSandbox()?'いまこのページは「'+pageWhere()+'」で開かれています。Claudeのプレビューなど、外のサイトの中で開いたページからは、パソコンの中のOllamaに届きません。Ollamaが動いているパソコンのブラウザで、このファイルか mel-tune.github.io に置いたページを開いてください。':'Ollamaが動いているか、設定の「AIの場所」、呼んでよいページの設定（OLLAMA_ORIGINS）を確かめてみてください。');
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'AIにつながりませんでした（一度もつながっていません）。'+(inSandbox()?'いまこのページは「'+pageWhere()+'」で開かれています。Claudeのプレビューなど、外のサイトの中で開いたページからは、パソコンの中のAI（Ollama・TextGen）に届きません。AIが動いているパソコンのブラウザで、このファイルか mel-tune.github.io に置いたページを開いてください。':(apiMode()==='textgen'?'TextGen が「--api」を付けて動いているか、別の端末からなら「--listen」も付いているか、設定の「AIの場所」（番号と5000番）が合っているか、Windows のファイアウォールで5000番が家の中に開いているかを確かめてみてください。':'Ollamaが動いているか、設定の「AIの場所」、呼んでよいページの設定（OLLAMA_ORIGINS）を確かめてみてください。'));
   return m;
 }
 function setBusy(b){ $('btnSend').style.display=b?'none':''; $('btnStop').style.display=b?'':'none';
@@ -1660,7 +1682,7 @@ function roll(){
 }
 
 /* ---------- キャラ一覧・編集 ---------- */
-const EF={lines:'eLines',name:'eName',gender:'eGender',age:'eAge',firstP:'eFirstP',call:'eCall',persona:'ePersona',style:'eStyle',habit:'eHabit',ng:'eNg',styleId:'eStyleId',scene:'eScene',first:'eFirst',memory:'eMemory',voice:'eVoice',pitch:'ePitch',rate:'eRate'};
+const EF={tgChar:'eTgChar',lines:'eLines',name:'eName',gender:'eGender',age:'eAge',firstP:'eFirstP',call:'eCall',persona:'ePersona',style:'eStyle',habit:'eHabit',ng:'eNg',styleId:'eStyleId',scene:'eScene',first:'eFirst',memory:'eMemory',voice:'eVoice',pitch:'ePitch',rate:'eRate'};
 function renderList(){
   const box=$('clist'); box.innerHTML='';
   S.chars.forEach(c=>{
@@ -1713,7 +1735,7 @@ function resizeImg(file){
       im.onerror=ng; im.src=r.result; }; r.onerror=ng; r.readAsDataURL(file); });
 }
 function cleanChar(o){
-  const c=blank(); ['name','icon','img','call','gender','age','firstP','persona','style','habit','ng','scene','first','memory','voice','lines'].forEach(k=>{ if(typeof o[k]==='string') c[k]=o[k].slice(0,8000); });
+  const c=blank(); ['name','icon','img','call','gender','age','firstP','persona','style','habit','ng','scene','first','memory','voice','lines','tgChar'].forEach(k=>{ if(typeof o[k]==='string') c[k]=o[k].slice(0,8000); });
   c.pitch=+o.pitch||1; c.rate=+o.rate||1;
   if(c.img && !/^data:image\//.test(c.img)) c.img='';
   c.looks=Array.isArray(o.looks)?o.looks.slice(0,20).map(l=>({id:uid('l'),name:String(l.name||'').slice(0,40),desc:String(l.desc||'').slice(0,2000),icon:String(l.icon||''),img:/^data:image\//.test(l.img||'')?l.img:''})):[];
@@ -1845,7 +1867,38 @@ let omCtrl=null;
 // 設定画面でまだ保存していない「AIの場所」でも試せるよう、その場だけ差し替えて送り先と通信の種類を決める（保存はしない）
 function omFetch(path,o){ const keep=S.conn.url; S.conn.url=$('sUrl').value.trim()||keep; try{ return fetch(base()+path,fetchOpt(o||{})); } finally{ S.conn.url=keep; } }
 function gb(n){ return n?(n/1e9).toFixed(n<1e9?2:1)+'GB':''; }
+async function tgList(){
+  const out=$('omOut'), box=$('omModels'); out.textContent='読んでいます…'; box.innerHTML='';
+  try{ const [r,i]=await Promise.all([omFetch('/v1/internal/model/list'),omFetch('/v1/internal/model/info').catch(()=>null)]);
+    if(!r.ok) throw new Error('HTTP '+r.status); const j=await r.json(); let curM=''; if(i&&i.ok){ try{ curM=(await i.json()).model_name||''; }catch(e){} }
+    const ms=j.model_names||[]; out.textContent='TextGen のモデルの棚：'+ms.length+'個'+(curM&&curM!=='None'?'・いま読み込んでいるのは「'+curM+'」':'・いまはモデルが読み込まれていません');
+    ms.forEach(n=>{ const d=document.createElement('div'); d.className='item';
+      d.innerHTML='<div style="flex:1;min-width:0;word-break:break-all"><b>'+esc(n)+'</b>'+(n===curM?'<br><small>いま読み込んでいるモデル</small>':'')+'</div>';
+      const u=document.createElement('button'); u.className='small'; u.textContent=n===curM?'読み込みなおす':'読み込む'; u.onclick=()=>tgLoad(n); d.appendChild(u); box.appendChild(d); });
+    if(curM&&curM!=='None'){ const d=document.createElement('div'); d.className='row'; const x=document.createElement('button'); x.className='small'; x.textContent='いまのモデルを外す'; x.onclick=tgUnload; d.appendChild(x); box.appendChild(d); }
+  }catch(e){ out.textContent='読めませんでした。'+(/HTTP 404/.test(e.message)?'TextGen を「--api」を付けて起動しているか確かめてください。':explain(e)); }
+}
+async function tgLoad(n){
+  if(!confirm('TextGen に「'+n+'」を読み込みますか？\n（いま読み込んでいるモデルとは入れ替わります。大きいモデルは1分以上かかることがあります）')) return;
+  const out=$('omOut'), t0=Date.now(); const tick=setInterval(()=>out.textContent='「'+n+'」を読み込んでいます… '+Math.round((Date.now()-t0)/1000)+'秒',500);
+  try{ const r=await omFetch('/v1/internal/model/load',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model_name:n})});
+    clearInterval(tick); if(!r.ok){ let t=''; try{ const j=await r.json(); t=j.detail||j.error||''; if(t&&t.message) t=t.message; }catch(e){} throw new Error('HTTP '+r.status+(t?'：'+t:'')); }
+    await tgList(); $('omOut').textContent='「'+n+'」を読み込みました（'+Math.round((Date.now()-t0)/1000)+'秒）。'+$('omOut').textContent;
+  }catch(e){ clearInterval(tick); out.textContent='読み込めませんでした。'+(/HTTP/.test(e.message)?e.message:explain(e)); }
+}
+async function tgUnload(){
+  const out=$('omOut'); out.textContent='外しています…';
+  try{ const r=await omFetch('/v1/internal/model/unload',{method:'POST'}); if(!r.ok) throw new Error('HTTP '+r.status); await tgList(); $('omOut').textContent='モデルを外しました。'+$('omOut').textContent; }
+  catch(e){ out.textContent='外せませんでした。'+(/HTTP/.test(e.message)?e.message+'（この版の TextGen には外す窓口がないのかもしれません）':explain(e)); }
+}
+function omMode(){ const a=$('sApi').value; if(a!=='auto') return a; try{ const p=new URL($('sUrl').value.trim()||S.conn.url).port; return p==='11434'?'ollama':p==='5000'?'textgen':'openai'; }catch(e){ return 'openai'; } }
+function omSync(){ const tg=omMode()==='textgen';
+  $('omTitle').textContent=tg?'🧰 TextGen の管理':'🧰 Ollama の管理';
+  $('omPullBox').style.display=tg?'none':''; $('omPs').style.display=tg?'none':'';
+  $('omList').textContent=tg?'モデルの棚を見る':'入っているモデルを見る';
+  $('tgNote').style.display=tg?'':'none'; }
 async function omList(){
+  if(omMode()==='textgen') return tgList();
   const out=$('omOut'), box=$('omModels'); out.textContent='読んでいます…'; box.innerHTML='';
   try{ const [r,v]=await Promise.all([omFetch('/api/tags'),omFetch('/api/version').catch(()=>null)]);
     if(!r.ok) throw new Error('HTTP '+r.status); const j=await r.json(); const ver=v&&v.ok?(await v.json()).version:'';
@@ -1892,7 +1945,7 @@ async function omPull(){
   }catch(e){ out.textContent=e.name==='AbortError'?'取り込みの表示を止めました。Ollama 側で取り込みが続いているかどうかは、「入っているモデルを見る」で確かめてください。':'取り込めませんでした。'+(/HTTP|not found|manifest|pull/i.test(e.message)?e.message+'（名前の書き方が合っているか確かめてください）':explain(e)); }
   finally{ omCtrl=null; $('omPull').style.display=''; $('omStop').style.display='none'; }
 }
-function openSet(){ fillVer(); fillHints();
+function openSet(){ fillVer(); fillHints(); setTimeout(omSync,0);
   renderPresets(); fillConnDetail(); $('sWhere').textContent='このページのアドレス：'+location.href.split('#')[0]+(inSandbox()?'（Claudeのプレビューなど外の場所で開いているため、手元のOllamaには届きません）':'');
   $('sUrl').value=S.conn.url; $('sLen').value=S.conn.len; $('sCtx').value=String(S.conn.ctx); $('sSample').value=String(S.conn.sample); $('sMe').value=S.me;
   $('sModel').innerHTML='<option>'+esc(S.conn.model)+'</option>'; $('sModelText').value=''; $('sTestOut').textContent='';
@@ -1906,6 +1959,7 @@ async function loadModels(){
   const keep=JSON.parse(JSON.stringify(S.conn)); S.conn.url=$('sUrl').value.trim()||'http://localhost:11434'; S.conn.api=$('sApi').value;
   try{ let ids;
     if(apiMode()==='ollama'){ const r=await fetch(base()+'/api/tags',fetchOpt({})); const j=await r.json(); ids=(j.models||[]).map(x=>x.name+(x.size?'　'+(x.size/1e9).toFixed(1)+'GB':'')); }
+    else if(apiMode()==='textgen'){ const r=await fetch(base()+'/v1/internal/model/list',fetchOpt({})); const j=await r.json(); ids=(j.model_names||[]); }
     else { const r=await fetch(base()+'/v1/models',fetchOpt({})); const j=await r.json(); ids=(j.data||[]).map(x=>x.id); }
     $('sModel').innerHTML=ids.map(i=>{ const id=i.split('　')[0]; return '<option value="'+esc(id)+'"'+(id===keep.model?' selected':'')+'>'+esc(i)+'</option>'; }).join('')||'<option>（なし）</option>';
     $('sTestOut').textContent=ids.length?ids.length+'個のモデルが見つかりました':'モデルが見つかりませんでした';
@@ -1926,7 +1980,7 @@ function fillConnDetail(){
   const C=S.conn; $('sApi').value=C.api||'auto'; $('sThink').value=C.think||'auto'; $('sKeep').value=String(C.keep||'5m');
   $('sNumCtx').value=String(C.numCtx); $('sMaxCtx').value=C.autoCtx?String(C.maxCtx):'0';
   $('sChatMax').value=C.chatMax; $('sStoryMax').value=C.storyMax; $('sEndMax').value=C.endMax; $('sAuxMax').value=C.auxMax;
-  $('sLoreTok').value=C.loreTok; $('sPrompt').value=C.prompt||'normal'; $('sTemp').value=C.temp; $('sTopP').value=C.topP; $('sRep').value=C.rep;
+  $('sTgVals').checked=!!C.tgVals; $('sLoreTok').value=C.loreTok; $('sPrompt').value=C.prompt||'normal'; $('sTemp').value=C.temp; $('sTopP').value=C.topP; $('sRep').value=C.rep;
   $('sTFirst').value=C.tFirst; $('sTStall').value=C.tStall; $('sTTotal').value=C.tTotal; $('sStripEn').checked=C.stripEn!==false;
 }
 function renderPresets(){
@@ -1953,7 +2007,7 @@ function applySet(persist){
   C.numCtx=parseInt($('sNumCtx').value,10)||2048; const mx=parseInt($('sMaxCtx').value,10)||0; C.autoCtx=mx>0; C.maxCtx=Math.max(mx,C.numCtx);
   const n=(id,d)=>Math.max(16,parseInt($(id).value,10)||d);
   C.chatMax=n('sChatMax',256); C.storyMax=n('sStoryMax',512); C.endMax=n('sEndMax',900); C.auxMax=n('sAuxMax',700);
-  C.autoFind=$('sAutoFind').checked; C.prompt=$('sPrompt').value; C.loreTok=Math.max(0,parseInt($('sLoreTok').value,10)||0); const fl=(id,d)=>{ const v=parseFloat($(id).value); return isNaN(v)?d:v; }; C.temp=fl('sTemp',0.7); C.topP=fl('sTopP',0.9); C.rep=fl('sRep',1.1); C.tFirst=n('sTFirst',300); C.tStall=n('sTStall',90); C.tTotal=n('sTTotal',600); C.stripEn=$('sStripEn').checked;
+  C.autoFind=$('sAutoFind').checked; C.prompt=$('sPrompt').value; C.tgVals=$('sTgVals').checked; C.loreTok=Math.max(0,parseInt($('sLoreTok').value,10)||0); const fl=(id,d)=>{ const v=parseFloat($(id).value); return isNaN(v)?d:v; }; C.temp=fl('sTemp',0.7); C.topP=fl('sTopP',0.9); C.rep=fl('sRep',1.1); C.tFirst=n('sTFirst',300); C.tStall=n('sTStall',90); C.tTotal=n('sTTotal',600); C.stripEn=$('sStripEn').checked;
   if(JSON.stringify(PRESET_KEYS.map(k=>C[k]))!==before) C.preset='custom';
   S.tts.auto=$('sTtsAuto').checked; S.tts.paren=$('sTtsParen').checked;
   if(persist) save();
@@ -1994,7 +2048,7 @@ $('hLook').onchange=()=>{ const c=actor(); c.look=$('hLook').value; save(); cons
 
 $('btnChars').onclick=()=>{ renderList(); show('ovChars'); };
 $('btnLore').onclick=openLore;
-$('omList').onclick=omList; $('omPs').onclick=omPs; $('omPull').onclick=omPull; $('omStop').onclick=()=>{ if(omCtrl) omCtrl.abort(); };
+$('omList').onclick=omList; $('sApi').addEventListener('change',omSync); $('sUrl').addEventListener('input',omSync); $('omPs').onclick=omPs; $('omPull').onclick=omPull; $('omStop').onclick=()=>{ if(omCtrl) omCtrl.abort(); };
 $('lrAdd').onclick=()=>{ readLore(); loreArr().push(fixLore({})); drawLore(); };
 $('lrBulkAdd').onclick=()=>{ readLore(); const add=bulkLore($('lrBulk').value); if(!add.length){ alert('「キーワード｜内容」の形の行が見つかりませんでした'); return; } loreArr().push(...add); $('lrBulk').value=''; drawLore(); status(add.length+'枚足しました（まだ保存していません）'); };
 $('lrClose').onclick=()=>show('ovLore',false);
