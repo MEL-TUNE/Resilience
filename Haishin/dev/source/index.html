@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.16 / システムだけ（立ち絵なし）の配信ページ</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.17 / 企画のボタンが出ないことがあったのを直す・不具合の記録</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -747,6 +747,12 @@
   <div class="opts" data-modes="radio"><span style="font-weight:700">録音と同時に保存：</span><label><input type="checkbox" id="keepVoice">声だけ</label><label><input type="checkbox" id="keepProg">BGM＋効果音だけ</label></div>
   <p class="note">エコー除去などはブラウザの通話向け処理です。声質が変わるため初期値は切ってあります。スピーカーで収録するときは、BGMや効果音がマイクに回り込まないよう、録音中のモニター音が自動で消えます（上の「音量」欄で変更できます）。</p>
   <p class="note" id="micHelp">開くたびにマイクの許可を求められる場合は、許可の画面で「サイトにアクセスしている間は許可する」（Chrome）を選ぶか、ブラウザのサイト設定でマイクを「許可」にすると、次回から自動でつながります。</p>
+ </section>
+ <section class="panel grp-common" aria-labelledby="errTitle" id="errSection">
+  <h3 id="errTitle">不具合の記録 <span>画面の一部が出ない・動かないときに、ここに残ります</span></h3>
+  <textarea id="errLog" class="studio-textarea err-log" readonly rows="4" spellcheck="false"></textarea>
+  <div class="end-row"><button class="btn" id="errCopy" type="button">記録をコピー</button></div>
+  <p class="note">このページを開いているあいだに起きたものだけです（閉じると消えます）。不具合を伝えるときは、この文を貼ってもらえると、どこで止まったかが分かります。音・画像・鍵などの中身は入りません。</p>
  </section>
  <section class="panel grp-common" aria-labelledby="fileTitle">
   <h3 id="fileTitle">設定ファイル <span>控え（バックアップ）・別の端末への引き継ぎ用</span></h3>

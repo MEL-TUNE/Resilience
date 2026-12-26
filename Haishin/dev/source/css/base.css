@@ -477,6 +477,8 @@ html:not([data-target="3d"]) [data-only~="3d"],html[data-target="3d"] [data-not~
 /* 0.13.15：3d.html では、動画（スマホ・タブレットの収録）のときだけ出すもの（マイクまわり） */
 html[data-target="3d"] body:not([data-view="video"]) [data-3dvideo]{display:none!important}
 html:not([data-sys]) [data-sys-only]{display:none!important}
+.err-log{font-family:monospace;font-size:11px;min-height:5em}
+#errSection[data-has="1"]{outline:2px solid var(--rec,#c8463c);outline-offset:-2px}
 html[data-sys] [data-3dvideo],html[data-sys] #studioTest,html[data-sys] [data-sys-not]{display:none!important}
 .sys-box .studio-row label{display:inline-flex;align-items:center;gap:4px}
 .sys-h{font-weight:700;margin-right:6px}

@@ -5,11 +5,12 @@
   // 並べるもの（シチュエーションは、セリフのあるものだけ）
   function ponItems(){
     const out=[];
-    for(const s of serifList())if(serifLines(s).length)out.push({id:'s:'+s.id,kind:'serif',label:'💬 '+s.title,s});
+    // 0.13.17：セリフ帳・お題帳・アプリのどれかの読み取りで失敗しても、ほかのボタン（とくにくじ）は並べる
+    try{for(const s of serifList())if(serifLines(s).length)out.push({id:'s:'+s.id,kind:'serif',label:'💬 '+s.title,s})}catch(e){otonohaErr('企画のボタン（セリフ帳）',e)}
     // 0.9.9：スロット・ルーレット・サイコロは常に並べる。お題帳は、中身のある冊をすべて並べる（コメントの冊は「1件流す」）
     out.push({id:'slot',kind:'slot',label:'🎰 スロット'},{id:'wheel',kind:'wheel',label:'🎡 ルーレット'},{id:'dice',kind:'dice',label:'🎲 サイコロ'});
-    for(const d of topicCfg().decks)if(d.items.some(it=>it.st!=='rej'))out.push({id:'topic:'+d.id,kind:'topic',label:(d.rand?'🎤 '+d.name+'：引く':d.mode==='comment'?'💬 '+d.name+'：1件流す':'📌 '+d.name+'：次へ'),d});
-    for(const a of appList())out.push({id:'a:'+a.id,kind:'app',label:(a.kind==='url'?'🔗 ':'📄 ')+a.name,a});
+    try{for(const d of topicCfg().decks)if((d.items||[]).some(it=>it&&it.st!=='rej'))out.push({id:'topic:'+d.id,kind:'topic',label:(d.rand?'🎤 '+d.name+'：引く':d.mode==='comment'?'💬 '+d.name+'：1件流す':'📌 '+d.name+'：次へ'),d})}catch(e){otonohaErr('企画のボタン（お題帳）',e)}
+    try{for(const a of appList())out.push({id:'a:'+a.id,kind:'app',label:(a.kind==='url'?'🔗 ':'📄 ')+a.name,a})}catch(e){otonohaErr('企画のボタン（アプリ）',e)}
     return out
   }
   function ponSerif(s){
@@ -64,7 +65,8 @@
     const shown=all.filter(it=>it.kind==='serif'?(sv==='all'||sv==='s:'+it.s.id):!c.hide.includes(it.id));
     const sig=JSON.stringify([shown.map(it=>it.id+it.label),all.map(it=>it.id+it.label),c.app,sv]);
     if(sig!==ponSig){
-      ponSig=sig;
+      // 0.13.17：作り終えてから印を付ける（途中で失敗したとき、次の呼び出しで作り直せるように）
+      ponSig='';
       ponNodes=shown.map(it=>{
         const b=document.createElement('button');b.type='button';b.className='pon-btn pon-'+it.kind;
         {const lb=document.createElement('span');lb.className='pon-lb';lb.textContent=it.label;b.append(lb)}
@@ -93,7 +95,8 @@
         cb.onchange=()=>{c.hide=cb.checked?c.hide.filter(x=>x!==it.id):[...c.hide,it.id].slice(-300);save();renderPon();renderTopicHand()};
         l.append(cb,' '+it.label);return l
       }));
-      E('ponApp').value=c.app
+      E('ponApp').value=c.app;
+      ponSig=sig
     }
     ponState()
   }

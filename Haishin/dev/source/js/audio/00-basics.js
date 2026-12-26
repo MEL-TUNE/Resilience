@@ -647,6 +647,41 @@ window.addEventListener('pagehide',flushSaves);
 window.addEventListener('beforeunload',flushSaves);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSaves()});
 
+// ---- 不具合の記録（0.13.17）：画面の一部を作る途中で起きたエラーを残し、設定の「不具合の記録」で見られるようにする。
+// 作者が開発者ツールを開かなくても、文をコピーして伝えられるように。同じエラーは一度だけ知らせる
+const OTONOHA_ERRS=[];
+function otonohaErr(where,e){
+  const msg=String(e&&(e.message||e))||'不明なエラー';
+  const at=(e&&e.stack?String(e.stack).split('\n').slice(0,3).join(' / '):'').slice(0,400);
+  const key=where+'|'+msg;
+  const old=OTONOHA_ERRS.find(x=>x.key===key);
+  if(old){old.n++;otonohaErrRender();return}
+  OTONOHA_ERRS.push({key,where,msg,at,n:1,t:new Date().toLocaleTimeString('ja-JP')});
+  if(OTONOHA_ERRS.length>30)OTONOHA_ERRS.shift();
+  console.error('[オトノハ]',where,e);
+  otonohaErrRender();
+  try{toast('画面の一部で不具合が起きました（'+where+'）。設定のいちばん下の「不具合の記録」に残しています',6000)}catch(_){}
+}
+function otonohaErrText(){
+  return OTONOHA_ERRS.length?['配信処オトノハ '+(document.querySelector('.ver')?.textContent||'')+' / '+(typeof OTONOHA_TARGET!=='undefined'&&OTONOHA_TARGET||'index')+' / '+navigator.userAgent].concat(OTONOHA_ERRS.map(x=>x.t+' '+x.where+'：'+x.msg+(x.n>1?'（'+x.n+'回）':'')+(x.at?'\n  '+x.at:''))).join('\n'):''
+}
+function otonohaErrRender(){
+  const box=document.getElementById('errLog');
+  if(!box)return;
+  const t=otonohaErrText();
+  box.value=t||'いまのところ、記録はありません。';
+  const sec=document.getElementById('errSection');
+  if(sec)sec.dataset.has=t?'1':''
+}
+window.addEventListener('error',ev=>{if(ev.error||ev.message)otonohaErr('動作中',ev.error||ev.message)});
+document.getElementById('errCopy')?.addEventListener('click',async()=>{
+  const t=otonohaErrText();
+  if(!t){toast('記録はありません');return}
+  try{await navigator.clipboard.writeText(t);toast('不具合の記録をコピーしました')}catch(_){const b=document.getElementById('errLog');b.focus();b.select();toast('選んだ文をコピーしてください')}
+});
+otonohaErrRender();
+window.addEventListener('unhandledrejection',ev=>{const r=ev.reason;if(r&&r.name==='AbortError')return;otonohaErr('動作中（待ち合わせ）',r)});
+
 function toast(msg,ms=2400){
   const el=$('#notice');
   el.textContent=msg;
