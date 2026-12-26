@@ -815,3 +815,11 @@
 - 送り方：OBS WebSocket 版5（Hello→Identify（eventSubscriptions=1 で CustomEvent を受ける）→Identified、BroadcastCustomEvent）。eventData.otonoha='otonoha-sys1'、k=here/hello/offer/answer、from/to。ICE は集め終わってから一度に送る（trickle なし）。STUN は stun.l.google.com を足してある。
 - 並べ方：W≥H なら上下（上が黒の上の色、下が透明度の白）、縦長なら左右。受け取り側は videoWidth<videoHeight で上下と見分ける。WebGL で min(色,透明度) と透明度を出す（premultipliedAlpha）。
 - 試験：t0156（20件）、mockobs.js（8792、合言葉 himitsu）。本物の OBS（Windows）では未確認。とくに Chrome→OBS の CEF への WebRTC（mDNS の候補）、裏に回ったときの captureStream、Chrome の「ローカル ネットワークへのアクセス」の確認。
+
+## 2026-12-26 追記（STUDIO 0.13.17：企画のボタンが出ない・不具合の記録）
+
+- 作者の報告：パソコンの 3d.html で、本番の「企画」にスロット・ルーレット・サイコロのボタン自体が出ない（「ここに並べるもの」を入れても）。試しのデータ（box.vrm、横・縦・3:4、iPhone・iPad のまね）では再現しなかった。
+- 確かめた仕組み：renderValues（03-values.js）は欄を順に作り、途中で一つ投げると renderPon まで届かない。#thresholdValue を消して投げさせると、0.13.16 ではボタンが出ないことを t0157 で確かめた。作者のデータで実際にどこが投げたかは未特定。
+- 直したこと：renderValues の各欄を rvTry で包む。ponItems のセリフ帳・お題帳・アプリを try で包む（くじは必ず並ぶ）。renderPon は作り終えてから ponSig を付ける（途中で失敗しても、次に作り直す）。
+- 不具合の記録：audio/00-basics.js の otonohaErr(where,e)（全部のページにある）。window の error と unhandledrejection も拾う（AbortError は除く）。設定の #errSection・#errLog・#errCopy。同じ where と文は回数だけ数え、知らせは一度。
+- 作者から記録の文が届いたら、それで原因の欄を特定して直す。

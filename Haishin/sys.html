@@ -485,6 +485,8 @@ html:not([data-target="3d"]) [data-only~="3d"],html[data-target="3d"] [data-not~
 /* 0.13.15：3d.html では、動画（スマホ・タブレットの収録）のときだけ出すもの（マイクまわり） */
 html[data-target="3d"] body:not([data-view="video"]) [data-3dvideo]{display:none!important}
 html:not([data-sys]) [data-sys-only]{display:none!important}
+.err-log{font-family:monospace;font-size:11px;min-height:5em}
+#errSection[data-has="1"]{outline:2px solid var(--rec,#c8463c);outline-offset:-2px}
 html[data-sys] [data-3dvideo],html[data-sys] #studioTest,html[data-sys] [data-sys-not]{display:none!important}
 .sys-box .studio-row label{display:inline-flex;align-items:center;gap:4px}
 .sys-h{font-weight:700;margin-right:6px}
@@ -1563,7 +1565,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.16 / システムだけ（立ち絵なし）の配信ページ</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.17 / 企画のボタンが出ないことがあったのを直す・不具合の記録</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -2299,6 +2301,12 @@ lookPaint(look);
   <p class="note">エコー除去などはブラウザの通話向け処理です。声質が変わるため初期値は切ってあります。スピーカーで収録するときは、BGMや効果音がマイクに回り込まないよう、録音中のモニター音が自動で消えます（上の「音量」欄で変更できます）。</p>
   <p class="note" id="micHelp">開くたびにマイクの許可を求められる場合は、許可の画面で「サイトにアクセスしている間は許可する」（Chrome）を選ぶか、ブラウザのサイト設定でマイクを「許可」にすると、次回から自動でつながります。</p>
  </section>
+ <section class="panel grp-common" aria-labelledby="errTitle" id="errSection">
+  <h3 id="errTitle">不具合の記録 <span>画面の一部が出ない・動かないときに、ここに残ります</span></h3>
+  <textarea id="errLog" class="studio-textarea err-log" readonly rows="4" spellcheck="false"></textarea>
+  <div class="end-row"><button class="btn" id="errCopy" type="button">記録をコピー</button></div>
+  <p class="note">このページを開いているあいだに起きたものだけです（閉じると消えます）。不具合を伝えるときは、この文を貼ってもらえると、どこで止まったかが分かります。音・画像・鍵などの中身は入りません。</p>
+ </section>
  <section class="panel grp-common" aria-labelledby="fileTitle">
   <h3 id="fileTitle">設定ファイル <span>控え（バックアップ）・別の端末への引き継ぎ用</span></h3>
   <div class="end-row"><button class="btn" id="exportBtn">すべてを書き出す（.live）</button><button class="btn" id="importBtn">設定を読み込む（.live）</button></div>
@@ -2987,6 +2995,41 @@ function flushSaves(){
 window.addEventListener('pagehide',flushSaves);
 window.addEventListener('beforeunload',flushSaves);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSaves()});
+
+// ---- 不具合の記録（0.13.17）：画面の一部を作る途中で起きたエラーを残し、設定の「不具合の記録」で見られるようにする。
+// 作者が開発者ツールを開かなくても、文をコピーして伝えられるように。同じエラーは一度だけ知らせる
+const OTONOHA_ERRS=[];
+function otonohaErr(where,e){
+  const msg=String(e&&(e.message||e))||'不明なエラー';
+  const at=(e&&e.stack?String(e.stack).split('\n').slice(0,3).join(' / '):'').slice(0,400);
+  const key=where+'|'+msg;
+  const old=OTONOHA_ERRS.find(x=>x.key===key);
+  if(old){old.n++;otonohaErrRender();return}
+  OTONOHA_ERRS.push({key,where,msg,at,n:1,t:new Date().toLocaleTimeString('ja-JP')});
+  if(OTONOHA_ERRS.length>30)OTONOHA_ERRS.shift();
+  console.error('[オトノハ]',where,e);
+  otonohaErrRender();
+  try{toast('画面の一部で不具合が起きました（'+where+'）。設定のいちばん下の「不具合の記録」に残しています',6000)}catch(_){}
+}
+function otonohaErrText(){
+  return OTONOHA_ERRS.length?['配信処オトノハ '+(document.querySelector('.ver')?.textContent||'')+' / '+(typeof OTONOHA_TARGET!=='undefined'&&OTONOHA_TARGET||'index')+' / '+navigator.userAgent].concat(OTONOHA_ERRS.map(x=>x.t+' '+x.where+'：'+x.msg+(x.n>1?'（'+x.n+'回）':'')+(x.at?'\n  '+x.at:''))).join('\n'):''
+}
+function otonohaErrRender(){
+  const box=document.getElementById('errLog');
+  if(!box)return;
+  const t=otonohaErrText();
+  box.value=t||'いまのところ、記録はありません。';
+  const sec=document.getElementById('errSection');
+  if(sec)sec.dataset.has=t?'1':''
+}
+window.addEventListener('error',ev=>{if(ev.error||ev.message)otonohaErr('動作中',ev.error||ev.message)});
+document.getElementById('errCopy')?.addEventListener('click',async()=>{
+  const t=otonohaErrText();
+  if(!t){toast('記録はありません');return}
+  try{await navigator.clipboard.writeText(t);toast('不具合の記録をコピーしました')}catch(_){const b=document.getElementById('errLog');b.focus();b.select();toast('選んだ文をコピーしてください')}
+});
+otonohaErrRender();
+window.addEventListener('unhandledrejection',ev=>{const r=ev.reason;if(r&&r.name==='AbortError')return;otonohaErr('動作中（待ち合わせ）',r)});
 
 function toast(msg,ms=2400){
   const el=$('#notice');
@@ -8645,35 +8688,38 @@ const bindings={
     studioImageMotion:'imageMotion'
   };
 
+  // 0.13.17：どれか一つが失敗しても、ほかの欄は作る（前は途中で止まり、後ろの欄、たとえば本番の「企画」のボタンが出なかった）
+  function rvTry(name,f){try{f()}catch(e){otonohaErr(name,e)}}
   function renderValues(){
-    renderEffectOptions();
-    for(const [id,k]of Object.entries(bindings)){
-      const el=E(id);
-      if(el.type==='checkbox')el.checked=state[k];else el.value=state[k]
-    }
-    E('thresholdValue').textContent=state.threshold+' dB';
-    E('holdValue').textContent=state.hold+' ms';
-    renderFlapValues();
-    {
+    rvTry('効果の一覧',renderEffectOptions);
+    rvTry('設定の値',()=>{
+      for(const [id,k]of Object.entries(bindings)){
+        const el=E(id);
+        if(!el)continue;
+        if(el.type==='checkbox')el.checked=state[k];else el.value=state[k]
+      }
+      E('thresholdValue').textContent=state.threshold+' dB';
+      E('holdValue').textContent=state.hold+' ms';
       const sv=E('scaleVal');
       if(sv)sv.textContent=Math.round(state.scale)+'%';
       const yv=E('yVal');
       if(yv)yv.textContent=Math.round(state.y)+'%'
-    }
-    renderParagraph();
-    renderSongs();
-    renderPlays();
-    renderSlot();
-    renderTopics();
-    renderPon();
-    renderBgList();
-    renderAud();
-    renderVoiceRec();
-    renderKara();
-    songThRender();
-    renderCharUI();
-    renderSceneForm?.();
-    renderMotionOut()
+    });
+    rvTry('口パクの値',renderFlapValues);
+    rvTry('台本',renderParagraph);
+    rvTry('歌枠ノート',renderSongs);
+    rvTry('セリフ・サイコロ・ルーレット',renderPlays);
+    rvTry('スロット',renderSlot);
+    rvTry('お題帳',renderTopics);
+    rvTry('本番の企画',renderPon);
+    rvTry('背景の一覧',renderBgList);
+    rvTry('AI観客席',renderAud);
+    rvTry('ボイス録り',renderVoiceRec);
+    rvTry('カラオケ',renderKara);
+    rvTry('歌の目安',songThRender);
+    rvTry('キャラクター',renderCharUI);
+    rvTry('場面の画面',()=>renderSceneForm?.());
+    rvTry('動きの書き出し',renderMotionOut)
   }
 
   for(const[id,k]of Object.entries(bindings)){
@@ -11457,11 +11503,12 @@ const ponCfg=()=>state.pon||(state.pon={hide:[],app:'window',serif:'all'});
   // 並べるもの（シチュエーションは、セリフのあるものだけ）
   function ponItems(){
     const out=[];
-    for(const s of serifList())if(serifLines(s).length)out.push({id:'s:'+s.id,kind:'serif',label:'💬 '+s.title,s});
+    // 0.13.17：セリフ帳・お題帳・アプリのどれかの読み取りで失敗しても、ほかのボタン（とくにくじ）は並べる
+    try{for(const s of serifList())if(serifLines(s).length)out.push({id:'s:'+s.id,kind:'serif',label:'💬 '+s.title,s})}catch(e){otonohaErr('企画のボタン（セリフ帳）',e)}
     // 0.9.9：スロット・ルーレット・サイコロは常に並べる。お題帳は、中身のある冊をすべて並べる（コメントの冊は「1件流す」）
     out.push({id:'slot',kind:'slot',label:'🎰 スロット'},{id:'wheel',kind:'wheel',label:'🎡 ルーレット'},{id:'dice',kind:'dice',label:'🎲 サイコロ'});
-    for(const d of topicCfg().decks)if(d.items.some(it=>it.st!=='rej'))out.push({id:'topic:'+d.id,kind:'topic',label:(d.rand?'🎤 '+d.name+'：引く':d.mode==='comment'?'💬 '+d.name+'：1件流す':'📌 '+d.name+'：次へ'),d});
-    for(const a of appList())out.push({id:'a:'+a.id,kind:'app',label:(a.kind==='url'?'🔗 ':'📄 ')+a.name,a});
+    try{for(const d of topicCfg().decks)if((d.items||[]).some(it=>it&&it.st!=='rej'))out.push({id:'topic:'+d.id,kind:'topic',label:(d.rand?'🎤 '+d.name+'：引く':d.mode==='comment'?'💬 '+d.name+'：1件流す':'📌 '+d.name+'：次へ'),d})}catch(e){otonohaErr('企画のボタン（お題帳）',e)}
+    try{for(const a of appList())out.push({id:'a:'+a.id,kind:'app',label:(a.kind==='url'?'🔗 ':'📄 ')+a.name,a})}catch(e){otonohaErr('企画のボタン（アプリ）',e)}
     return out
   }
   function ponSerif(s){
@@ -11516,7 +11563,8 @@ const ponCfg=()=>state.pon||(state.pon={hide:[],app:'window',serif:'all'});
     const shown=all.filter(it=>it.kind==='serif'?(sv==='all'||sv==='s:'+it.s.id):!c.hide.includes(it.id));
     const sig=JSON.stringify([shown.map(it=>it.id+it.label),all.map(it=>it.id+it.label),c.app,sv]);
     if(sig!==ponSig){
-      ponSig=sig;
+      // 0.13.17：作り終えてから印を付ける（途中で失敗したとき、次の呼び出しで作り直せるように）
+      ponSig='';
       ponNodes=shown.map(it=>{
         const b=document.createElement('button');b.type='button';b.className='pon-btn pon-'+it.kind;
         {const lb=document.createElement('span');lb.className='pon-lb';lb.textContent=it.label;b.append(lb)}
@@ -11545,7 +11593,8 @@ const ponCfg=()=>state.pon||(state.pon={hide:[],app:'window',serif:'all'});
         cb.onchange=()=>{c.hide=cb.checked?c.hide.filter(x=>x!==it.id):[...c.hide,it.id].slice(-300);save();renderPon();renderTopicHand()};
         l.append(cb,' '+it.label);return l
       }));
-      E('ponApp').value=c.app
+      E('ponApp').value=c.app;
+      ponSig=sig
     }
     ponState()
   }

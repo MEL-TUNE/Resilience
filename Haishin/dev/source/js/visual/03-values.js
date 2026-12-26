@@ -36,35 +36,38 @@
     studioImageMotion:'imageMotion'
   };
 
+  // 0.13.17：どれか一つが失敗しても、ほかの欄は作る（前は途中で止まり、後ろの欄、たとえば本番の「企画」のボタンが出なかった）
+  function rvTry(name,f){try{f()}catch(e){otonohaErr(name,e)}}
   function renderValues(){
-    renderEffectOptions();
-    for(const [id,k]of Object.entries(bindings)){
-      const el=E(id);
-      if(el.type==='checkbox')el.checked=state[k];else el.value=state[k]
-    }
-    E('thresholdValue').textContent=state.threshold+' dB';
-    E('holdValue').textContent=state.hold+' ms';
-    renderFlapValues();
-    {
+    rvTry('効果の一覧',renderEffectOptions);
+    rvTry('設定の値',()=>{
+      for(const [id,k]of Object.entries(bindings)){
+        const el=E(id);
+        if(!el)continue;
+        if(el.type==='checkbox')el.checked=state[k];else el.value=state[k]
+      }
+      E('thresholdValue').textContent=state.threshold+' dB';
+      E('holdValue').textContent=state.hold+' ms';
       const sv=E('scaleVal');
       if(sv)sv.textContent=Math.round(state.scale)+'%';
       const yv=E('yVal');
       if(yv)yv.textContent=Math.round(state.y)+'%'
-    }
-    renderParagraph();
-    renderSongs();
-    renderPlays();
-    renderSlot();
-    renderTopics();
-    renderPon();
-    renderBgList();
-    renderAud();
-    renderVoiceRec();
-    renderKara();
-    songThRender();
-    renderCharUI();
-    renderSceneForm?.();
-    renderMotionOut()
+    });
+    rvTry('口パクの値',renderFlapValues);
+    rvTry('台本',renderParagraph);
+    rvTry('歌枠ノート',renderSongs);
+    rvTry('セリフ・サイコロ・ルーレット',renderPlays);
+    rvTry('スロット',renderSlot);
+    rvTry('お題帳',renderTopics);
+    rvTry('本番の企画',renderPon);
+    rvTry('背景の一覧',renderBgList);
+    rvTry('AI観客席',renderAud);
+    rvTry('ボイス録り',renderVoiceRec);
+    rvTry('カラオケ',renderKara);
+    rvTry('歌の目安',songThRender);
+    rvTry('キャラクター',renderCharUI);
+    rvTry('場面の画面',()=>renderSceneForm?.());
+    rvTry('動きの書き出し',renderMotionOut)
   }
 
   for(const[id,k]of Object.entries(bindings)){
