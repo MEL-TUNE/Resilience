@@ -555,48 +555,59 @@ async function openDB(){
   throw last
 }
 
-const idbPut=(store,key,val)=>new Promise((resolve,reject)=>{
-  const t=db.transaction(store,'readwrite');
-  t.objectStore(store).put(val,key);
-  t.oncomplete=resolve;
-  t.onerror=()=>reject(t.error);
-  t.onabort=()=>reject(t.error)
+// 0.13.18：つなぎ直し。iPad・iPhone では、ファイルを選ぶ画面などでページが裏に回ると、ブラウザが保存場所とのつながりを閉じることがある
+// （「The database connection is closing」）。閉じていたら開き直して、もう一度だけ（最大2回）やり直す。put と delete は何度やっても同じ結果になる
+let dbOpening=null;
+// db は null にしない（ほかの所が db.memory などを見るため）。閉じたつながりには印（gone）を付け、次に使うときに開き直して差し替える
+function dbWatch(d){
+  if(d&&!d.memory){
+    d.onclose=()=>{d.gone=true};
+    d.onversionchange=()=>{d.gone=true;try{d.close()}catch(_){}}
+  }
+  return d
+}
+function dbReady(){
+  if(db&&!db.gone)return Promise.resolve(db);
+  if(!dbOpening)dbOpening=openDB().then(d=>{if(db&&!db.gone&&db!==d){try{d.close()}catch(_){}return db}db=dbWatch(d);return db}).finally(()=>{dbOpening=null});
+  return dbOpening
+}
+const dbGone=e=>!!e&&(e.name==='InvalidStateError'||e.name==='UnknownError'||/clos(ing|ed)/i.test(String(e.message||'')));
+async function dbRun(stores,mode,work){
+  for(let i=0;;i++){
+    const d=await dbReady();
+    try{return await work(d.transaction(stores,mode))}
+    catch(e){
+      if(i<2&&!d.memory&&dbGone(e)){
+        d.gone=true;try{d.close()}catch(_){}
+        await new Promise(r=>setTimeout(r,250*(i+1)));
+        continue
+      }
+      throw e
+    }
+  }
+}
+const txDone=t=>new Promise((resolve,reject)=>{
+  t.oncomplete=()=>resolve();
+  t.onerror=()=>reject(t.error||Error('保存に失敗しました'));
+  t.onabort=()=>reject(t.error||Error('保存が中断されました'))
 });
-
-const idbGet=(store,key)=>new Promise((resolve,reject)=>{
-  if(!key)return resolve(null);
-  const r=db.transaction(store,'readonly').objectStore(store).get(key);
-  r.onsuccess=()=>resolve(r.result??null);
+const reqDone=r=>new Promise((resolve,reject)=>{
+  r.onsuccess=()=>resolve(r.result);
   r.onerror=()=>reject(r.error)
 });
 
-const idbDel=(store,keyOrRange)=>new Promise(resolve=>{
-  if(!keyOrRange)return resolve();
-  const t=db.transaction(store,'readwrite');
-  t.objectStore(store).delete(keyOrRange);
-  t.oncomplete=resolve;
-  t.onerror=resolve
-});
+const idbPut=(store,key,val)=>dbRun(store,'readwrite',t=>{t.objectStore(store).put(val,key);return txDone(t)});
 
-const idbDelStrict=(store,keyOrRange)=>new Promise((resolve,reject)=>{
-  const t=db.transaction(store,'readwrite');
-  t.objectStore(store).delete(keyOrRange);
-  t.oncomplete=resolve;
-  t.onerror=()=>reject(t.error);
-  t.onabort=()=>reject(t.error||Error('aborted'))
-});
+const idbGet=(store,key)=>key?dbRun(store,'readonly',t=>reqDone(t.objectStore(store).get(key))).then(v=>v??null):Promise.resolve(null);
 
-const idbAll=store=>new Promise((resolve,reject)=>{
-  const r=db.transaction(store,'readonly').objectStore(store).getAll();
-  r.onsuccess=()=>resolve(r.result||[]);
-  r.onerror=()=>reject(r.error)
-});
+// 消すのに失敗しても止めない（前と同じ）。つながりが閉じていたときは、開き直してやり直す
+const idbDel=(store,keyOrRange)=>keyOrRange?dbRun(store,'readwrite',t=>{t.objectStore(store).delete(keyOrRange);return txDone(t)}).catch(()=>{}):Promise.resolve();
 
-const idbKeys=(store,range)=>new Promise((resolve,reject)=>{
-  const r=db.transaction(store,'readonly').objectStore(store).getAllKeys(range);
-  r.onsuccess=()=>resolve(r.result||[]);
-  r.onerror=()=>reject(r.error)
-});
+const idbDelStrict=(store,keyOrRange)=>dbRun(store,'readwrite',t=>{t.objectStore(store).delete(keyOrRange);return txDone(t)});
+
+const idbAll=store=>dbRun(store,'readonly',t=>reqDone(t.objectStore(store).getAll())).then(v=>v||[]);
+
+const idbKeys=(store,range)=>dbRun(store,'readonly',t=>reqDone(t.objectStore(store).getAllKeys(range))).then(v=>v||[]);
 
 const putAsset=(k,b)=>idbPut('assets',k,b),
   getAsset=k=>idbGet('assets',k),
@@ -673,7 +684,8 @@ function otonohaErrRender(){
   const sec=document.getElementById('errSection');
   if(sec)sec.dataset.has=t?'1':''
 }
-window.addEventListener('error',ev=>{if(ev.error||ev.message)otonohaErr('動作中',ev.error||ev.message)});
+// ResizeObserver の通知は、大きさの計算が次のコマに回っただけで、害がないので記録しない（0.13.18）
+window.addEventListener('error',ev=>{if(/ResizeObserver loop/.test(ev.message||''))return;if(ev.error||ev.message)otonohaErr('動作中',ev.error||ev.message)});
 document.getElementById('errCopy')?.addEventListener('click',async()=>{
   const t=otonohaErrText();
   if(!t){toast('記録はありません');return}

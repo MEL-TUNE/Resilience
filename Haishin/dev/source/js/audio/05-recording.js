@@ -142,8 +142,7 @@ function flushChunks(){
     rec.retry=[];
 
     try{
-      await new Promise((resolve,reject)=>{
-        const tx=db.transaction(['chunks','takes'],'readwrite');
+      await dbRun(['chunks','takes'],'readwrite',tx=>new Promise((resolve,reject)=>{
 
         try{
           for(const [key,blob] of all)tx.objectStore('chunks').put(blob,key);
@@ -159,7 +158,7 @@ function flushChunks(){
 
         tx.oncomplete=resolve;
         tx.onerror=tx.onabort=()=>reject(tx.error||Error('保存が中断されました'))
-      });
+      }));
 
       if(rec.saveTrouble){
         rec.saveTrouble=false;
@@ -216,8 +215,7 @@ async function rescueRetry(){
   const {take,jobs}=rescue;
 
   try{
-    await new Promise((resolve,reject)=>{
-      const tx=db.transaction(['chunks','takes'],'readwrite');
+    await dbRun(['chunks','takes'],'readwrite',tx=>new Promise((resolve,reject)=>{
       try{
         for(const [key,blob] of jobs)tx.objectStore('chunks').put(blob,key);
         tx.objectStore('takes').put({...take,status:'done',missingSec:0},take.id)
@@ -230,7 +228,7 @@ async function rescueRetry(){
       }
       tx.oncomplete=resolve;
       tx.onerror=tx.onabort=()=>reject(tx.error||Error('保存が中断されました'))
-    });
+    }));
 
     rescue=null;
     renderSaveWarn();

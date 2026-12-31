@@ -28,15 +28,10 @@
       // 背景画像（読み込んでいないものも）を、読み込む内容に置き換える
       for(const p of state.profiles||[])for(const a of ['landscape','portrait','x34'])for(const b of (p.bgs?.[a]||[]))if(!decoded['bgi-'+b.id])try{await deleteAsset(ASSET+'bgi-'+b.id)}catch(_){}
       for(const u of bgThumbs.values())URL.revokeObjectURL(u);bgThumbs.clear();
-      const tx=db.transaction('assets','readwrite');
+      // 0.13.18：1枚ずつ別々に書く（前は全部を1回にまとめていた）。大きな1回は iPad・iPhone で途中で切れやすく、切れたときに開き直してやり直せるように
       for(const id of new Set(['png0','png1','png2','png3',...PARTICLE_IDS,'background',...Object.keys(assetBlobs),...Object.keys(charBlobs),...Object.keys(decoded)])){
-        const s=tx.objectStore('assets');
-        if(decoded[id])s.put(decoded[id],ASSET+id);else s.delete(ASSET+id)
+        if(decoded[id])await idbPut('assets',ASSET+id,decoded[id]);else await idbDelStrict('assets',ASSET+id)
       }
-      await new Promise((res,rej)=>{
-        tx.oncomplete=res;
-        tx.onerror=tx.onabort=()=>rej(tx.error||Error('保存に失敗しました'))
-      });
       for(let i=0;i<4;i++){
         const p=E('pngPreview'+i);
         if(p.dataset.url)URL.revokeObjectURL(p.dataset.url);

@@ -103,7 +103,7 @@ async function storageKeep(){
 }
 (async()=>{
   try{
-    db=await openDB();
+    db=dbWatch(await openDB());
     let stored=null;
     try{
       stored=localStorage.getItem(KEY)
