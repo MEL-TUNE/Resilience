@@ -18,15 +18,13 @@
   const vidMetaOf=m=>({id:m.id,name:String(m.name||'otonoha.mp4').slice(0,120),size:Math.max(0,Number(m.size)||0),type:String(m.type||'').slice(0,40),at:m.at||new Date().toISOString(),v:1,...(m.parts?{parts:Math.max(1,m.parts|0)}:{}),...(m.rec?{rec:true}:{}),...(Number(m.dur)>0?{dur:Math.round(Number(m.dur))}:{})});
   const VST={saving:'保存処理中…',stored:'ブラウザ内に保存',recovered:'途中で終わった収録を取り戻しました（終わりの数秒が欠けていることがあります）',temp:'一時保持のみ（この画面を閉じると消えます）',failed:'保存失敗・一時保持（この画面を閉じると消えます）',missing:'実体なし（この端末に動画データがありません）',orphan:'一覧から外れていた動画データ',unknown:'保存状態を確認できません'};
   function vidTx(work,mode='readwrite'){
-    return new Promise((resolve,reject)=>{
-      let t;
-      try{t=db.transaction('assets',mode)}catch(e){reject(e);return}
+    return dbRun('assets',mode,t=>new Promise((resolve,reject)=>{
       const out={};
       t.oncomplete=()=>resolve(out);
       t.onerror=()=>reject(t.error||Error('保存に失敗しました'));
       t.onabort=()=>reject(out.reason||t.error||Error('保存を中止しました'));
       try{work(t.objectStore('assets'),t,out)}catch(e){out.reason=e;try{t.abort()}catch(_){reject(e)}}
-    })
+    }))
   }
   function vidStore(m,blob){
     return vidQueue(()=>vidTx((s,t,out)=>{

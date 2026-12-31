@@ -823,3 +823,11 @@
 - 直したこと：renderValues の各欄を rvTry で包む。ponItems のセリフ帳・お題帳・アプリを try で包む（くじは必ず並ぶ）。renderPon は作り終えてから ponSig を付ける（途中で失敗しても、次に作り直す）。
 - 不具合の記録：audio/00-basics.js の otonohaErr(where,e)（全部のページにある）。window の error と unhandledrejection も拾う（AbortError は除く）。設定の #errSection・#errLog・#errCopy。同じ where と文は回数だけ数え、知らせは一度。
 - 作者から記録の文が届いたら、それで原因の欄を特定して直す。
+
+## 2026-12-31 追記（STUDIO 0.13.18：保存場所のつなぎ直し）
+
+- 作者の報告（不具合の記録の文）：iPad の Chrome（CriOS 160、iPadOS 26.7）、rec.html、.live の読み込みで InvalidStateError「The database connection is closing」。記録に残っていた行は idbDel（読み込みに失敗したあとの片付け）。
+- 閉じた理由は未特定。推測：ファイルを選ぶ画面でページが裏に回った、または大きいファイルで記憶が足りなくなった。
+- audio/00-basics.js：dbRun(stores,mode,work) がすべての読み書きの入口。InvalidStateError・UnknownError・「closing/closed」なら、db.gone を付けて openDB し直し、2回までやり直す。db は null にしない（db.memory を見る所があるため）。db.transaction を直接呼ばず、dbRun を使う。work はやり直されるので、何度やっても同じ結果になる処理だけを入れる。
+- 63-studio-files.js：.live の画像は1枚ずつ idbPut／idbDelStrict。前は1つの transaction だったので、途中で失敗すると画像は全部元のままだったが、いまは途中まで入れ替わりうる。
+- 試験：t0158（db.close() してから読み込む。0.13.17 では作者と同じエラーで失敗する）。本物の iPad では未確認。
