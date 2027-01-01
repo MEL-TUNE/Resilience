@@ -133,6 +133,7 @@
     updateSeasonParticles(dt,now);
     background();
     effects(dt,now,'back');
+    drawCutin(now,'back');
     avHead=null;
     // システムだけ（sys.html）：立ち絵（と、立ち絵に付く漫符）は描かない。マスコット・ミニキャラは、出すと決めたときだけ
     if(OTONOHA_SYS){
@@ -149,7 +150,9 @@
     }else appLayerEmpty=true;
     drawSceneImage(now);
     effects(dt,now,'front');
+    drawCutin(now,'front');
     if(scene==='live'){caption();drawPlays(now);drawTelops(now);drawDeco(now);drawSetlist();drawLive(now)}else sceneCaption();
+    drawCutin(now,'top');
     drawAudience(now);
     if(outputWindow&&!outputWindow.closed&&outContext){
       try{

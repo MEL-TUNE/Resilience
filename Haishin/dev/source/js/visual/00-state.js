@@ -110,6 +110,9 @@
     motionIyaSpeed:100,
     fxSeason:null,
     fxPresets:null,
+    // 0.13.19：降らせるものの前後・顔よけ（29f-fx-layers.js）、カットイン（26c-cutin.js）
+    fxLay:{back:75,face:true,size:100,dy:0,mote:true,mOn:false,mx:50,my:35,ms:100},
+    cutins:[],
     fps:30,
     light:false,
     autoPerf:true,

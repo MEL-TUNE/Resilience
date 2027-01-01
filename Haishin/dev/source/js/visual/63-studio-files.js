@@ -8,6 +8,11 @@
         if(b.size>40*1024*1024)throw Error('アプリのファイルは1つ40MB以下です');
         continue
       }
+      if(/^cut-[a-z0-9]{1,16}$/.test(id)){
+        if(!/^(video\/(webm|mp4)|image\/(png|webp|gif))$/.test(b.type))throw Error('カットインの形式が正しくありません');
+        if(b.size>CUT_BYTES)throw Error('カットインは1つ200MB以下です');
+        continue
+      }
       if(!studioAssetId(id))throw Error('未対応の画像データです');
       if(!/^image\/(png|webp|jpeg)$/.test(b.type))throw Error('未対応の画像形式です');
       if(b.size>25*1024*1024)throw Error('画像は1枚25MB以下です');
@@ -25,6 +30,10 @@
        for(const id of appIds){await putAsset('app:'+id.slice(4),decoded[id]);delete decoded[id]}
        if(appBlobUrl)URL.revokeObjectURL(appBlobUrl);appBlobUrl='';appBlobFor='';
        if(appWinOpen())appWindow.close()}
+      // カットイン：今のものを外し、読み込むファイルのものに置き換える
+      cutReset();
+      for(const c of cutList())await deleteAsset('cut:'+c.id);
+      for(const id of Object.keys(decoded).filter(k=>k.startsWith('cut-'))){await putAsset('cut:'+id.slice(4),decoded[id]);delete decoded[id]}
       // 背景画像（読み込んでいないものも）を、読み込む内容に置き換える
       for(const p of state.profiles||[])for(const a of ['landscape','portrait','x34'])for(const b of (p.bgs?.[a]||[]))if(!decoded['bgi-'+b.id])try{await deleteAsset(ASSET+'bgi-'+b.id)}catch(_){}
       for(const u of bgThumbs.values())URL.revokeObjectURL(u);bgThumbs.clear();

@@ -60,6 +60,8 @@
     rvTry('スロット',renderSlot);
     rvTry('お題帳',renderTopics);
     rvTry('本番の企画',renderPon);
+    rvTry('降らせるものの前後',renderFxLay);
+    rvTry('カットイン',renderCutins);
     rvTry('背景の一覧',renderBgList);
     rvTry('AI観客席',renderAud);
     rvTry('ボイス録り',renderVoiceRec);

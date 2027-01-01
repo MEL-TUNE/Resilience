@@ -428,8 +428,10 @@
     phase:rnd(i+.5)*Math.PI*2,
     variant:i%3,
     dir:1,
-    dist:0
+    dist:0,
+    ox:0
   }));
+  let fxDrawn={back:0,front:0};
 
   function behaviourOf(p,fx){
     if(fx==='spring')return 'flutter';
@@ -443,6 +445,7 @@
   function respawn(p,anywhere){
     const m=70*H/720;
     p.dist=0;
+    p.ox=0;
     p.r=rnd(p.i+performance.now())*Math.PI*2;
 
     if(p.beh==='roll'){
@@ -516,8 +519,9 @@
   function particleImages(){
     const p=presetOf(curEffect());
     if(!p)return [];
+    // 0.13.19：「多め」の画像は3枚ぶん入れて、出る割合を増やす
     const a=[];
-    for(let n=0;n<6;n++){const im=images[pimg(p.id,n)];if(im)a.push(im)}
+    for(let n=0;n<6;n++){const im=images[pimg(p.id,n)],o=p.img?.[n]||{s:100,n:1,b:false};if(im)for(let k=0;k<o.n;k++)a.push({im,s:o.s/100,b:o.b})}
     return a
 }
 
@@ -529,15 +533,24 @@
     const t=now/1000,
       geo=avatarGeom(),
       faceR=Math.max(.6,Math.min(1.6,geo.h/612)),
-      pics=isP(fx)?particleImages():null;
+      pics=isP(fx)?particleImages():null,
+      cut=fxBackCut(),
+      moteBack=fxLay().mote,
+      // 前を降るものは、顔とマスコットをよける（sys.html は全部が1枚の映像として立ち絵に重なるので、後ろのものもよける）
+      zones=layer==='front'||OTONOHA_SYS?fxZones():[];
+    fxDrawn[layer]=0;
 
     for(let i=0;i<N;i++){
       const p=particles[i];
-      if(!p.beh||(p.depth<.58?'back':'front')!==layer)continue;
+      if(!p.beh)continue;
+      const pic=pics&&pics.length?pics[p.i%pics.length]:null,
+        mote=(fx==='winter'&&i%3!==0)||(fx==='summer'&&i%4===0);
+      if((p.depth<cut||pic?.b||(mote&&moteBack)?'back':'front')!==layer)continue;
       const beh=p.beh;
+      fxDrawn[layer]++;
 
-      let size=p.size*(.5+p.depth*.9)*S.fxSize/100*(H>W?1.1:1),
-        x=p.x,
+      let size=p.size*(.5+p.depth*.9)*S.fxSize/100*(H>W?1.1:1)*(pic?pic.s:1),
+        x=p.x+p.ox,
         y=p.y,
         rot=p.r;
 
@@ -567,15 +580,17 @@
         size*=.55
       }
       if(kind==='acorn')size*=.95;
+      let clear=1;
+      if(zones.length){clear=fxAvoid(p,zones,y,size*(kind==='image'?1.5:1.1),dt);x=p.x+p.ox;if(clear<=0)continue}
 
       g.save();
       g.translate(x,y);
       g.rotate(rot+(beh==='flutter'?Math.sin(t/4.2+p.phase)*.22:0));
-      g.globalAlpha=alpha;
+      g.globalAlpha=alpha*clear;
 
       if(kind==='image'){
-        if(pics.length){
-          const im=pics[p.i%pics.length],
+        if(pic){
+          const im=pic.im,
             fit=size*3.4/Math.max(im.width,im.height);
           g.drawImage(im,-im.width*fit/2,-im.height*fit/2,im.width*fit,im.height*fit)
         }

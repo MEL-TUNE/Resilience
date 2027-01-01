@@ -58,7 +58,7 @@
   }
 
   for(let i=0;i<4;i++)E('pngFile'+i).onchange=e=>charUpload(e,i);
-  E('particleSlots').innerHTML=PARTICLE_IDS.map((id,i)=>`<div class="png-slot fx-slot"><label>画像${i+1}<img id="fxPreview${i}" alt="降らせる画像${i+1}" hidden><span id="fxName${i}" class="png-name">未登録</span><input type="file" id="fxFile${i}" accept="image/png,image/webp,image/jpeg" aria-label="降らせる画像${i+1}"></label><button type="button" class="fx-remove" id="fxRemove${i}" hidden>外す</button></div>`).join('');
+  E('particleSlots').innerHTML=PARTICLE_IDS.map((id,i)=>`<div class="png-slot fx-slot"><label>画像${i+1}<img id="fxPreview${i}" alt="降らせる画像${i+1}" hidden><span id="fxName${i}" class="png-name">未登録</span><input type="file" id="fxFile${i}" accept="image/png,image/webp,image/jpeg" aria-label="降らせる画像${i+1}"></label><button type="button" class="fx-remove" id="fxRemove${i}" hidden>外す</button><div class="fx-img-opts"><label>大きさ<select id="fxImgS${i}"><option value="150">大きめ</option><option value="100">ふつう</option><option value="60">小さめ</option><option value="35">とても小さい</option><option value="20">光の粒くらい</option></select></label><label>量<select id="fxImgN${i}"><option value="1">ふつう</option><option value="3">多め（3倍）</option></select></label><label class="fx-img-b"><input type="checkbox" id="fxImgB${i}"> 後ろだけ</label></div></div>`).join('');
 
   PARTICLE_IDS.forEach((_,i)=>{
     E('fxFile'+i).onchange=async e=>{
@@ -75,6 +75,12 @@
       }finally{
         e.target.value=''
       }
+    };
+    for(const k of ['S','N','B'])E('fxImg'+k+i).onchange=()=>{
+      const p=presetOf(state.effect);
+      if(!p)return;
+      (p.img||(p.img=fxImgClean()))[i]={s:Number(E('fxImgS'+i).value),n:Number(E('fxImgN'+i).value),b:E('fxImgB'+i).checked};
+      save()
     };
     E('fxRemove'+i).onclick=()=>{
       const p=presetOf(state.effect);
@@ -102,7 +108,9 @@
         im.hidden=true
       }
       E('fxName'+i).textContent=b?(state.assetNames[id]||assetName(id)):'未登録';
-      E('fxRemove'+i).hidden=!b
+      E('fxRemove'+i).hidden=!b;
+      const o=(fp&&fp.img&&fp.img[i])||{s:100,n:1,b:false};
+      E('fxImgS'+i).value=String(o.s);E('fxImgN'+i).value=String(o.n);E('fxImgB'+i).checked=!!o.b
     });
     for(const k of ['standby','away','end']){const n=E('scene_'+k+'_imgName');if(!n)continue;const id='scene-'+k;n.textContent=assetBlobs[id]?(state.assetNames[id]||'画像'):'未登録';E('scene_'+k+'_imgDel').hidden=!assetBlobs[id]}
     E('backgroundName').textContent=assetBlobs.background?(state.assetNames.background||'背景画像'):'未登録';
