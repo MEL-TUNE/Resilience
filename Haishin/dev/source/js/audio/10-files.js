@@ -105,6 +105,13 @@ async function exportLive(){
       assets.push({key:'app-'+a.id,kind:'studio',offset:off,size:bb.size,type:'text/html'});
       blobs.push(bb);off+=bb.size;apps++
     }
+    // 0.13.19：カットインの動画・動く画像
+    for(const c of (studio.state.cutins||[])){
+      const b=await getAsset('cut:'+c.id);
+      if(!(b instanceof Blob))continue;
+      assets.push({key:'cut-'+c.id,kind:'studio',offset:off,size:b.size,type:b.type});
+      blobs.push(b);off+=b.size
+    }
     // 0.13.10：3D のモデル（VRM）と動き（VRMA）の実体も入れる。どれを使うかの設定（VRM_LS）は head.vrm に入れる
     // （「このブラウザだけの設定」を切っていても入れる。モデルと設定は一組なので）
     let vrms=0;const vrmRaw=liveVrmRaw();

@@ -65,7 +65,7 @@
     const list=state.fxPresets||(state.fxPresets=[]);
     if(list.length>=30){toast('画像のプリセットは30件までです');return}
     const base=fxSet(),id=newPresetId();
-    list.push({id,name:'画像のプリセット'+(list.length+1),count:base.count,speed:base.speed,fxSize:base.fxSize,fxOpacity:base.fxOpacity,imageMotion:'flutter'});
+    list.push({id,name:'画像のプリセット'+(list.length+1),count:base.count,speed:base.speed,fxSize:base.fxSize,fxOpacity:base.fxOpacity,imageMotion:'flutter',img:fxImgClean()});
     selectEffect('p:'+id);
     toast('プリセットを作りました。名前を付けて、降らせる画像を登録してください',5000);
     E('fxPresetName')?.focus()
@@ -76,7 +76,7 @@
     if(!src)return;
     if(list.length>=30){toast('画像のプリセットは30件までです');return}
     const id=newPresetId();
-    list.splice(list.indexOf(src)+1,0,{...src,id,name:(src.name+'（複製）').slice(0,30)});
+    list.splice(list.indexOf(src)+1,0,{...JSON.parse(JSON.stringify(src)),id,name:(src.name+'（複製）').slice(0,30)});
     try{
       for(let n=0;n<6;n++){const b=assetBlobs[pimg(src.id,n)];if(b)await installAsset(pimg(id,n),b,state.assetNames[pimg(src.id,n)],true)}
     }catch(err){toast('画像を複製できませんでした：'+(err.message||err),5000)}
@@ -211,7 +211,8 @@
       }
       const cx=c.getContext('2d');
       cx.clearRect(0,0,pw,ph);
-      cx.drawImage(canvas,0,0,pw,ph)
+      cx.drawImage(canvas,0,0,pw,ph);
+      fxZonePreview(cx,pw,now)
     }
   }
 

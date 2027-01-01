@@ -380,6 +380,7 @@ function stopAll(){
   const sounds=[...active];
   if(bgmPlaying)sounds.push(bgmPlaying);
   sounds.forEach(x=>fadeStop(x,.42));
+  window.__otonohaCutStop?.();
   toast('すべての音をフェードアウトしました')
 }
 

@@ -46,7 +46,8 @@
     renderStoredVideos();
     renderMascotUI();
     renderExprUI();
-    renderAssetSlots()
+    renderAssetSlots();
+    cutWarm()
   })();
 
   // ---- 0.11.15：同じブラウザで開いている別のページ（全部入り・obs.html・rec.html）との設定のそろえ

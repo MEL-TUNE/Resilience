@@ -831,3 +831,11 @@
 - audio/00-basics.js：dbRun(stores,mode,work) がすべての読み書きの入口。InvalidStateError・UnknownError・「closing/closed」なら、db.gone を付けて openDB し直し、2回までやり直す。db は null にしない（db.memory を見る所があるため）。db.transaction を直接呼ばず、dbRun を使う。work はやり直されるので、何度やっても同じ結果になる処理だけを入れる。
 - 63-studio-files.js：.live の画像は1枚ずつ idbPut／idbDelStrict。前は1つの transaction だったので、途中で失敗すると画像は全部元のままだったが、いまは途中まで入れ替わりうる。
 - 試験：t0158（db.close() してから読み込む。0.13.17 では作者と同じエラーで失敗する）。本物の iPad では未確認。
+
+## 2027-01-02 追記（STUDIO 0.13.19：カットイン、降らせるものの前後・顔よけ）
+
+- 作者の依頼：購入した「かんたんカットインメーカー」で作った透過動画などを、ポン出しのように登録して流したい。降らせるものは立ち絵・マスコットの裏を多めに、小さい画像も登録でき、顔にかからないように。
+- 調べたこと：透過 webm を常時ループで描くと、季節の演出よりずっと重い（CPU だけの環境で、演出 22〜26% に対し 62%。なしは 16〜18%）。なのでカットインは一度だけ流す形。canvas の drawImage に動く WebP・PNG の <img> を渡しても1コマ目しか出ない。
+- 26c-cutin.js：<video> か ImageDecoder（tracks.ready と completed の両方を待つ）。音は createMediaElementSource → seBus。実体は 'cut:'+id、.live では studio の 'cut-'+id。cutNow は var（25-telop.js が先に見るため）。
+- 29f-fx-layers.js：state.fxLay。fxAvoid は p.ox を1コマずつ動かす（位置を直接ずらすと飛ぶため）。p.ox は画面の外へ出て respawn するまで残る。顔は avHead から見積もり、画像認識はしていない。よける範囲の点線は設定のプレビューだけに描く。
+- 未確認：本物の iPhone・iPad。作者の本物の立ち絵での顔の範囲。オトノハのタブが裏に回ったときのカットイン動画（Chrome が止めることがある）。

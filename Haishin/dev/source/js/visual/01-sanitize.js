@@ -75,6 +75,8 @@
       if(uniq.length)out.ai={chars:uniq,cur:ids.has(a.cur)?a.cur:uniq[0].id,plan:['chat','rp','love','podcast','meeting'].includes(a.plan)?a.plan:'chat',ctx:[4,8,12,20].includes(a.ctx)?a.ctx:8,me:T(a.me,40),pos:['bottom','top','left','right'].includes(a.pos)?a.pos:''}
     }
     // 0.10.11：テロップ（効果音は音の id で指名するだけ）
+    out.fxLay=fxLayClean(v.fxLay);
+    out.cutins=cutinsClean(v.cutins);
     if(v.telop&&typeof v.telop==='object'&&!Array.isArray(v.telop)){
       const TS=x=>{x=x&&typeof x==='object'?x:{};return {anim:['band','pop','scatter','rise'].includes(x.anim)?x.anim:'band',color:['look','white','pink','yellow','sky','dark'].includes(x.color)?x.color:'white',pos:['bottom','top','center'].includes(x.pos)?x.pos:'bottom',sec:Math.max(1,Math.min(15,Math.round(Number(x.sec)||4))),n:Math.max(1,Math.min(16,Math.round(Number(x.n)||8))),font:typeof x.font==='string'&&/^[a-z]{0,16}$/.test(x.font)?x.font:'',se:typeof x.se==='string'?x.se.slice(0,80):'',expr:typeof x.expr==='string'&&/^[a-z0-9]{0,8}$/.test(x.expr)?x.expr:'',mp:['sweat','spark','heart'].includes(x.mp)?x.mp:''}};
       const tids=new Set();
@@ -153,7 +155,7 @@
       }
       out.fxSeason=fs;
 
-      const MV=['flutter','leaf','rise','snow','roll'],mk=(x,id,name)=>{const o={id,name:String(name||'画像のプリセット').slice(0,30)};for(const k in R){const n=Number(x[k]);o[k]=Number.isFinite(n)?Math.max(R[k][0],Math.min(R[k][1],n)):out[k]}o.imageMotion=MV.includes(x.imageMotion)?x.imageMotion:'flutter';o.pos=fxPosClean(x.pos);return o};
+      const MV=['flutter','leaf','rise','snow','roll'],mk=(x,id,name)=>{const o={id,name:String(name||'画像のプリセット').slice(0,30)};for(const k in R){const n=Number(x[k]);o[k]=Number.isFinite(n)?Math.max(R[k][0],Math.min(R[k][1],n)):out[k]}o.imageMotion=MV.includes(x.imageMotion)?x.imageMotion:'flutter';o.pos=fxPosClean(x.pos);o.img=fxImgClean(x.img);return o};
       out.fxPresets=[];
       if(Array.isArray(v.fxPresets)){const seenP=new Set();for(const x of v.fxPresets.slice(0,30)){if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^[a-z0-9]{1,24}$/.test(x.id)||seenP.has(x.id))continue;seenP.add(x.id);out.fxPresets.push(mk(x,x.id,x.name))}}
       else out.fxPresets.push(mk({imageMotion:out.imageMotion},'img','好きな画像'))
@@ -265,4 +267,20 @@
     stateLoadBroken=String(err&&err.message||err).slice(0,200);
     try{state=sanitize({})}catch(_){state={...defaults}}
     setTimeout(()=>toast('保存されている映像・キャラクターの設定をうまく読めませんでした。上書きしないよう、映像側の設定の保存を止めています（データは消えていません）',15000),1500)
+  }
+
+  // 0.13.19：降らせる画像ごとの大きさ（s）・量（n：1 か 3）・後ろだけ（b）
+  function fxImgClean(v){
+    return [0,1,2,3,4,5].map(i=>{const x=Array.isArray(v)&&v[i]&&typeof v[i]==='object'?v[i]:{};return {s:[20,35,60,100,150].includes(x.s)?x.s:100,n:x.n===3?3:1,b:x.b===true}})
+  }
+  function fxLayClean(v){
+    v=v&&typeof v==='object'?v:{};
+    const n=(k,lo,hi,d)=>typeof v[k]==='number'&&Number.isFinite(v[k])?Math.max(lo,Math.min(hi,v[k])):d;
+    return {back:n('back',0,100,75),face:v.face!==false,size:n('size',30,250,100),dy:n('dy',-30,60,0),mote:v.mote!==false,mOn:v.mOn===true,mx:n('mx',0,100,50),my:n('my',0,100,35),ms:n('ms',30,250,100)}
+  }
+  function cutinsClean(v){
+    const ids=new Set(),n=(x,lo,hi,d)=>typeof x==='number'&&Number.isFinite(x)?Math.max(lo,Math.min(hi,x)):d,S=(x,m)=>typeof x==='string'?x.trim().slice(0,m):'';
+    return (Array.isArray(v)?v:[]).filter(c=>c&&typeof c==='object'&&typeof c.id==='string'&&/^[a-z0-9]{1,16}$/.test(c.id)&&!ids.has(c.id)&&ids.add(c.id)).slice(0,30).map(c=>({
+      id:c.id,name:S(c.name,40)||'カットイン',file:S(c.file,120),bytes:n(c.bytes,0,1e10,0),size:n(c.size,10,200,100),x:n(c.x,0,100,50),y:n(c.y,0,100,50),vol:n(c.vol,0,100,100),
+      fit:c.fit==='cover'?'cover':'contain',layer:['back','front','top'].includes(c.layer)?c.layer:'top',loop:c.loop===true,se:S(c.se,60)}))
   }

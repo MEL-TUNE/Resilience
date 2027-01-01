@@ -1424,6 +1424,13 @@ body:not([data-app="live"]) #telopSec{display:none!important}
 .live-celeb .sb-man-num input{width:100%}
 .live-celeb button{flex:0 0 auto}
 
+.cut-btn.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.fx-img-opts{display:grid;gap:3px;margin-top:5px}
+.fx-img-opts label{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px}
+.fx-img-opts select{min-width:0;max-width:100%;font-size:12px;padding:3px}
+.fx-img-opts .fx-img-b{justify-content:flex-start}
+.fx-img-opts input[type="checkbox"]{width:auto}
+
 </style>
 <script>
 const OTONOHA_BUILD_TARGET='rec';
@@ -1564,7 +1571,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.18 / iPad・iPhone で .live を読み込めないことがあったのを直す</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.19 / カットイン・降らせるものの前後と顔よけ</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -1641,6 +1648,14 @@ lookPaint(look);
 
 <section data-panel="bgm" class="section"><div class="section-title"><h2>環境音</h2></div><div class="text-grid env-grid" id="envGrid"></div><p class="section-help">雨・吹雪・街のざわめきなど。押すとループ再生、もう一度押すとフェードして止まります。BGMと同時に、いくつでも重ねられます。</p></section>
 <section data-panel="bgm" class="section"><div class="section-title"><h2>BGM</h2></div><div class="bgm-now-row"><div class="sound-now"><span aria-hidden="true">♪</span><span id="consoleBgmName">BGM：なし</span></div><button type="button" class="stop-btn" id="consoleBgmStop" disabled>▶ 初期BGM</button></div><div class="live-prog" id="liveProgSlot" aria-label="番組"><span class="live-prog-label">番組</span></div><div class="prog-bgm" id="progBgm"></div><div class="bgm-actions"><button class="btn" type="button" id="bgmLowBtn">BGMを小さくする</button><button class="btn" type="button" id="bgmFadeBtn">BGMをフェードアウト</button><span class="bgm-low-state" id="bgmLowState">通常の音量</span></div><div class="bgm-tabs" id="bgmTabs"></div><div class="bgm-list" id="bgmList"></div><p class="section-help">空欄を押して登録。タブは「標準」と名義ごとのタブです。名義専用のタブを開いているときに名義を切り替えると、その名義のタブに移ります。最後の行まで埋まると枠が1行増えます。選んだ曲は停止か別の曲を押すまでループします。曲名の長押し・右クリックで、名前・音量・並び順を編集できます。</p></section>
+<section data-panel="se" class="section" id="cutSec"><div class="section-title"><h2>カットイン</h2></div>
+<div class="telop-grid" id="cutGrid"></div><input type="file" id="cutFile" accept=".webm,.mp4,.webp,.png,.apng,.gif,video/webm,video/mp4,image/webp,image/png,image/gif" multiple hidden aria-label="カットインのファイル">
+<div class="telop-edit" id="cutEdit" hidden><h3>カットインの編集</h3><p class="studio-mini" id="cutFile2"></p>
+<div class="telop-fields"><label class="studio-field">名前<input id="cutName" type="text" maxlength="40"></label><label class="studio-field">重なる順<select id="cutLayer"><option value="top">いちばん手前</option><option value="front">立ち絵の前（テロップなどの後ろ）</option><option value="back">立ち絵の後ろ</option></select></label><label class="studio-field">画面への合わせかた<select id="cutFit"><option value="contain">全体が入る大きさ</option><option value="cover">画面をうめる（はみ出しは切れる）</option></select></label><label class="studio-field">一緒に鳴らす効果音<select id="cutSe"></select></label></div>
+<div class="telop-fields"><label class="studio-field">大きさ <output id="cutSizeOut"></output><input id="cutSize" type="range" min="10" max="200"></label><label class="studio-field">左右 <output id="cutXOut"></output><input id="cutX" type="range" min="0" max="100"></label><label class="studio-field">上下 <output id="cutYOut"></output><input id="cutY" type="range" min="0" max="100"></label><label class="studio-field">動画の音の大きさ <output id="cutVolOut"></output><input id="cutVol" type="range" min="0" max="100"></label></div>
+<label class="studio-field"><input id="cutLoop" type="checkbox"> もう一度押すまでくり返す（流しているあいだは重くなります）</label>
+<div class="telop-row"><button type="button" class="btn primary" id="cutTry">流してみる</button><button type="button" class="btn" id="cutUp">前へ</button><button type="button" class="btn" id="cutDown">後ろへ</button><span class="telop-sp"></span><button type="button" class="btn" id="cutDel">消す</button><button type="button" class="btn" id="cutClose">閉じる</button></div></div>
+<p class="section-help">透過つき動画（webm）や動く画像（WebP・PNG・GIF）を登録すると、押したときに一度だけ流れます。流れている途中でもう一度押すと止まります。長押し・右クリックで編集できます。</p></section>
 <section data-panel="se" class="section telop-sec" id="telopSec"><div class="section-title"><h2>テロップ</h2></div>
 <div class="telop-type"><input id="telopIn" type="text" maxlength="80" placeholder="打ち込んで Enter で、配信画面に出す" enterkeyhint="send"><button type="button" class="btn primary" id="telopShow">出す</button></div>
 <div class="telop-grid" id="telopGrid"></div>
@@ -2202,7 +2217,13 @@ lookPaint(look);
 <p class="studio-note">ChatGPT等へ貼り付けて使う文章を作るだけで、AIへの送信は行いません。透過になっているかは、登録前に確かめてください（背景付きの画像は四角く表示されます）。</p>
 </details>
 <div class="studio-inline"><label class="studio-field">量<input id="studioCount" type="range" min="5" max="100" value="35"></label><label class="studio-field">速さ<input id="studioSpeed" type="range" min="10" max="150" value="40"></label></div>
-<div class="studio-inline"><label class="studio-field">演出の大きさ<input id="studioFxSize" type="range" min="35" max="200" value="100"></label><label class="studio-field">演出の濃さ<input id="studioFxOpacity" type="range" min="10" max="100" value="72"></label></div><p class="studio-note">透ける花弁・虹彩の泡・葉脈の紅葉・銀の結晶。人物の手前と奥で舞い方を変え、顔まわりは淡く描きます。</p><label class="studio-field">背景<select id="studioBg"><option value="cafe">喫茶のグラデーション</option><option value="transparent">透過（別窓の表示用）</option><option value="green">クロマキー / 緑</option><option value="blue">クロマキー / 青</option><option value="black">黒</option><option value="image">登録した背景画像</option></select></label>
+<div class="studio-inline"><label class="studio-field">演出の大きさ<input id="studioFxSize" type="range" min="35" max="200" value="100"></label><label class="studio-field">演出の濃さ<input id="studioFxOpacity" type="range" min="10" max="100" value="72"></label></div><p class="studio-note">透ける花弁・虹彩の泡・葉脈の紅葉・銀の結晶。人物の手前と奥で舞い方を変えます。</p><fieldset class="scene-set motion-set"><legend>立ち絵との前後・顔よけ（すべての演出に共通）</legend>
+<label class="studio-field" data-sys-not>立ち絵・マスコットの後ろを降る割合 <output id="fxBackOut"></output><input id="fxBack" type="range" min="0" max="100" step="5"></label>
+<label class="studio-field" data-sys-not><input id="fxMote" type="checkbox"> 小さな光の粒は、後ろだけに降らせる（夏・冬の演出）</label>
+<label class="studio-field"><input id="fxFace" type="checkbox"> 前を降るものは、顔とマスコットをよける</label>
+<div class="studio-inline" data-sys-not><label class="studio-field">顔の範囲の大きさ <output id="fxFaceSizeOut"></output><input id="fxFaceSize" type="range" min="30" max="250" step="5"></label><label class="studio-field">顔の範囲の上下 <output id="fxFaceDyOut"></output><input id="fxFaceDy" type="range" min="-30" max="60"></label></div>
+<div data-sys-only><label class="studio-field"><input id="fxMOn" type="checkbox"> Live2D などの顔の場所を決めて、そこをよける</label><div class="studio-inline"><label class="studio-field">顔の左右 <output id="fxMxOut"></output><input id="fxMx" type="range" min="0" max="100"></label><label class="studio-field">顔の上下 <output id="fxMyOut"></output><input id="fxMy" type="range" min="0" max="100"></label><label class="studio-field">顔の大きさ <output id="fxMsOut"></output><input id="fxMs" type="range" min="30" max="250" step="5"></label></div></div>
+<p class="studio-note">顔の場所は、頭のてっぺんの位置から見積もっています。つまみを動かすと、上のプレビューにだけ、よける範囲が点線で出ます（配信画面には出ません）。</p></fieldset><label class="studio-field">背景<select id="studioBg"><option value="cafe">喫茶のグラデーション</option><option value="transparent">透過（別窓の表示用）</option><option value="green">クロマキー / 緑</option><option value="blue">クロマキー / 青</option><option value="black">黒</option><option value="image">登録した背景画像</option></select></label>
 <div class="studio-field bg-box"><strong>背景画像（名義ごと・映像の向きごとに20枚まで）</strong>
 <p class="studio-mini" id="bgWhere"></p>
 <div class="bg-list" id="bgList" role="group" aria-label="背景画像"></div>
@@ -3434,6 +3455,7 @@ function stopAll(){
   const sounds=[...active];
   if(bgmPlaying)sounds.push(bgmPlaying);
   sounds.forEach(x=>fadeStop(x,.42));
+  window.__otonohaCutStop?.();
   toast('すべての音をフェードアウトしました')
 }
 
@@ -7560,6 +7582,13 @@ async function exportLive(){
       assets.push({key:'app-'+a.id,kind:'studio',offset:off,size:bb.size,type:'text/html'});
       blobs.push(bb);off+=bb.size;apps++
     }
+    // 0.13.19：カットインの動画・動く画像
+    for(const c of (studio.state.cutins||[])){
+      const b=await getAsset('cut:'+c.id);
+      if(!(b instanceof Blob))continue;
+      assets.push({key:'cut-'+c.id,kind:'studio',offset:off,size:b.size,type:b.type});
+      blobs.push(b);off+=b.size
+    }
     // 0.13.10：3D のモデル（VRM）と動き（VRMA）の実体も入れる。どれを使うかの設定（VRM_LS）は head.vrm に入れる
     // （「このブラウザだけの設定」を切っていても入れる。モデルと設定は一組なので）
     let vrms=0;const vrmRaw=liveVrmRaw();
@@ -8338,6 +8367,9 @@ window.addEventListener('storage',e=>{
     motionIyaSpeed:100,
     fxSeason:null,
     fxPresets:null,
+    // 0.13.19：降らせるものの前後・顔よけ（29f-fx-layers.js）、カットイン（26c-cutin.js）
+    fxLay:{back:75,face:true,size:100,dy:0,mote:true,mOn:false,mx:50,my:35,ms:100},
+    cutins:[],
     fps:30,
     light:false,
     autoPerf:true,
@@ -8559,6 +8591,8 @@ function sanitize(v){
       if(uniq.length)out.ai={chars:uniq,cur:ids.has(a.cur)?a.cur:uniq[0].id,plan:['chat','rp','love','podcast','meeting'].includes(a.plan)?a.plan:'chat',ctx:[4,8,12,20].includes(a.ctx)?a.ctx:8,me:T(a.me,40),pos:['bottom','top','left','right'].includes(a.pos)?a.pos:''}
     }
     // 0.10.11：テロップ（効果音は音の id で指名するだけ）
+    out.fxLay=fxLayClean(v.fxLay);
+    out.cutins=cutinsClean(v.cutins);
     if(v.telop&&typeof v.telop==='object'&&!Array.isArray(v.telop)){
       const TS=x=>{x=x&&typeof x==='object'?x:{};return {anim:['band','pop','scatter','rise'].includes(x.anim)?x.anim:'band',color:['look','white','pink','yellow','sky','dark'].includes(x.color)?x.color:'white',pos:['bottom','top','center'].includes(x.pos)?x.pos:'bottom',sec:Math.max(1,Math.min(15,Math.round(Number(x.sec)||4))),n:Math.max(1,Math.min(16,Math.round(Number(x.n)||8))),font:typeof x.font==='string'&&/^[a-z]{0,16}$/.test(x.font)?x.font:'',se:typeof x.se==='string'?x.se.slice(0,80):'',expr:typeof x.expr==='string'&&/^[a-z0-9]{0,8}$/.test(x.expr)?x.expr:'',mp:['sweat','spark','heart'].includes(x.mp)?x.mp:''}};
       const tids=new Set();
@@ -8637,7 +8671,7 @@ function sanitize(v){
       }
       out.fxSeason=fs;
 
-      const MV=['flutter','leaf','rise','snow','roll'],mk=(x,id,name)=>{const o={id,name:String(name||'画像のプリセット').slice(0,30)};for(const k in R){const n=Number(x[k]);o[k]=Number.isFinite(n)?Math.max(R[k][0],Math.min(R[k][1],n)):out[k]}o.imageMotion=MV.includes(x.imageMotion)?x.imageMotion:'flutter';o.pos=fxPosClean(x.pos);return o};
+      const MV=['flutter','leaf','rise','snow','roll'],mk=(x,id,name)=>{const o={id,name:String(name||'画像のプリセット').slice(0,30)};for(const k in R){const n=Number(x[k]);o[k]=Number.isFinite(n)?Math.max(R[k][0],Math.min(R[k][1],n)):out[k]}o.imageMotion=MV.includes(x.imageMotion)?x.imageMotion:'flutter';o.pos=fxPosClean(x.pos);o.img=fxImgClean(x.img);return o};
       out.fxPresets=[];
       if(Array.isArray(v.fxPresets)){const seenP=new Set();for(const x of v.fxPresets.slice(0,30)){if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^[a-z0-9]{1,24}$/.test(x.id)||seenP.has(x.id))continue;seenP.add(x.id);out.fxPresets.push(mk(x,x.id,x.name))}}
       else out.fxPresets.push(mk({imageMotion:out.imageMotion},'img','好きな画像'))
@@ -8751,6 +8785,22 @@ function sanitize(v){
     setTimeout(()=>toast('保存されている映像・キャラクターの設定をうまく読めませんでした。上書きしないよう、映像側の設定の保存を止めています（データは消えていません）',15000),1500)
   }
 
+  // 0.13.19：降らせる画像ごとの大きさ（s）・量（n：1 か 3）・後ろだけ（b）
+  function fxImgClean(v){
+    return [0,1,2,3,4,5].map(i=>{const x=Array.isArray(v)&&v[i]&&typeof v[i]==='object'?v[i]:{};return {s:[20,35,60,100,150].includes(x.s)?x.s:100,n:x.n===3?3:1,b:x.b===true}})
+  }
+  function fxLayClean(v){
+    v=v&&typeof v==='object'?v:{};
+    const n=(k,lo,hi,d)=>typeof v[k]==='number'&&Number.isFinite(v[k])?Math.max(lo,Math.min(hi,v[k])):d;
+    return {back:n('back',0,100,75),face:v.face!==false,size:n('size',30,250,100),dy:n('dy',-30,60,0),mote:v.mote!==false,mOn:v.mOn===true,mx:n('mx',0,100,50),my:n('my',0,100,35),ms:n('ms',30,250,100)}
+  }
+  function cutinsClean(v){
+    const ids=new Set(),n=(x,lo,hi,d)=>typeof x==='number'&&Number.isFinite(x)?Math.max(lo,Math.min(hi,x)):d,S=(x,m)=>typeof x==='string'?x.trim().slice(0,m):'';
+    return (Array.isArray(v)?v:[]).filter(c=>c&&typeof c==='object'&&typeof c.id==='string'&&/^[a-z0-9]{1,16}$/.test(c.id)&&!ids.has(c.id)&&ids.add(c.id)).slice(0,30).map(c=>({
+      id:c.id,name:S(c.name,40)||'カットイン',file:S(c.file,120),bytes:n(c.bytes,0,1e10,0),size:n(c.size,10,200,100),x:n(c.x,0,100,50),y:n(c.y,0,100,50),vol:n(c.vol,0,100,100),
+      fit:c.fit==='cover'?'cover':'contain',layer:['back','front','top'].includes(c.layer)?c.layer:'top',loop:c.loop===true,se:S(c.se,60)}))
+  }
+
 function assetName(id){
     return ['png0','png1','png2','png3'].includes(id)?slotNames[+id.slice(-1)]:id.startsWith('particle')?'降らせる画像'+(id==='particle'?1:+id.slice(8)+1):id.startsWith('fxp-')?'降らせる画像'+(+id.slice(-1)+1):id.startsWith('scene-')?'画面の画像':id.startsWith('msc-')?'マスコットの画像':'背景画像'
   }
@@ -8809,7 +8859,7 @@ function assetName(id){
   }
 
   for(let i=0;i<4;i++)E('pngFile'+i).onchange=e=>charUpload(e,i);
-  E('particleSlots').innerHTML=PARTICLE_IDS.map((id,i)=>`<div class="png-slot fx-slot"><label>画像${i+1}<img id="fxPreview${i}" alt="降らせる画像${i+1}" hidden><span id="fxName${i}" class="png-name">未登録</span><input type="file" id="fxFile${i}" accept="image/png,image/webp,image/jpeg" aria-label="降らせる画像${i+1}"></label><button type="button" class="fx-remove" id="fxRemove${i}" hidden>外す</button></div>`).join('');
+  E('particleSlots').innerHTML=PARTICLE_IDS.map((id,i)=>`<div class="png-slot fx-slot"><label>画像${i+1}<img id="fxPreview${i}" alt="降らせる画像${i+1}" hidden><span id="fxName${i}" class="png-name">未登録</span><input type="file" id="fxFile${i}" accept="image/png,image/webp,image/jpeg" aria-label="降らせる画像${i+1}"></label><button type="button" class="fx-remove" id="fxRemove${i}" hidden>外す</button><div class="fx-img-opts"><label>大きさ<select id="fxImgS${i}"><option value="150">大きめ</option><option value="100">ふつう</option><option value="60">小さめ</option><option value="35">とても小さい</option><option value="20">光の粒くらい</option></select></label><label>量<select id="fxImgN${i}"><option value="1">ふつう</option><option value="3">多め（3倍）</option></select></label><label class="fx-img-b"><input type="checkbox" id="fxImgB${i}"> 後ろだけ</label></div></div>`).join('');
 
   PARTICLE_IDS.forEach((_,i)=>{
     E('fxFile'+i).onchange=async e=>{
@@ -8826,6 +8876,12 @@ function assetName(id){
       }finally{
         e.target.value=''
       }
+    };
+    for(const k of ['S','N','B'])E('fxImg'+k+i).onchange=()=>{
+      const p=presetOf(state.effect);
+      if(!p)return;
+      (p.img||(p.img=fxImgClean()))[i]={s:Number(E('fxImgS'+i).value),n:Number(E('fxImgN'+i).value),b:E('fxImgB'+i).checked};
+      save()
     };
     E('fxRemove'+i).onclick=()=>{
       const p=presetOf(state.effect);
@@ -8853,7 +8909,9 @@ function assetName(id){
         im.hidden=true
       }
       E('fxName'+i).textContent=b?(state.assetNames[id]||assetName(id)):'未登録';
-      E('fxRemove'+i).hidden=!b
+      E('fxRemove'+i).hidden=!b;
+      const o=(fp&&fp.img&&fp.img[i])||{s:100,n:1,b:false};
+      E('fxImgS'+i).value=String(o.s);E('fxImgN'+i).value=String(o.n);E('fxImgB'+i).checked=!!o.b
     });
     for(const k of ['standby','away','end']){const n=E('scene_'+k+'_imgName');if(!n)continue;const id='scene-'+k;n.textContent=assetBlobs[id]?(state.assetNames[id]||'画像'):'未登録';E('scene_'+k+'_imgDel').hidden=!assetBlobs[id]}
     E('backgroundName').textContent=assetBlobs.background?(state.assetNames.background||'背景画像'):'未登録';
@@ -8944,6 +9002,8 @@ const bindings={
     rvTry('スロット',renderSlot);
     rvTry('お題帳',renderTopics);
     rvTry('本番の企画',renderPon);
+    rvTry('降らせるものの前後',renderFxLay);
+    rvTry('カットイン',renderCutins);
     rvTry('背景の一覧',renderBgList);
     rvTry('AI観客席',renderAud);
     rvTry('ボイス録り',renderVoiceRec);
@@ -11299,7 +11359,7 @@ const TELOP_ANIM={band:'帯で出す（テロップ）',pop:'中央にどん',sc
     if(s&&typeof playSound==='function'){try{playSound(s)}catch(_){}}
     renderTelopNow()
   }
-  function telopClear(){telops=[];decoClear();manpuStop();renderTelopNow()}
+  function telopClear(){telops=[];decoClear();manpuStop();cutStop();renderTelopNow()}
 
   const easeOut=x=>1-Math.pow(1-x,3);
   const backOut=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
@@ -11377,7 +11437,7 @@ const TELOP_ANIM={band:'帯で出す（テロップ）',pop:'中央にどん',sc
     const n=telops.length,el=E('telopNow');
     const txt=n?'表示中：'+telops.map(t=>t.text.slice(0,20)).join('／'):'';
     if(el.textContent!==txt)el.textContent=txt;
-    E('telopClear').disabled=!n&&!decoBusy()
+    E('telopClear').disabled=!n&&!decoBusy()&&!cutNow
   }
   function telopEditOpen(target){
     const c=telopCfg(),it=target==='typed'?c.typed:c.items.find(x=>x.id===target);
@@ -11744,6 +11804,235 @@ const MANPU={sweat:{name:'汗',img:'deco-sweat'},spark:{name:'きらめき（笑
   renderDecoImgs();
   decoReady=true;renderTelopNow();
   window.__otonohaDeco={mp:k=>mpCfg(k),rc:k=>rcCfg(k),manpu:()=>[...manpuOn.keys()],parts:()=>manpuParts.length,decos:()=>decos.map(d=>d.kind),head:()=>avHead&&{x:Math.round(avHead.x),y:Math.round(avHead.y),h:Math.round(avHead.h)},renderImgs:renderDecoImgs};
+
+const CUT_MAX=30,CUT_BYTES=200*1024*1024,CUT_KEEP=8,CUT_STILL=3000;
+  const CUT_EXT={webm:'video/webm',mp4:'video/mp4',webp:'image/webp',png:'image/png',apng:'image/png',gif:'image/gif'};
+  const cutList=()=>Array.isArray(state.cutins)?state.cutins:(state.cutins=[]);
+  const cutReady=new Map(); // id → 用意した動画・画像（新しく使った順に CUT_KEEP 個まで）
+  // var：25-telop.js が読み込みの途中で見るため（let だと、まだ無いものとしてエラーになる）
+  var cutNow=null;
+  let cutSeq=0,cutEditing='';
+
+  function cutForget(id){
+    const m=cutReady.get(id);if(!m)return;
+    cutReady.delete(id);
+    if(m.el){try{m.el.pause();m.el.removeAttribute('src');m.el.load()}catch(_){}}
+    try{m.gain&&m.gain.disconnect()}catch(_){}
+    try{m.dec&&m.dec.close()}catch(_){}
+    if(m.url)URL.revokeObjectURL(m.url)
+  }
+  async function cutPrepare(c){
+    const had=cutReady.get(c.id);
+    if(had){cutReady.delete(c.id);cutReady.set(c.id,had);return had}
+    const blob=await getAsset('cut:'+c.id);
+    if(!blob)throw Error('「'+c.name+'」のファイルが、この端末にありません');
+    const again=cutReady.get(c.id);if(again)return again;
+    const m={kind:'',w:0,h:0};
+    if(blob.type.startsWith('video/')){
+      const el=document.createElement('video');
+      el.playsInline=true;el.setAttribute('playsinline','');el.preload='auto';
+      m.kind='video';m.el=el;m.url=URL.createObjectURL(blob);
+      await new Promise((res,rej)=>{
+        const t=setTimeout(()=>rej(Error('動画の読み込みに時間がかかりすぎています')),15000);
+        el.onloadeddata=()=>{clearTimeout(t);res()};
+        el.onerror=()=>{clearTimeout(t);rej(Error('このブラウザでは再生できない動画です'))};
+        el.src=m.url;el.load()
+      }).catch(e=>{URL.revokeObjectURL(m.url);throw e});
+      m.w=el.videoWidth;m.h=el.videoHeight;
+      if(!m.w)throw Error('映像の入っていない動画です')
+    }else{
+      if(typeof ImageDecoder==='function'&&await ImageDecoder.isTypeSupported(blob.type).catch(()=>false)){
+        try{
+          const d=new ImageDecoder({data:await blob.arrayBuffer(),type:blob.type});
+          await d.tracks.ready;await d.completed;
+          const n=d.tracks.selectedTrack?.frameCount||1;
+          if(n>1){
+            const f=(await d.decode({frameIndex:0})).image;
+            Object.assign(m,{kind:'anim',dec:d,n,w:f.displayWidth,h:f.displayHeight});f.close()
+          }else d.close()
+        }catch(e){console.warn('動く画像として読めないため、静止画として扱います',e)}
+      }
+      if(!m.kind){const im=await decode(blob);Object.assign(m,{kind:'still',im,w:im.width,h:im.height})}
+    }
+    cutReady.set(c.id,m);
+    for(const id of [...cutReady.keys()])if(cutReady.size>CUT_KEEP&&id!==c.id&&cutNow?.c.id!==id)cutForget(id);
+    return m
+  }
+
+  // 動く画像：先の数コマだけ取り出しておく（全部を広げると、大きいものはメモリが足りなくなる）
+  async function cutPump(p){
+    if(p.pumping)return;p.pumping=true;
+    try{
+      while(cutNow===p&&!p.over&&p.q.length<4){
+        const f=(await p.m.dec.decode({frameIndex:p.fi})).image;
+        if(cutNow!==p){f.close();break}
+        const len=Math.max(10,(f.duration||100000)/1000);
+        p.q.push({f,at:p.tail,end:p.tail+len});p.tail+=len;
+        if(++p.fi>=p.m.n){if(p.c.loop)p.fi=0;else p.over=true}
+      }
+    }catch(e){otonohaErr('カットイン（動く画像）',e);p.over=true}
+    finally{p.pumping=false}
+  }
+
+  function cutStop(quiet){
+    cutSeq++;
+    const p=cutNow;cutNow=null;
+    if(p){
+      if(p.q)for(const x of p.q)x.f.close();
+      if(p.m.el){try{p.m.el.pause();p.m.el.onended=null;p.m.el.currentTime=0}catch(_){}}
+    }
+    if(!quiet)cutMark()
+  }
+  async function cutPlay(c){
+    if(cutNow?.c.id===c.id&&!cutNow.test){cutStop();return}
+    cutStop(true);
+    const my=cutSeq;
+    try{
+      const m=await cutPrepare(c);
+      if(my!==cutSeq)return;
+      const p={c,m,at:performance.now(),ready:false};
+      if(m.kind==='video'){
+        const el=m.el;
+        await ensureRunning();
+        if(my!==cutSeq)return;
+        if(ctx&&seBus&&!m.gain){
+          m.gain=ctx.createGain();ctx.createMediaElementSource(el).connect(m.gain);m.gain.connect(seBus)
+        }
+        if(m.gain)m.gain.gain.value=c.vol/100;else el.volume=c.vol/100;
+        el.loop=!!c.loop;
+        if(el.currentTime>0)el.currentTime=0;
+        el.onended=()=>{if(cutNow===p)cutStop()};
+        cutNow=p;
+        await el.play();
+        p.ready=true
+      }else{
+        if(m.kind==='anim')Object.assign(p,{q:[],fi:0,tail:0,over:false});
+        cutNow=p;p.ready=true;
+        if(p.q){await cutPump(p);p.at=performance.now()}
+      }
+      if(my!==cutSeq)return;
+      const s=telopSound(c.se);
+      if(s)try{playSound(s)}catch(_){}
+    }catch(e){
+      if(my!==cutSeq)return;
+      cutStop(true);
+      toast('カットインを流せませんでした：'+(e.message||e),5000)
+    }
+    cutMark()
+  }
+
+  // 毎コマ：layer は back（立ち絵の後ろ）・front（立ち絵の前、文字の後ろ）・top（いちばん手前）
+  function drawCutin(now,layer){
+    const p=cutNow;
+    if(!p||!p.ready||p.c.layer!==layer)return;
+    const {c,m}=p,el=now-p.at;
+    let src=null,alpha=1;
+    if(m.kind==='video'){if(m.el.readyState<2||m.el.seeking)return;src=m.el}
+    else if(m.kind==='anim'){
+      while(p.q.length>1&&p.q[0].end<=el)p.q.shift().f.close();
+      if(p.over&&p.q.length===1&&p.q[0].end<=el){cutStop();return}
+      cutPump(p);
+      if(!p.q.length)return;
+      src=p.q[0].f
+    }else{
+      if(!c.loop&&el>CUT_STILL){cutStop();return}
+      alpha=Math.min(1,el/200,c.loop?1:(CUT_STILL-el)/400);src=m.im
+    }
+    const k=(c.fit==='cover'?Math.max(W/m.w,H/m.h):Math.min(W/m.w,H/m.h))*c.size/100,w=m.w*k,h=m.h*k;
+    g.save();g.globalAlpha=Math.max(0,alpha);
+    g.drawImage(src,W*c.x/100-w/2,H*c.y/100-h/2,w,h);
+    g.restore()
+  }
+
+  // ---- 画面
+  function cutMark(){
+    const id=cutNow?.c.id||'';
+    for(const b of E('cutGrid').querySelectorAll('[data-cut]')){const on=b.dataset.cut===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+    renderTelopNow()
+  }
+  function renderCutins(){
+    const add=Object.assign(document.createElement('button'),{type:'button',className:'telop-btn telop-add',textContent:'＋ カットインを登録'});
+    E('cutGrid').replaceChildren(...cutList().map(c=>{
+      const b=document.createElement('button');b.type='button';b.className='telop-btn cut-btn';b.dataset.cut=c.id;b.textContent='🎞 '+c.name;b.title=c.name+'（長押し・右クリックで編集）';return b
+    }),add);
+    cutMark()
+  }
+  const cutFields=[['cutName','name'],['cutSize','size'],['cutX','x'],['cutY','y'],['cutVol','vol'],['cutFit','fit'],['cutLayer','layer']];
+  function cutOut(){for(const k of ['cutSize','cutX','cutY','cutVol'])E(k+'Out').textContent=E(k).value+'%'}
+  function cutEditOpen(id){
+    const c=cutList().find(x=>x.id===id);if(!c)return;
+    cutEditing=id;
+    for(const [el,k] of cutFields)E(el).value=c[k];
+    E('cutLoop').checked=!!c.loop;
+    const snd=(typeof cfg!=='undefined'&&cfg?cfg.sounds:[]).filter(s=>s.assetId);
+    E('cutSe').replaceChildren(new Option('鳴らさない',''),...snd.map(s=>new Option((s.type==='emoji'?'絵文字 ':s.type==='voice'?'ボイス ':'文字 ')+(s.label||'（名前なし）'),s.id)));
+    E('cutSe').value=snd.some(s=>s.id===c.se)?c.se:'';
+    E('cutFile2').textContent=c.file+'（'+(c.bytes/1048576).toFixed(1)+'MB）';
+    cutOut();E('cutEdit').hidden=false;E('cutEdit').scrollIntoView?.({block:'nearest'})
+  }
+  function cutEditClose(){cutEditing='';E('cutEdit').hidden=true}
+  // 値は、変えたときにそのまま保存する（流しているあいだに変えると、その場で動く）
+  function cutEditRead(){
+    const c=cutList().find(x=>x.id===cutEditing);if(!c)return;
+    for(const [el,k] of cutFields)c[k]=E(el).type==='range'?Number(E(el).value):E(el).value;
+    c.name=c.name.trim().slice(0,40)||'カットイン';
+    c.loop=E('cutLoop').checked;c.se=E('cutSe').value;
+    const m=cutReady.get(c.id);if(m){if(m.gain)m.gain.gain.value=c.vol/100;if(m.el)m.el.loop=c.loop}
+    cutOut();save();
+    const b=E('cutGrid').querySelector('[data-cut="'+c.id+'"]');if(b)b.textContent='🎞 '+c.name
+  }
+  let cutPress=0,cutHeld='';
+  E('cutGrid').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.classList.contains('telop-add')){E('cutFile').click();return}
+    if(cutHeld===b.dataset.cut){cutHeld='';return}
+    const c=cutList().find(x=>x.id===b.dataset.cut);if(c)cutPlay(c)
+  });
+  E('cutGrid').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-cut]');if(b){e.preventDefault();cutEditOpen(b.dataset.cut)}});
+  E('cutGrid').addEventListener('pointerdown',e=>{
+    const b=e.target.closest('[data-cut]');cutHeld='';
+    if(!b||e.pointerType==='mouse')return;
+    clearTimeout(cutPress);cutPress=setTimeout(()=>{cutHeld=b.dataset.cut;cutEditOpen(cutHeld)},550)
+  });
+  for(const ev of ['pointerup','pointercancel','pointerleave'])E('cutGrid').addEventListener(ev,()=>clearTimeout(cutPress));
+
+  async function cutAdd(f){
+    if(!ready)throw Error('保存領域の準備中です。少し待ってください');
+    if(cutList().length>=CUT_MAX)throw Error('カットインは'+CUT_MAX+'個までです');
+    const ext=(f.name.match(/\.([a-z0-9]+)$/i)||[])[1]?.toLowerCase(),type=CUT_EXT[ext];
+    if(!type)throw Error('透過つき動画（webm）・MP4・動く画像（WebP・PNG・GIF）を選んでください');
+    if(f.size>CUT_BYTES)throw Error('1つ200MB以下にしてください');
+    const id=Math.random().toString(36).slice(2,10);
+    const c={id,name:f.name.replace(/\.[^.]+$/,'').slice(0,40)||'カットイン',file:f.name.slice(0,120),bytes:f.size,size:100,x:50,y:50,vol:100,fit:'contain',layer:'top',loop:false,se:''};
+    await putAsset('cut:'+id,new Blob([await f.arrayBuffer()],{type}));
+    try{await cutPrepare(c)}catch(e){await deleteAsset('cut:'+id);throw e}
+    cutList().push(c);save();return c
+  }
+  E('cutFile').onchange=async e=>{
+    const files=[...e.target.files];e.target.value='';
+    let n=0,last=null;
+    for(const f of files)try{toast('「'+f.name+'」を登録しています…',60000);last=await cutAdd(f);n++}catch(err){toast('「'+f.name+'」を登録できませんでした：'+(err.message||err),7000);break}
+    renderCutins();
+    if(last&&n===files.length){toast(n>1?n+'個のカットインを登録しました':'「'+last.name+'」を登録しました。ボタンを押すと流れます');if(typeof updateStorage==='function')updateStorage()}
+  };
+  for(const [el] of cutFields)E(el).addEventListener('input',cutEditRead);
+  E('cutLoop').onchange=E('cutSe').onchange=cutEditRead;
+  E('cutTry').onclick=()=>{const c=cutList().find(x=>x.id===cutEditing);if(c){cutStop(true);cutPlay(c)}};
+  E('cutClose').onclick=cutEditClose;
+  E('cutDel').onclick=e=>armed(e.currentTarget,'もう一度押すと、このカットインを消す',async()=>{
+    const id=cutEditing;if(cutNow?.c.id===id)cutStop(true);
+    cutForget(id);await deleteAsset('cut:'+id);state.cutins=cutList().filter(c=>c.id!==id);save();cutEditClose();renderCutins()
+  });
+  const cutMove=d=>{const l=cutList(),i=l.findIndex(c=>c.id===cutEditing),j=i+d;if(i<0||j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];save();renderCutins()};
+  E('cutUp').onclick=()=>cutMove(-1);
+  E('cutDown').onclick=()=>cutMove(1);
+  // 「全音停止」で、音の付いたカットインも止める
+  window.__otonohaCutStop=()=>{if(cutNow)cutStop()};
+  // 最初の数個は先に用意しておき、押したときにすぐ出るようにする
+  async function cutWarm(){for(const c of cutList().slice(0,4))try{await cutPrepare(c)}catch(_){}}
+  // .live を読み込んだあと：前のものを捨てる
+  function cutReset(){cutStop(true);for(const id of [...cutReady.keys()])cutForget(id);cutEditClose()}
+  window.__otonohaCut={now:()=>cutNow&&{id:cutNow.c.id,ready:cutNow.ready,kind:cutNow.m.kind},list:cutList};
 
   /* 歌うときの口パク（0.11.3）：オケがマイクに混ざる（AG03 で混ぜる・iPhone でマイクを2つ開けない）ときに、
      歌っている間だけ「口が開く音量」を上げる。オケの音だけでは口が開かず、歌声で開くように。
@@ -12279,6 +12568,61 @@ const autumnPics={leaf:[],nut:[],snow:[]},
     }).catch(()=>{autumnState=3;autumnRetryAt=performance.now()+30000})
   }
 
+const fxLay=()=>state.fxLay||(state.fxLay={...defaults.fxLay});
+  const fxBackCut=()=>.25+.75*fxLay().back/100;
+  // よける場所（だ円）の一覧
+  function fxZones(){
+    const L=fxLay(),out=[];
+    if(!L.face)return out;
+    if(OTONOHA_SYS){if(L.mOn){const r=Math.min(W,H)*.2*L.ms/100;out.push({x:W*L.mx/100,y:H*L.my/100,rx:r,ry:r*1.15})}}
+    else if(avHead){
+      const q=avHead,s=L.size/100,d3=OTONOHA_TARGET==='3d',fw=d3?q.h*.2:Math.min(q.w*.7,q.h*.42),fh=q.h*(d3?.2:.36),dy=fh/2+q.h*L.dy/100;
+      // 立ち絵が傾いているときは、頭のてっぺんから首のほうへ、傾きに沿って下ろす
+      out.push({x:q.x-Math.sin(q.rot)*dy,y:q.y+Math.cos(q.rot)*dy,rx:fw/2*s,ry:fh/2*s,face:1})
+    }
+    if(!OTONOHA_SYS||sysShowMascot())for(const m of myMascots()){const b=m.show&&m._box;if(b)out.push({x:b.x+b.w/2,y:b.y+b.h/2,rx:b.w*.42,ry:b.h*.45})}
+    return out
+  }
+  // p.ox（横へよけた分）を少しずつ動かす。half は絵の半分の大きさ。戻り値は濃さの倍率（間に合わずに重なった分を薄くする）
+  function fxAvoid(p,zones,y,half,dt){
+    let a=1;
+    for(const z of zones){
+      const rx=z.rx+half,ry=z.ry+half,ny=(y-z.y)/ry;
+      if(Math.abs(ny)>=1.9)continue;
+      // 近づく少し手前からなだらかに広がり、真横でだ円より少し広い幅になる山の形
+      const c=Math.cos(Math.PI*ny/3.8),b=1.1*c*c*rx;
+      let d=p.x+p.ox-z.x;
+      if(p.beh!=='roll'&&Math.abs(d)<b){
+        const want=(d>=0?b:-b)-d,step=420*H/720*dt;
+        p.ox+=Math.max(-step,Math.min(step,want));
+        d=p.x+p.ox-z.x
+      }
+      const r=Math.hypot(d/rx,ny);
+      if(r<1){const t=Math.max(0,Math.min(1,(r-.55)/.45));a*=t*t*(3-2*t)}
+    }
+    return a
+  }
+  // 設定画面のプレビューだけに、よける範囲を線で示す（配信画面には描かない）
+  let fxShowUntil=0;
+  function fxZonePreview(cx,pw,now){
+    if(now>fxShowUntil)return;
+    const k=pw/W;
+    cx.save();cx.scale(k,k);cx.lineWidth=3/k;cx.setLineDash([12/k,8/k]);cx.strokeStyle='#d6336c';
+    for(const z of fxZones()){cx.beginPath();cx.ellipse(z.x,z.y,z.rx,z.ry,0,0,Math.PI*2);cx.stroke()}
+    cx.restore()
+  }
+  const FXL=[['fxBack','back'],['fxFaceSize','size'],['fxFaceDy','dy'],['fxMx','mx'],['fxMy','my'],['fxMs','ms']],FXLC=[['fxFace','face'],['fxMote','mote'],['fxMOn','mOn']];
+  function fxLayOut(){for(const [id] of FXL)E(id+'Out').textContent=E(id).value+'%'}
+  function renderFxLay(){
+    const L=fxLay();
+    for(const [id,k] of FXL)E(id).value=L[k];
+    for(const [id,k] of FXLC)E(id).checked=L[k];
+    fxLayOut()
+  }
+  for(const [id,k] of FXL)E(id).addEventListener('input',()=>{fxLay()[k]=Number(E(id).value);if(k!=='back')fxShowUntil=performance.now()+4000;fxLayOut();save()});
+  for(const [id,k] of FXLC)E(id).addEventListener('change',()=>{fxLay()[k]=E(id).checked;if(k!=='mote')fxShowUntil=performance.now()+4000;save()});
+  window.__otonohaFx={zones:fxZones,parts:()=>particles.map(p=>({x:p.x+p.ox,y:p.y,depth:p.depth,ox:p.ox,i:p.i})),drawn:()=>fxDrawn};
+
 let W=1280,
     H=720;
 
@@ -12707,8 +13051,10 @@ let W=1280,
     phase:rnd(i+.5)*Math.PI*2,
     variant:i%3,
     dir:1,
-    dist:0
+    dist:0,
+    ox:0
   }));
+  let fxDrawn={back:0,front:0};
 
   function behaviourOf(p,fx){
     if(fx==='spring')return 'flutter';
@@ -12722,6 +13068,7 @@ let W=1280,
   function respawn(p,anywhere){
     const m=70*H/720;
     p.dist=0;
+    p.ox=0;
     p.r=rnd(p.i+performance.now())*Math.PI*2;
 
     if(p.beh==='roll'){
@@ -12795,8 +13142,9 @@ let W=1280,
   function particleImages(){
     const p=presetOf(curEffect());
     if(!p)return [];
+    // 0.13.19：「多め」の画像は3枚ぶん入れて、出る割合を増やす
     const a=[];
-    for(let n=0;n<6;n++){const im=images[pimg(p.id,n)];if(im)a.push(im)}
+    for(let n=0;n<6;n++){const im=images[pimg(p.id,n)],o=p.img?.[n]||{s:100,n:1,b:false};if(im)for(let k=0;k<o.n;k++)a.push({im,s:o.s/100,b:o.b})}
     return a
 }
 
@@ -12808,15 +13156,24 @@ let W=1280,
     const t=now/1000,
       geo=avatarGeom(),
       faceR=Math.max(.6,Math.min(1.6,geo.h/612)),
-      pics=isP(fx)?particleImages():null;
+      pics=isP(fx)?particleImages():null,
+      cut=fxBackCut(),
+      moteBack=fxLay().mote,
+      // 前を降るものは、顔とマスコットをよける（sys.html は全部が1枚の映像として立ち絵に重なるので、後ろのものもよける）
+      zones=layer==='front'||OTONOHA_SYS?fxZones():[];
+    fxDrawn[layer]=0;
 
     for(let i=0;i<N;i++){
       const p=particles[i];
-      if(!p.beh||(p.depth<.58?'back':'front')!==layer)continue;
+      if(!p.beh)continue;
+      const pic=pics&&pics.length?pics[p.i%pics.length]:null,
+        mote=(fx==='winter'&&i%3!==0)||(fx==='summer'&&i%4===0);
+      if((p.depth<cut||pic?.b||(mote&&moteBack)?'back':'front')!==layer)continue;
       const beh=p.beh;
+      fxDrawn[layer]++;
 
-      let size=p.size*(.5+p.depth*.9)*S.fxSize/100*(H>W?1.1:1),
-        x=p.x,
+      let size=p.size*(.5+p.depth*.9)*S.fxSize/100*(H>W?1.1:1)*(pic?pic.s:1),
+        x=p.x+p.ox,
         y=p.y,
         rot=p.r;
 
@@ -12846,15 +13203,17 @@ let W=1280,
         size*=.55
       }
       if(kind==='acorn')size*=.95;
+      let clear=1;
+      if(zones.length){clear=fxAvoid(p,zones,y,size*(kind==='image'?1.5:1.1),dt);x=p.x+p.ox;if(clear<=0)continue}
 
       g.save();
       g.translate(x,y);
       g.rotate(rot+(beh==='flutter'?Math.sin(t/4.2+p.phase)*.22:0));
-      g.globalAlpha=alpha;
+      g.globalAlpha=alpha*clear;
 
       if(kind==='image'){
-        if(pics.length){
-          const im=pics[p.i%pics.length],
+        if(pic){
+          const im=pic.im,
             fit=size*3.4/Math.max(im.width,im.height);
           g.drawImage(im,-im.width*fit/2,-im.height*fit/2,im.width*fit,im.height*fit)
         }
@@ -13620,6 +13979,7 @@ let frameToken=0,
     updateSeasonParticles(dt,now);
     background();
     effects(dt,now,'back');
+    drawCutin(now,'back');
     avHead=null;
     // システムだけ（sys.html）：立ち絵（と、立ち絵に付く漫符）は描かない。マスコット・ミニキャラは、出すと決めたときだけ
     if(OTONOHA_SYS){
@@ -13636,7 +13996,9 @@ let frameToken=0,
     }else appLayerEmpty=true;
     drawSceneImage(now);
     effects(dt,now,'front');
+    drawCutin(now,'front');
     if(scene==='live'){caption();drawPlays(now);drawTelops(now);drawDeco(now);drawSetlist();drawLive(now)}else sceneCaption();
+    drawCutin(now,'top');
     drawAudience(now);
     if(outputWindow&&!outputWindow.closed&&outContext){
       try{
@@ -14786,6 +15148,11 @@ function studioAssetId(id){return ['png0','png1','png2','png3',...PARTICLE_IDS,'
         if(b.size>40*1024*1024)throw Error('アプリのファイルは1つ40MB以下です');
         continue
       }
+      if(/^cut-[a-z0-9]{1,16}$/.test(id)){
+        if(!/^(video\/(webm|mp4)|image\/(png|webp|gif))$/.test(b.type))throw Error('カットインの形式が正しくありません');
+        if(b.size>CUT_BYTES)throw Error('カットインは1つ200MB以下です');
+        continue
+      }
       if(!studioAssetId(id))throw Error('未対応の画像データです');
       if(!/^image\/(png|webp|jpeg)$/.test(b.type))throw Error('未対応の画像形式です');
       if(b.size>25*1024*1024)throw Error('画像は1枚25MB以下です');
@@ -14803,6 +15170,10 @@ function studioAssetId(id){return ['png0','png1','png2','png3',...PARTICLE_IDS,'
        for(const id of appIds){await putAsset('app:'+id.slice(4),decoded[id]);delete decoded[id]}
        if(appBlobUrl)URL.revokeObjectURL(appBlobUrl);appBlobUrl='';appBlobFor='';
        if(appWinOpen())appWindow.close()}
+      // カットイン：今のものを外し、読み込むファイルのものに置き換える
+      cutReset();
+      for(const c of cutList())await deleteAsset('cut:'+c.id);
+      for(const id of Object.keys(decoded).filter(k=>k.startsWith('cut-'))){await putAsset('cut:'+id.slice(4),decoded[id]);delete decoded[id]}
       // 背景画像（読み込んでいないものも）を、読み込む内容に置き換える
       for(const p of state.profiles||[])for(const a of ['landscape','portrait','x34'])for(const b of (p.bgs?.[a]||[]))if(!decoded['bgi-'+b.id])try{await deleteAsset(ASSET+'bgi-'+b.id)}catch(_){}
       for(const u of bgThumbs.values())URL.revokeObjectURL(u);bgThumbs.clear();
@@ -14924,7 +15295,7 @@ const FXK=['count','speed','fxSize','fxOpacity','imageMotion'],
     const list=state.fxPresets||(state.fxPresets=[]);
     if(list.length>=30){toast('画像のプリセットは30件までです');return}
     const base=fxSet(),id=newPresetId();
-    list.push({id,name:'画像のプリセット'+(list.length+1),count:base.count,speed:base.speed,fxSize:base.fxSize,fxOpacity:base.fxOpacity,imageMotion:'flutter'});
+    list.push({id,name:'画像のプリセット'+(list.length+1),count:base.count,speed:base.speed,fxSize:base.fxSize,fxOpacity:base.fxOpacity,imageMotion:'flutter',img:fxImgClean()});
     selectEffect('p:'+id);
     toast('プリセットを作りました。名前を付けて、降らせる画像を登録してください',5000);
     E('fxPresetName')?.focus()
@@ -14935,7 +15306,7 @@ const FXK=['count','speed','fxSize','fxOpacity','imageMotion'],
     if(!src)return;
     if(list.length>=30){toast('画像のプリセットは30件までです');return}
     const id=newPresetId();
-    list.splice(list.indexOf(src)+1,0,{...src,id,name:(src.name+'（複製）').slice(0,30)});
+    list.splice(list.indexOf(src)+1,0,{...JSON.parse(JSON.stringify(src)),id,name:(src.name+'（複製）').slice(0,30)});
     try{
       for(let n=0;n<6;n++){const b=assetBlobs[pimg(src.id,n)];if(b)await installAsset(pimg(id,n),b,state.assetNames[pimg(src.id,n)],true)}
     }catch(err){toast('画像を複製できませんでした：'+(err.message||err),5000)}
@@ -15070,7 +15441,8 @@ const FXK=['count','speed','fxSize','fxOpacity','imageMotion'],
       }
       const cx=c.getContext('2d');
       cx.clearRect(0,0,pw,ph);
-      cx.drawImage(canvas,0,0,pw,ph)
+      cx.drawImage(canvas,0,0,pw,ph);
+      fxZonePreview(cx,pw,now)
     }
   }
 
@@ -15887,7 +16259,8 @@ applyPerf();
     renderStoredVideos();
     renderMascotUI();
     renderExprUI();
-    renderAssetSlots()
+    renderAssetSlots();
+    cutWarm()
   })();
 
   // ---- 0.11.15：同じブラウザで開いている別のページ（全部入り・obs.html・rec.html）との設定のそろえ
