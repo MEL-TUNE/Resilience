@@ -108,7 +108,7 @@
     const B=SX.body;B.replaceChildren();
     if(!sheetLink()){
       B.append(sxNote('まだ歌枠管理シートとつないでいません。この下の「歌枠管理シートとつなぐ」の「B. Apps Script でつなぐ」で、URLと合言葉を入れると使えます。端末ごと（パソコン・スマホ）に一度ずつ入れます。','studio-note'),
-        h('div',{class:'studio-row'},sxBtn('つなぐ欄を開く',()=>{const d=SX.box.parentElement.querySelector('#sbSheet')||document.getElementById('sbSheet');if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'})}})));
+        h('div',{class:'studio-row'},sxBtn('つなぐ欄を開く',()=>{const d=SX.box.parentElement.querySelector('#sbSheet')||document.getElementById('sbSheet');if(d){songTabOf(d);d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'})}})));
       return
     }
     const status=h('p',{class:'studio-mini sx-status','aria-live':'polite'});
@@ -547,7 +547,7 @@
     const pane=SX.body.querySelector('.sx-pane');if(!pane)return;
     const rec=SX.data.songs.find(o=>s.sk&&songSk(o)===s.sk)||SX.data.songs.find(o=>songKey(o.t,o.a)===songKey(s.title,s.artist));
     sxSongEdit(pane,rec||null,rec?null:{t:s.title,a:s.artist,w:s.w||'',g:s.tag||''});
-    SX.box.scrollIntoView({block:'start',behavior:'smooth'})
+    songTabOf(SX.box);SX.box.scrollIntoView({block:'start',behavior:'smooth'})
   }
 
   // ===================== 曲リスト（③）とシートをそろえる =====================
@@ -721,7 +721,7 @@
     auto.onchange=()=>{try{localStorage.setItem(SX_AUTO_LS,auto.checked?'1':'0')}catch(_){}};
     const say=h('p',{class:'studio-mini','aria-live':'polite'});
     const box=h('div');
-    pane.append(sxNote('③ 曲リストで足した曲・音源・ラベルを、歌枠管理シートへ書き込みます。シートにある値は消しません（ラベルは、シートと曲リストの両方を合わせます）。','studio-note'),
+    pane.append(sxNote('曲リストで足した曲・音源・ラベルを、歌枠管理シートへ書き込みます。シートにある値は消しません（ラベルは、シートと曲リストの両方を合わせます）。','studio-note'),
       h('label',{class:'sx-check'},auto,'曲リストの「編集」「曲リストに登録」で保存したら、シートにもすぐ書き込む（この端末の設定）'),
       h('div',{class:'studio-row'},sxBtn('曲リストとシートを比べる',()=>draw(),'accent')),say,box);
     const draw=async()=>{

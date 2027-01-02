@@ -58,6 +58,95 @@ TARGETS = {
     '3d.html': {'exclude': [], 'stub_audio': '', 'stub_visual': '', 'only3d': True},
 }
 
+def strip_js(code):
+    """JavaScript の説明コメントと、行の頭の字下げを除く（名前や書き方は変えない）。説明は source/ に残る。
+    文字列・テンプレート・正規表現の中には触らない。正しく除けたかは tests/checks.cjs が、除く前後の字句を比べて確かめる。"""
+    out, i, n = [], 0, len(code)
+    stack = []          # テンプレートの ${ } の入れ子
+    last = ''           # 直前の意味のある字句（/ が割り算か正規表現かを見分ける）
+    KEY = {'return', 'typeof', 'case', 'in', 'of', 'delete', 'void', 'throw', 'new', 'else', 'do', 'await', 'yield', 'instanceof'}
+    def tpl(i):
+        while i < n:
+            if code[i] == '\\': i += 2; continue
+            if code[i] == '`': return i + 1, False
+            if code[i] == '$' and code[i + 1:i + 2] == '{': return i + 2, True
+            i += 1
+        raise ValueError('テンプレートが閉じていません')
+    while i < n:
+        c = code[i]
+        if c == '/' and code[i + 1:i + 2] == '/':
+            while i < n and code[i] != '\n': i += 1
+            while out and out[-1] in ' \t': out.pop()
+            continue
+        if c == '/' and code[i + 1:i + 2] == '*':
+            e = code.index('*/', i) + 2
+            out.append('\n' if '\n' in code[i:e] else ' ')
+            i = e; continue
+        if c in '\'"':
+            e = i + 1
+            while code[e] != c: e += 2 if code[e] == '\\' else 1
+            out.append(code[i:e + 1]); i = e + 1; last = 'x'; continue
+        if c == '`':
+            e, hole = tpl(i + 1); out.append(code[i:e]); i = e
+            if hole: stack.append(0); last = '{'
+            else: last = 'x'
+            continue
+        if c == '/' and (last in KEY or last == '' or last[-1] in '(,=:[!&|?{};+-*%<>~^'):
+            e, cls = i + 1, False
+            while True:
+                if code[e] == '\\': e += 2; continue
+                if code[e] == '[': cls = True
+                elif code[e] == ']': cls = False
+                elif code[e] == '/' and not cls: break
+                e += 1
+            e += 1
+            while e < n and code[e].isalpha(): e += 1
+            out.append(code[i:e]); i = e; last = 'x'; continue
+        if c == '\n':
+            out.append('\n'); i += 1
+            while i < n and code[i] in ' \t': i += 1
+            continue
+        if c.isalnum() or c in '_$':
+            e = i + 1
+            while e < n and (code[e].isalnum() or code[e] in '_$'): e += 1
+            out.append(code[i:e]); last = code[i:e]; i = e; continue
+        if stack:
+            if c == '{': stack[-1] += 1
+            elif c == '}':
+                if stack[-1] == 0:
+                    stack.pop(); e, hole = tpl(i + 1); out.append(code[i:e]); i = e
+                    if hole: stack.append(0); last = '{'
+                    else: last = 'x'
+                    continue
+                stack[-1] -= 1
+        out.append(c); i += 1
+        if not c.isspace(): last = c
+    return re.sub(r'[ \t]+\n', '\n', re.sub(r'\n(?:[ \t]*\n)+', '\n', ''.join(out))) if '`' not in code else tidy(''.join(out))
+
+def tidy(code):
+    """空いた行を詰める。テンプレートの中の空行は残したいので、外側だけを見る（` の数で見分ける）。"""
+    out, inside = [], False
+    for line in code.split('\n'):
+        if inside or line.strip(): out.append(line if inside else line.rstrip() if line.count('`') % 2 == 0 else line)
+        if len(re.findall(r'(?<!\\)`', line)) % 2: inside = not inside
+    return '\n'.join(out)
+
+def strip_css(code):
+    return re.sub(r'\n\s*\n+', '\n', re.sub(r'(?m)^[ \t]+', '', re.sub(r'/\*.*?\*/', '', code, flags=re.S)))
+
+def cut_html(text, t):
+    """そのページでは決して出ないかたまり（3D だけの設定・AI観客席・ボイス録り）を、HTML から除く。"""
+    def drop(text, pos):
+        a = text.rindex('<', 0, pos); tag = re.match(r'<(\w+)', text[a:]).group(1); d = 0
+        for m in re.finditer(r'<(/?)%s\b[^>]*>' % tag, text[a:]):
+            d += -1 if m.group(1) else 1
+            if d == 0: return text[:a] + text[a + m.end():].lstrip('\n')
+        raise ValueError('閉じていない: ' + text[a:a + 80])
+    marks = [] if t == '3d' else ['id="vrmPanel"']
+    if t in ('obs', 'rec', 'sys'): marks.append('data-pg="aud"')
+    for k in marks: text = drop(text, text.index(k))
+    return text
+
 def read_js(rel, target=None):
     p = SOURCE / rel
     if rel.endswith('/'):
@@ -74,16 +163,16 @@ def read_js(rel, target=None):
     return read_one(p)
 
 def build_one(name, target):
-    text = (SOURCE / 'index.html').read_text(encoding='utf-8')
+    text = cut_html((SOURCE / 'index.html').read_text(encoding='utf-8'), name.split('.')[0])
     def script(m):
         code = read_js(m.group(1), target)
         if m.group(2):
             code = "(()=>{\n'use strict';\n" + code + "\n})();"
         if re.search(r'</script', code, re.I):
             raise ValueError('スクリプト終端のエスケープが必要: ' + m.group(1))
-        return '<script>\n' + code + '\n</script>'
+        return '<script>\n' + strip_js(code) + '\n</script>'
     def css(m):
-        return '<style>\n' + (SOURCE / m.group(1)).read_text(encoding='utf-8') + '\n</style>'
+        return '<style>\n' + strip_css((SOURCE / m.group(1)).read_text(encoding='utf-8')) + '\n</style>'
     text = re.sub(r'<script src="([^"]+)"( data-wrap="iife")?></script>', script, text)
     text = re.sub(r'<link rel="stylesheet" href="([^"]+)">', css, text)
     if target:
@@ -102,7 +191,7 @@ def build():
     for name, target in TARGETS.items():
         build_one(name, target)
     # 秋・冬の演出の絵は、選んだときだけ読み込むので、index.html の隣に別のファイルとして置く
-    for name in ('autumn-art.json', 'font-samples.png'):
+    for name in ('autumn-art.json', 'font-samples.png', 'otonoha-sheet.gs'):
         (ROOT / name).write_bytes((SOURCE / name).read_bytes())
     # OBS のブラウザソースで開く、受け取りのページ（sys.html から透過で送った映像を映す）。組み立てずにそのまま置く
     (ROOT / 'sysview.html').write_bytes((SOURCE / 'sysview.html').read_bytes())

@@ -39,6 +39,12 @@ async function test(name, fn) {
   await test('All three JavaScript blocks parse', () => {
     parse(audio); parse(visual); parse(fs.readFileSync(__dirname + '/../source/js/theme.js', 'utf8'));
   });
+  await test('Comment stripping keeps every token of every source file (names, strings, templates and order)', () => {
+    const out = require('node:child_process').execFileSync('python3', ['-c', "import json,build;print(json.dumps([[str(p.name),p.read_text(encoding='utf-8'),build.strip_js(p.read_text(encoding='utf-8'))] for p in sorted((build.SOURCE/'js').rglob('*.js'))]))"], { cwd: __dirname + '/..', maxBuffer: 1 << 28, encoding: 'utf8' });
+    const toks = c => [...acorn.tokenizer(c, { ecmaVersion: 'latest' })].map(t => t.type.label + '|' + (t.value instanceof Object ? JSON.stringify([t.value.pattern, t.value.flags]) : t.value));
+    const files = JSON.parse(out); assert.ok(files.length > 50);
+    for (const [name, a, b] of files) assert.deepEqual(toks(b), toks(a), name);
+  });
   await test('Empty imported profile retains its generated character', () => {
     const c = visualContext();
     vm.runInContext("state={...defaults,profiles:[{id:'p1',name:'Test',chars:[],cur:''}],chars:{},profileId:'p1',charId:''};ensureProfiles();", c);

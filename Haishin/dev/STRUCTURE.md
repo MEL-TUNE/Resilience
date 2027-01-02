@@ -2,6 +2,8 @@
 
 編集するのは `source/` の中だけです。`python3 build.py` で、`source/index.html` を元に、CSS と JS を埋め込んだページを4つ作ります：`index.html`（全部入り）、`obs.html`（配信（OBS）用）、`rec.html`（収録用）、`3d.html`（全部入り＋3D の立ち絵・VRM。0.12.0）。`js/visual/31-vrm.js` は `3d.html` だけに入ります（build.py の `ONLY_3D`）。3d.html は `Haishin/vendor/`（three.js r186・three-vrm 3.6.1、MIT）を importmap で読みます（build.py の `HEAD_3D`）。分けたページで外すファイルと代わりの関数は build.py の `TARGETS` にあります。秋・冬の演出の絵は `autumn-art.json` として隣に置きます。点検は `node --expose-internals tests/checks.cjs` です。
 
+公開するページでは、JS の注釈と字下げを落とします（名前や作りは変えません。0.14.0）。`source/otonoha-sheet.gs`（歌枠管理シート用のコード）はページに埋め込まず、隣に置いて、つなぐ欄を開いたときに読みます。
+
 ## 守ること（変えないでください）
 
 - 画像（立ち絵・マスコット・背景・場面の画像・降らせる画像）は、移動・回転・縦横同じ倍率の拡大縮小だけです。左右反転と、縦横の倍率が違う変形は使いません。`tests/checks.cjs` が `.scale(x,y)` の違う倍率・負の倍率を見張っています（図形を描く `p.scale` だけ例外）。drawImage で縮めるときも、幅と高さは同じ倍率で計算してください。
@@ -86,11 +88,11 @@
 | 26c-cutin.js | 0.13.19：カットイン（透過動画・動く画像をボタンで一度だけ流す）。drawCutin(now,layer) を 60-frame.js が back・front・top の3か所で呼ぶ |
 | 27-songth.js | 歌うときの口パク（オケがマイクに混ざるとき、歌っている間だけ口が開く音量を上げる。0.11.3） |
 | 24-topics.js | お題帳（AIに作ってもらったお題の台帳・貼り出し・手元カード） |
-| 20-characters.js | 名義とキャラクターのデータ、切り替え |
+| 20-characters.js | 名義とキャラクターのデータ、切り替え（switchChar：切り替えるときに流すカットイン、0.14.0） |
 | 21-character-ui.js | キャラクター・名義の編集画面 |
 | 22-stage-controls.js | 表示モード・マイク・全画面・配信用ウインドウ |
 | 23-kakeai.js | AIキャラ・声の「リオと掛け合い（文字と手渡し）」：人格・口調（state.ai）、依頼文、返答を字幕の行に分ける（kkSplit）、字幕（play.serif）、本番の #kkLive、会話の記録（IndexedDB ai:キャラ:企画）、Claude・ChatGPT の API にそのまま送る（kkCall。キーは localStorage だけ） |
-| 28-live.js | 0.13.0：流れるテロップ（drawTicker）、YouTube の数字（YouTube Data API の videos.list。API キーと URL は localStorage の otonoha-yt-v1、区切りは otonoha-yt-level-v1）、大感謝の演出（celebrate・drawCeleb）、お品書きと共通の色（livePal・liveBox）。毎フレームは drawLive(now)。四隅の使った高さ liveOcc・帯の高さ liveBand で重ならないようにする。設定は state.live（01-sanitize.js の liveClean） |
+| 28-live.js | 0.13.0：流れるテロップ（drawTicker）、YouTube の数字（YouTube Data API の videos.list。API キーと URL は localStorage の otonoha-yt-v1、区切りは otonoha-yt-level-v1）、大感謝の演出（celebrate・drawCeleb）、映像の下の帯（renderYtStrip、0.14.0）、お品書きと共通の色（livePal・liveBox）。毎フレームは drawLive(now)。四隅の使った高さ liveOcc・帯の高さ liveBand で重ならないようにする。設定は state.live（01-sanitize.js の liveClean） |
 | 00f-fonts.js | 画面に出す文字のフォントの一覧と見本（font-samples.png） |
 | 29-autumn-art.js | 秋・冬の演出の絵 |
 | 29f-fx-layers.js | 0.13.19：降らせるものの前後の割合・顔よけ（state.fxLay、fxZones・fxAvoid） |
@@ -114,7 +116,7 @@
 | 83-tuning-drag.js | その場で調整、プレビュー上のドラッグ |
 | 84-app-mode.js | 配信・録画／ラジオの切り替え |
 | 85-backgrounds.js | 背景画像（名義×向き） |
-| 86-deck.js | 操作盤（本番／準備の切り替え、タブ、映像を上に残す、企画の準備の見出しの開け閉め、番組の行と場面のボタンの置き場所） |
+| 86-deck.js | 操作盤（本番／準備の切り替え、タブ、映像を上に残す、企画の準備の見出しの開け閉め、番組の行と場面のボタンの置き場所、歌枠ノートと設定を1枚ずつ見せるタブ） |
 | 90-startup.js | 起動処理 |
 
 ## 毎フレームの描画の順番（60-frame.js）

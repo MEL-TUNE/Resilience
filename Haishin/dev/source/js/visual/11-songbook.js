@@ -341,7 +341,7 @@
         rowBtn('外す','',()=>{state.songs.splice(i,1);save();renderSet()})]));
       SB.set.append(li)
     });
-    if(!state.songs.length)SB.set.append(sbEmpty('li','セトリは空です。下の「③ 曲リスト」の「セトリへ」か、「＋ 曲を登録する」の「登録してセトリにも入れる」で追加できます'))
+    if(!state.songs.length)SB.set.append(sbEmpty('li','セトリは空です。「🎼 曲リスト」の「セトリへ」か、「＋ 曲を登録する」の「登録してセトリにも入れる」で追加できます'))
     renderDeckSet();renderOkeDest();setSyncTouch();
     // 0.11.22：曲数（見出しと、上の場所の案内）。セトリが空のときは、配信の前のボタンを押せないように
     {const n=state.songs.length,t=n?n+'曲':'';E('sbJ1').textContent=t;
@@ -375,7 +375,7 @@
     const q=setSung(),{ss,sung,nowK}=q,last=sbLast;
     if(SB.set.children.length>=state.songs.length)markSet(q);
     const sig=JSON.stringify([state.okeDest||'',sheetCache()?.at||0,state.songs.map(s=>[s.title,s.artist,(repFind(s.title,s.artist)?.srcs||[]).map(x=>x.u+x.by+(x.kk||'')+(x.f||'')+(x.ly||'')).join('|')+(repFind(s.title,s.artist)?.lu||''),repFind(s.title,s.artist)?.useSrc||'']),!!ss,[...sung],nowK]);
-    box.hidden=!state.songs.length&&!ss;
+    box.hidden=!state.songs.length&&!ss;E('deckSetNone').hidden=!box.hidden;
     if(sig===deckSetSig)return;
     deckSetSig=sig;
     E('deckSetCount').textContent=setCountText(q);

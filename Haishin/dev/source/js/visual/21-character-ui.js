@@ -255,6 +255,16 @@
     save()
   };
 
+  // この立ち絵に切り替えるときのカットイン
+  const charCutKeep=()=>{const c=curChar();if(!c)return;const id=E('charCut').value;if(id){c.cutId=id;c.cutAt=Math.max(0,Math.min(20,Math.round((Number(E('charCutAt').value)||0)*10)/10))}else{delete c.cutId;delete c.cutAt}save()};
+  E('charCut').onchange=()=>{charCutKeep();renderCharUI()};
+  E('charCutAt').onchange=charCutKeep;
+  // 試す：別の立ち絵にいったん替えてから、この立ち絵へ切り替える
+  E('charCutTry').onclick=()=>{
+    const me=state.charId,o=curProfile()?.chars.find(x=>x!==me);
+    if(!o){toast('試すには、同じ名義にもう1つ立ち絵が要ります',4000);return}
+    activateChar(o);setTimeout(()=>switchChar(me),500)
+  };
   E('switchFx').onchange=e=>{
     state.switchFx=e.target.value==='cut'?'cut':'fade';
     save()

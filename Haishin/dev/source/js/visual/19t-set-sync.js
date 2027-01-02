@@ -167,7 +167,7 @@
         nodes.push(rowBtn(n?'シートのセトリを使う':'空のセトリから始める','',()=>setChoose('sheet'),'この端末のセトリを、シートのセトリに入れ替えます'),
           rowBtn('この端末のセトリを使う','',()=>setChoose('mine'),'シートのセトリを、この端末のセトリに入れ替えます'));
         if(n)nodes.push(rowBtn('両方の曲を合わせる','',()=>setChoose('both'),'シートのセトリの後ろに、この端末だけにある曲を足します'))
-      }else if(SETS.old)say.textContent='🔁 セトリをほかの端末とそろえるには、Apps Script を版'+SHEET_NOW+'に入れ替えます（「⑤ シート」の「歌枠管理シートとつなぐ」に、コードと手順があります）。それまで、セトリはこの端末だけのものです';
+      }else if(SETS.old)say.textContent='🔁 セトリをほかの端末とそろえるには、Apps Script を版'+SHEET_NOW+'に入れ替えます（「📗 管理シート」の「歌枠管理シートとつなぐ」に、コードと手順があります）。それまで、セトリはこの端末だけのものです';
       else if(SETS.err)say.textContent='🔁 セトリをそろえられませんでした：'+SETS.err+'（セトリはこの端末に残っています。つながったときに送ります）';
       else if(SETS.busy&&!SETS.ok)say.textContent='🔁 ほかの端末とセトリをそろえています…';
       else say.textContent='🔁 セトリを、シートを通してほかの端末とそろえています'+(SETS.ok?'（'+time(SETS.ok)+' に確認）':'');

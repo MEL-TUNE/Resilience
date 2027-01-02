@@ -865,3 +865,14 @@
 - どの書体が漢字を持つかは、google/fonts のフォントの中身（第一・第二水準）で確かめた。Google Fonts が36種すべてに応じることも確かめた。
 - カットイン工房（Cutin/）は同じ一覧と見本の写しを自分の中に持つ。片方を変えたら、もう片方も合わせる。
 - 試験：t0162（Google Fonts のまねと、試験用の小さなフォント fonts/）。
+
+## 2027-01-03 追記（STUDIO 0.14.0：YouTube の読み直し、歌枠タブ、設定の小分け、変身のつなぎ、軽量化）
+
+- 作者の依頼：フォントにぼかしのような加工はいらない／立ち絵の切り替えに変身アニメーションを合わせたい／着せ替えの色をカットインの色に全部／立ち絵（細い線・淡い氷の色・頭より高い杖）に合うタッチに／低スペックで動く／ソースの整理と軽量化／画面を直感的に／配信一覧はこのページにいらない／YouTube の数字が途中で止まり、リザルトとまるで違う／AI企画は、このあと聞き取りをして組み替える（未着手）。
+- YouTube（28-live.js）で見つけた原因：①返事が来ない fetch のあいだ YT.busy が立ったままになり、二度と読まない ②入れてある URL がチャンネルより優先で、前の配信を読み続ける ③liveCfg().timer.start が前の日のまま残る ④中身の足りない返事で、終わったとみなして数字を消す。ytFetch は12秒で打ち切り、1回だけやり直す。YT.old＝古い URL を飛ばしている、YT.ended＝終わった時刻。最大の人数は動画ごとに localStorage に残す。公開の API の数字は YouTube Studio より遅れる（こちらでは直せない）。本物の配信では未確認。
+- 画面：歌枠ノートは #songbookCore の data-tab と子の data-sbt、設定は #settingsShell の data-sg-cur と data-sg（空白区切りで複数）。欄へ移るときは、先に songTabOf(el)／__otonohaSetReveal(el) で、その1枚を開いてからスクロールする。覚えている場所は otonoha-songbook-tab・otonoha-set-tab。
+- 変身：chars[id].cutId・cutAt。switchChar(cid) がカットインを流し、cutAt 秒後に activateChar する。charButton はこれを使う。
+- 配信一覧：欄はなくしたが、id と日付の1行は送り続ける（シートの「配信ログ」の判定の式が配信一覧を見ているため）。Apps Script は変えていない。
+- build.py：strip_js（注釈と字下げを落とす。文字列・正規表現・テンプレートの中は触らない）。checks.cjs で、落とす前と後の字句が同じことを確かめる。source/ の注釈は残る。otonoha-sheet.gs は source/ に移し、ページの隣に置く。
+- カットイン工房 0.3.0：色の組は js/theme.js の LOOK_PRESETS から作った写し。着せ替えの色を足したら、工房の PALS も足す。
+- 試験：t0163。前からある試験は allopen.js で「全部」を開いた状態で動かす。
