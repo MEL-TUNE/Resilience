@@ -10,30 +10,47 @@
   function fxZones(){
     const L=fxLay(),out=[];
     if(!L.face)return out;
-    if(OTONOHA_SYS){if(L.mOn){const r=Math.min(W,H)*.2*L.ms/100;out.push({x:W*L.mx/100,y:H*L.my/100,rx:r,ry:r*1.15})}}
+    if(OTONOHA_SYS){if(L.mOn){const r=Math.min(W,H)*.2*L.ms/100;out.push({id:'hand',x:W*L.mx/100,y:H*L.my/100,rx:r,ry:r*1.15})}}
     else if(avHead){
       const q=avHead,s=L.size/100,d3=OTONOHA_TARGET==='3d',fw=d3?q.h*.2:Math.min(q.w*.7,q.h*.42),fh=q.h*(d3?.2:.36),dy=fh/2+q.h*L.dy/100;
       // 立ち絵が傾いているときは、頭のてっぺんから首のほうへ、傾きに沿って下ろす
-      out.push({x:q.x-Math.sin(q.rot)*dy,y:q.y+Math.cos(q.rot)*dy,rx:fw/2*s,ry:fh/2*s,face:1})
+      out.push({x:q.x-Math.sin(q.rot)*dy,y:q.y+Math.cos(q.rot)*dy,rx:fw/2*s,ry:fh/2*s,face:1,id:'face'})
     }
-    if(!OTONOHA_SYS||sysShowMascot())for(const m of myMascots()){const b=m.show&&m._box;if(b)out.push({x:b.x+b.w/2,y:b.y+b.h/2,rx:b.w*.42,ry:b.h*.45})}
+    // 走り回るマスコットは、よけると降るものが引きずられて見えるので、よけない
+    if(!OTONOHA_SYS||sysShowMascot())for(const m of myMascots()){const b=m.show&&m.motion!=='run'&&m._box;if(b)out.push({id:m.id,x:b.x+b.w/2,y:b.y+b.h/2,rx:b.w*.42,ry:b.h*.45})}
     return out
   }
-  // p.ox（横へよけた分）を少しずつ動かす。half は絵の半分の大きさ。戻り値は濃さの倍率（間に合わずに重なった分を薄くする）
+  // 0.13.20：よける場所は、ゆっくり追いかける。立ち絵の弾み・ゆれをそのまま使うと、降るものまで一緒に震えるため
+  const fxSlow=new Map();
+  function fxZonesCalm(dt){
+    const k=1-Math.exp(-dt/1.6),z=fxZones(),ids=new Set();
+    for(const q of z){
+      const id=q.id||'face';ids.add(id);
+      const o=fxSlow.get(id);
+      if(o)for(const n of ['x','y','rx','ry'])q[n]=o[n]+=(q[n]-o[n])*k;
+      else fxSlow.set(id,{x:q.x,y:q.y,rx:q.rx,ry:q.ry});
+      q.id=id
+    }
+    for(const id of fxSlow.keys())if(!ids.has(id))fxSlow.delete(id);
+    return z
+  }
+  // 顔よけ：川の水が石をよけるように、手前から少しずつ左右へ広がり、通り過ぎたら元の道へ戻る。
+  // 輪郭の線に集めず、もとの間隔を保ったまま外側へずらす。half は絵の半分の大きさ。戻り値は濃さの倍率
   function fxAvoid(p,zones,y,half,dt){
-    let a=1;
+    let off=0,a=1;
     for(const z of zones){
-      const rx=z.rx+half,ry=z.ry+half,ny=(y-z.y)/ry;
-      if(Math.abs(ny)>=1.9)continue;
-      // 近づく少し手前からなだらかに広がり、真横でだ円より少し広い幅になる山の形
-      const c=Math.cos(Math.PI*ny/3.8),b=1.1*c*c*rx;
-      let d=p.x+p.ox-z.x;
-      if(p.beh!=='roll'&&Math.abs(d)<b){
-        const want=(d>=0?b:-b)-d,step=420*H/720*dt;
-        p.ox+=Math.max(-step,Math.min(step,want));
-        d=p.x+p.ox-z.x
-      }
-      const r=Math.hypot(d/rx,ny);
+      const rx=z.rx+half,ry=z.ry+half,ny=(y-z.y)/ry,d=p.x-z.x;
+      if(Math.abs(ny)>=2.1){delete p.sd[z.id];continue}
+      const s=p.sd[z.id]||(p.sd[z.id]=d>=0?1:-1),
+        c=Math.cos(Math.PI*ny/4.2),b=1.12*c*c*rx,reach=rx*2.8,e=s*d;
+      // e<0 は、よけているあいだに風で反対側へ流れたもの。その分も足して、顔の前へ戻さない
+      if(e<reach)off+=s*(e<0?b-e*c*c:b*(1-e/reach))
+    }
+    // 出てきたばかりのものは、はじめからよけた所に置く
+    p.ox=p.fresh?off:p.ox+(off-p.ox)*(1-Math.exp(-dt*3));
+    p.fresh=false;
+    for(const z of zones){
+      const r=Math.hypot((p.x+p.ox-z.x)/(z.rx+half),(y-z.y)/(z.ry+half));
       if(r<1){const t=Math.max(0,Math.min(1,(r-.55)/.45));a*=t*t*(3-2*t)}
     }
     return a
