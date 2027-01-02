@@ -91,6 +91,7 @@
 | 22-stage-controls.js | 表示モード・マイク・全画面・配信用ウインドウ |
 | 23-kakeai.js | AIキャラ・声の「リオと掛け合い（文字と手渡し）」：人格・口調（state.ai）、依頼文、返答を字幕の行に分ける（kkSplit）、字幕（play.serif）、本番の #kkLive、会話の記録（IndexedDB ai:キャラ:企画）、Claude・ChatGPT の API にそのまま送る（kkCall。キーは localStorage だけ） |
 | 28-live.js | 0.13.0：流れるテロップ（drawTicker）、YouTube の数字（YouTube Data API の videos.list。API キーと URL は localStorage の otonoha-yt-v1、区切りは otonoha-yt-level-v1）、大感謝の演出（celebrate・drawCeleb）、お品書きと共通の色（livePal・liveBox）。毎フレームは drawLive(now)。四隅の使った高さ liveOcc・帯の高さ liveBand で重ならないようにする。設定は state.live（01-sanitize.js の liveClean） |
+| 00f-fonts.js | 画面に出す文字のフォントの一覧と見本（font-samples.png） |
 | 29-autumn-art.js | 秋・冬の演出の絵 |
 | 29f-fx-layers.js | 0.13.19：降らせるものの前後の割合・顔よけ（state.fxLay、fxZones・fxAvoid） |
 | 29g-fx-parts.js | 0.13.21：四季・羽の部品（大きめのもの・小さな光・木の実）の割合・画像・設定の欄、羽の絵（featherSprite） |

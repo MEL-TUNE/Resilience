@@ -157,27 +157,9 @@
 
   setInterval(renderSceneBgmOptions,1500);
 
-  const SCENE_FONTS={
-    hachimaru:{name:'丸文字（Hachi Maru Pop）',fam:'Hachi Maru Pop',weight:400,q:'Hachi+Maru+Pop',fb:'round'},
-    decol:{name:'昭和レトロ（Kaisei Decol）',fam:'Kaisei Decol',weight:500,q:'Kaisei+Decol:wght@500',fb:'serif'},
-    dot:{name:'ドット文字（DotGothic16）',fam:'DotGothic16',weight:400,q:'DotGothic16',fb:'round'},
-    kiwi:{name:'やわらか丸（Kiwi Maru）',fam:'Kiwi Maru',weight:500,q:'Kiwi+Maru:wght@500',fb:'round'},
-    hina:{name:'ひな明朝（細く繊細な明朝）',fam:'Hina Mincho',weight:400,q:'Hina+Mincho',fb:'serif'},
-    shippori:{name:'しっぽり明朝（上品な明朝）',fam:'Shippori Mincho',weight:600,q:'Shippori+Mincho:wght@600',fb:'serif'},
-    kurenaido:{name:'くれないど（やわらかな手書き）',fam:'Zen Kurenaido',weight:400,q:'Zen+Kurenaido',fb:'round'},
-    klee:{name:'クレー（えんぴつの手書き）',fam:'Klee One',weight:600,q:'Klee+One:wght@600',fb:'round'},
-    yomogi:{name:'よもぎ（ふんわり手書き）',fam:'Yomogi',weight:400,q:'Yomogi',fb:'round'},
-    yusei:{name:'ゆうせいマジック（ペンの手書き）',fam:'Yusei Magic',weight:400,q:'Yusei+Magic',fb:'round'},
-    mochiy:{name:'もちっとポップ（まるい太字）',fam:'Mochiy Pop One',weight:400,q:'Mochiy+Pop+One',fb:'round'},
-    zenmaru:{name:'ゼン丸ゴシック（やさしい丸）',fam:'Zen Maru Gothic',weight:500,q:'Zen+Maru+Gothic:wght@500',fb:'round'},
-    system:{name:'端末の明朝体（読み込みなし）',fam:'',weight:500,q:'',fb:'serif'}
-  };
-  const FONT_FALLBACK={round:'"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif',serif:'"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif'};
   const fontSheets={},fontLoads=new Set();
   function sceneFont(){return SCENE_FONTS[state.sceneFont]||SCENE_FONTS.hachimaru}
-  function sceneFontCss(size,text,fkey){
-    const f=(fkey&&SCENE_FONTS[fkey])||sceneFont(),css=`${f.weight} ${size}px ${f.fam?`"${f.fam}",`:''}${FONT_FALLBACK[f.fb]}`;
-    if(!f.q)return css;
+  function fontSheet(f){
     let sheet=fontSheets[f.q];
     if(!sheet){
       sheet=fontSheets[f.q]={ok:false};
@@ -188,20 +170,27 @@
       l.onerror=()=>{sheet.failed=true;renderSceneFontNote()};
       document.head.append(l)
     }
-    const key=f.fam+'\n'+text;
-    if(sheet.ok&&document.fonts&&!fontLoads.has(key)){
-      fontLoads.add(key);
-      document.fonts.load(css,text).catch(()=>{})
+    return sheet
+  }
+  function sceneFontCss(size,text,fkey){
+    const f=(fkey&&SCENE_FONTS[fkey])||sceneFont(),m=SCENE_FONTS[f.mate],css=`${f.weight} ${size}px ${f.fam?`"${f.fam}",`:''}${m?`"${m.fam}",`:''}${FONT_FALLBACK[f.fb]}`;
+    if(!f.q)return css;
+    for(const x of m?[f,m]:[f]){
+      const key=x.q+'\n'+text;
+      if(fontSheet(x).ok&&document.fonts&&!fontLoads.has(key)){
+        fontLoads.add(key);
+        document.fonts.load(`${x.weight} ${size}px "${x.fam}"`,text).catch(()=>{})
+      }
     }
     return css
   }
   function renderSceneFontNote(){
     const f=sceneFont(),s=fontSheets[f.q];
-    E('sceneFontNote').textContent=!f.q?'':s?.failed?'フォントを読み込めませんでした（インターネットに接続していないときは端末の文字で表示します）':'Google Fontsから読み込みます。インターネットに接続していないときは端末の文字で表示します。'
+    E('sceneFontNote').textContent=!f.q?'':s?.failed?'フォントを読み込めませんでした（インターネットに接続していないときは端末の文字で表示します）':'Google Fontsから読み込みます。インターネットに接続していないときは端末の文字で表示します。'+(f.mate?'漢字は「'+SCENE_FONTS[f.mate].name.replace(/（.*/,'')+'」で補います。':'')
   }
   function syncSceneFontUI(){
     const sel=E('sceneFont');
-    if(!sel.options.length)sel.replaceChildren(...Object.entries(SCENE_FONTS).map(([k,f])=>new Option(f.name,k)));
+    if(!sel.options.length){fontOptions(sel);fontPicker(sel,sel.closest('.scene-font-row'))}
     sel.value=state.sceneFont in SCENE_FONTS?state.sceneFont:'hachimaru';
     renderSceneFontNote()
   }
