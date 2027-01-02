@@ -414,6 +414,8 @@
     return {pose,geo}
   }
 
+  // 0.13.20：大きさ・速さ・奥行きは、黄金比のずらしで割り当てる（偶然に任せると偏るため。何個にしても、まんべんなく散る）
+  const even=(i,a)=>{const v=(i+.5)*a;return v-Math.floor(v)};
   const particles=Array.from({length:100},(_,i)=>({
     i,
     beh:'',
@@ -421,15 +423,14 @@
     y:0,
     bx:0,
     r:0,
-    size:8+rnd(i+.1)*12,
-    drift:rnd(i+.2)*1.6-.8,
-    vel:.4+rnd(i+.3),
-    depth:.25+rnd(i+.4)*.75,
-    phase:rnd(i+.5)*Math.PI*2,
+    size:8+even(i,.5497004779)*12,
+    depth:.25+even(i,.6180339887)*.75,
+    vel:.85+even(i,.7548776662)*.3,
     variant:i%3,
     dir:1,
     dist:0,
-    ox:0
+    ox:0,
+    sd:{}
   }));
   let fxDrawn={back:0,front:0};
 
@@ -442,23 +443,65 @@
     return 'flutter'
   }
 
-  function respawn(p,anywhere){
-    const m=70*H/720;
-    p.dist=0;
-    p.ox=0;
-    p.r=rnd(p.i+performance.now())*Math.PI*2;
+  // ゆっくり変わる、くり返しの見えない揺らぎ（-1〜1）。q は時間や落ちた距離、k は種
+  function wob(q,k){
+    const i=Math.floor(q),f=q-i,e=f*f*(3-2*f);
+    return (rnd(i*1.31+k*7.13)*(1-e)+rnd((i+1)*1.31+k*7.13)*e)*2-1
+  }
+  // 風：画面の左から右へ渡っていく、強さの変わる流れ。同じ風をみんなが受けるが、場所によって届く時が違う（だいたい -.5〜.7）
+  const wind=(t,x)=>.1+wob(t*.16-x/W*.9,3)*.42+wob(t*.43-x/W*1.7,8)*.18;
 
-    if(p.beh==='roll'){
-      p.dir=rnd(p.i*3.1+performance.now())<.5?1:-1;
-      p.x=anywhere?Math.random()*W:(p.dir>0?-m:W+m);
-      p.y=0;
-      return
+  // 出す場所：いくつか候補を出して、ほかから一番離れた所にする（偶然に任せると、固まりと空きができる）
+  function fxPlace(p,anywhere,y0,y1){
+    let best=null,bd=-1;
+    // 横は、画面の少し外まで含めて出す（風で流れ込む分。含めないと、風上の端が空く）
+    const N=fxSet().count,e=110*H/720,ww=W+2*e;
+    for(let k=0;k<7;k++){
+      const x=Math.random()*ww-e,y=y0+Math.random()*(y1-y0);
+      let d=1e9;
+      for(let n=0;n<N;n++){
+        const q=particles[n];
+        if(q===p||q.beh!==p.beh||q.beh==='roll'||!q.placed)continue;
+        let dx=Math.abs(q.x-x);dx=Math.min(dx,ww-dx);
+        d=Math.min(d,Math.hypot(dx,(q.y-y)*(anywhere?1:.7)))
+      }
+      if(d>bd){bd=d;best={x,y}}
     }
-
-    p.bx=p.x=Math.random()*W;
-    if(p.beh==='rise')p.y=anywhere?Math.random()*(H+2*m)-m:H+m;else p.y=anywhere?Math.random()*(H+2*m)-m:-m
+    return best
   }
 
+  function respawn(p,anywhere){
+    const u=H/720,m=70*u,R=Math.random;
+    p.dist=0;
+    p.ox=0;
+    p.sd={};
+    p.fresh=true;
+
+    if(p.beh==='roll'){
+      p.dir=R()<.5?1:-1;
+      p.x=anywhere?R()*W:(p.dir>0?-m:W+m);
+      p.y=0;
+      p.seed=R()*900;
+      p.hop=R();
+      return
+    }
+    // 降り直すたびに、揺れかた・回りかた・向きを決め直す（同じものが同じ動きをくり返さないように）
+    p.seed=R()*900;
+    p.a=R()*Math.PI*2;
+    p.len=.72+R()*.66;
+    p.amp=.55+R()*.75;
+    p.r=p.r0=R()*Math.PI*2;
+    p.spin=(R()<.5?-1:1)*(.3+R()*.9);
+    p.tumble=R()<.22;
+    const rise=p.beh==='rise',
+      q=fxPlace(p,anywhere,anywhere?-m:rise?H+m:-m-80*u,anywhere?H+m:rise?H+m+80*u:-m);
+    p.bx=p.x=q.x;
+    p.y=q.y;
+    p.placed=true
+  }
+
+  // 0.13.20：揺れは、時間ではなく「落ちた距離」で進める。速さのつまみを変えても、1回揺れるあいだに落ちる高さが変わらず、動きの形が崩れない。
+  // 大きい（手前の）ものほど速く、揺れも大きい。横の動きは、各自の揺れ＋みんなで受ける風＋揺らぎ
   function updateSeasonParticles(dt,now){
     const fx=curEffect();
     if(fx==='none')return;
@@ -468,6 +511,7 @@
     const t=now/1000,
       u=H/720,
       m=70*u,
+      side=110*u,
       TAU=Math.PI*2;
 
     for(let i=0;i<N;i++){
@@ -478,41 +522,61 @@
         respawn(p,true)
       }
 
-      const v=S.speed*(.38+p.depth*.62)*p.vel*u;
+      const near=.42+p.depth*.58,
+        v=S.speed*2*near*p.vel*u,
+        air=wind(t,p.x);
+      let vx=0,vy=0;
 
       if(beh==='flutter'){
-        p.y+=dt*v*.6;
-        p.x+=dt*(v*.3+Math.sin(t*1.3*(.7+p.vel*.3)+p.phase)*16*u);
-        p.r+=dt*p.drift*1.2
-      }
-  else if(beh==='rise'){
-        p.y-=dt*v*.75;
-        const pos=Math.min(1,Math.max(0,1-p.y/H));
-        p.x=p.bx+Math.sin(t*2.6*(.6+p.vel*.4)+p.phase)*(5+pos*16)*u
+        // 花びら：左右へすべりながら落ちる。すべっているあいだは浮き、向きを変えるときに落ちる。ときどき、くるくる回りながら落ちるものが混じる
+        const L=170*u*near*p.len,base=v*.6,tb=p.tumble?1:0;
+        p.a+=dt*base/L*TAU*(1+.45*wob(p.dist/(L*1.3),p.seed));
+        const c=Math.cos(p.a),sw=p.amp*(.75+.45*wob(p.dist/(L*2.1),p.seed+40))*(tb?.45:1);
+        vx=base*(c*1.35*sw+air*1.1+.3*wob(t*.3,p.seed+80));
+        vy=base*(1+(tb?.25:0)-.42*sw*Math.cos(2*p.a)+.18*wob(p.dist/(L*.9),p.seed+20));
+        // 進む向きへ傾き、向きそのものも少しずつ変わる
+        p.r0+=dt*base/L*p.spin*(tb?5:.9*(1+wob(p.dist/L,p.seed+60)));
+        p.r=p.r0+c*.5*sw
       }
   else if(beh==='leaf'){
-        const sw=Math.sin(t*1.5*(.7+p.vel*.3)+p.phase);
-        p.y+=dt*v*.5*(.55+.9*Math.abs(Math.cos(t*1.5*(.7+p.vel*.3)+p.phase)));
-        p.bx+=dt*p.drift*6*u;
-        p.x=p.bx+sw*30*u;
-        p.r=sw*.65+p.drift*.4
+        // 葉：大きく弧を描いて振れる。振れの端でふわっと止まりかけ、真ん中で滑り落ちる
+        const L=300*u*near*p.len,base=v*.58,tb=p.tumble?1:0;
+        p.a+=dt*base/L*TAU*(1+.4*wob(p.dist/(L*1.2),p.seed));
+        const c=Math.cos(p.a),sw=p.amp*(.8+.4*wob(p.dist/(L*1.9),p.seed+40))*(tb?.35:1);
+        vx=base*(c*1.6*sw+air*1.1);
+        vy=base*(tb?1.2:1+.46*Math.min(1.1,sw)*Math.cos(2*p.a));
+        p.r0+=dt*base/L*p.spin*(tb?6:.7);
+        p.r=p.r0+Math.sin(p.a)*.62*sw
       }
   else if(beh==='snow'){
-        p.y+=dt*v*.38;
-        p.bx+=dt*p.drift*3*u;
-        p.x=p.bx+Math.sin(t*.45*(.6+p.vel*.4)+p.phase)*28*u;
-        p.r+=dt*p.drift*.06
+        // 雪：ほぼまっすぐ、風に流されて斜めに。揺れは小さく、不規則
+        const L=240*u*near*p.len,base=v*.5;
+        vx=base*(air*1.15+.55*p.amp*wob(p.dist/L,p.seed)+.25*wob(p.dist/(L*.37),p.seed+30));
+        vy=base*(1+.14*wob(p.dist/(L*.8),p.seed+60));
+        p.r+=dt*base/L*p.spin*.5
+      }
+  else if(beh==='rise'){
+        // 泡・光：大きいものほど速く、細かくよろけながら昇る
+        const L=120*u*near*p.len,base=v*.62;
+        p.a+=dt*base/L*TAU*(1+.5*wob(p.dist/(L*1.4),p.seed));
+        vx=base*(Math.cos(p.a)*.5*p.amp+air*.5+.45*wob(p.dist/(L*2.3),p.seed+40));
+        vy=-base*(1+.16*wob(p.dist/L,p.seed+20));
+        p.r=p.r0+Math.sin(p.a)*.12
       }
   else if(beh==='roll'){
-        p.dist+=dt*v*1.7;
-        p.x+=p.dir*dt*v*1.7;
-        if(p.x<-m*1.5||p.x>W+m*1.5)respawn(p,false)
+        const k=v*1.1*(1+.25*wob(p.dist/(260*u),p.seed));
+        p.dist+=dt*k;
+        p.x+=p.dir*dt*k;
+        if(p.x<-m*1.5||p.x>W+m*1.5)respawn(p,false);
+        continue
       }
 
-      if(beh!=='roll'){
-        const out=beh==='rise'?p.y<-m:p.y>H+m;
-        if(out||p.x<-m*2||p.x>W+m*2)respawn(p,false)
-      }
+      p.x+=dt*vx;
+      p.y+=dt*vy;
+      p.dist+=dt*Math.abs(vy);
+      // 風で横へ出たものは、反対側から入れる（片側だけが空かないように）
+      if(p.x>W+side){p.x-=W+2*side;p.sd={};p.fresh=true}else if(p.x<-side){p.x+=W+2*side;p.sd={};p.fresh=true}
+      if(beh==='rise'?p.y<-m:p.y>H+m)respawn(p,false)
     }
   }
 
@@ -537,7 +601,7 @@
       cut=fxBackCut(),
       moteBack=fxLay().mote,
       // 前を降るものは、顔とマスコットをよける（sys.html は全部が1枚の映像として立ち絵に重なるので、後ろのものもよける）
-      zones=layer==='front'||OTONOHA_SYS?fxZones():[];
+      zones=layer==='front'||OTONOHA_SYS?fxZonesCalm(layer==='front'?dt:0):[];
     fxDrawn[layer]=0;
 
     for(let i=0;i<N;i++){
@@ -556,13 +620,11 @@
 
       if(beh==='roll'){
         const step=size*(4.4+rnd(p.i+.6)*2.2),
-          hop=(p.dist/step+rnd(p.i+.7))%1;
-        y=H*(.885+p.depth*.08)-size*.9-size*(.5+rnd(p.i+.8)*.7)*4*hop*(1-hop);
+          q=p.dist/step+p.hop,n=Math.floor(q),hop=q-n;
+        // はねる高さは1回ごとに変わる（ほとんど転がるだけの回もある）
+        y=H*(.885+p.depth*.08)-size*.9-size*1.3*rnd(n*1.7+p.seed)**1.6*4*hop*(1-hop);
         rot=p.dir*p.dist/(size*.95)
       }
-
-      // ひらひら・葉っぱの揺れは回転だけで表す（画像の縦横比は変えない）
-      if(beh==='flutter')rot+=Math.sin(t*2.2*(.6+p.depth*.4)+p.phase)*.38;else if(beh==='leaf')rot+=Math.sin(t*1.1+p.phase)*.28;
 
       const faceMask=Math.exp(-(((x-geo.cx)/(185*faceR))**2+((y-geo.faceY)/(170*faceR))**2));
 
@@ -581,11 +643,11 @@
       }
       if(kind==='acorn')size*=.95;
       let clear=1;
-      if(zones.length){clear=fxAvoid(p,zones,y,size*(kind==='image'?1.5:1.1),dt);x=p.x+p.ox;if(clear<=0)continue}
+      if(layer==='front'||OTONOHA_SYS){clear=fxAvoid(p,zones,y,size*(kind==='image'?1.5:1.1),dt);x=p.x+p.ox;if(clear<=0)continue}
 
       g.save();
       g.translate(x,y);
-      g.rotate(rot+(beh==='flutter'?Math.sin(t/4.2+p.phase)*.22:0));
+      g.rotate(rot);
       g.globalAlpha=alpha*clear;
 
       if(kind==='image'){
