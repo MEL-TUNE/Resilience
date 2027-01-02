@@ -218,6 +218,7 @@
 
   E('gotoLook').onclick=()=>{
     E('navSettings').click();
+    sgTab('chara');
     setTimeout(()=>E('studioSettings')?.scrollIntoView({block:'start'}),60)
   };
 

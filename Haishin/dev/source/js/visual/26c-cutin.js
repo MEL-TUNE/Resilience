@@ -5,7 +5,7 @@
 
   const CUT_MAX=30,CUT_BYTES=200*1024*1024,CUT_KEEP=8,CUT_STILL=3000;
   const CUT_EXT={webm:'video/webm',mp4:'video/mp4',webp:'image/webp',png:'image/png',apng:'image/png',gif:'image/gif'};
-  const cutList=()=>Array.isArray(state.cutins)?state.cutins:(state.cutins=[]);
+  function cutList(){return Array.isArray(state.cutins)?state.cutins:(state.cutins=[])}
   const cutReady=new Map(); // id → 用意した動画・画像（新しく使った順に CUT_KEEP 個まで）
   // var：25-telop.js が読み込みの途中で見るため（let だと、まだ無いものとしてエラーになる）
   var cutNow=null;
@@ -210,7 +210,7 @@
     const files=[...e.target.files];e.target.value='';
     let n=0,last=null;
     for(const f of files)try{toast('「'+f.name+'」を登録しています…',60000);last=await cutAdd(f);n++}catch(err){toast('「'+f.name+'」を登録できませんでした：'+(err.message||err),7000);break}
-    renderCutins();
+    renderCutins();renderCharUI();
     if(last&&n===files.length){toast(n>1?n+'個のカットインを登録しました':'「'+last.name+'」を登録しました。ボタンを押すと流れます');if(typeof updateStorage==='function')updateStorage()}
   };
   for(const [el] of cutFields)E(el).addEventListener('input',cutEditRead);
@@ -219,7 +219,7 @@
   E('cutClose').onclick=cutEditClose;
   E('cutDel').onclick=e=>armed(e.currentTarget,'もう一度押すと、このカットインを消す',async()=>{
     const id=cutEditing;if(cutNow?.c.id===id)cutStop(true);
-    cutForget(id);await deleteAsset('cut:'+id);state.cutins=cutList().filter(c=>c.id!==id);save();cutEditClose();renderCutins()
+    cutForget(id);await deleteAsset('cut:'+id);state.cutins=cutList().filter(c=>c.id!==id);save();cutEditClose();renderCutins();renderCharUI()
   });
   const cutMove=d=>{const l=cutList(),i=l.findIndex(c=>c.id===cutEditing),j=i+d;if(i<0||j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];save();renderCutins()};
   E('cutUp').onclick=()=>cutMove(-1);

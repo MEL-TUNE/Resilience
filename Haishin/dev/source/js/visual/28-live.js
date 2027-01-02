@@ -65,7 +65,8 @@
   }
 
   // ---- YouTube の数字
-  const YT={timer:0,on:false,busy:false,last:null,err:'',vid:'',pend:null,lastAuto:0,n:0,found:false,wait:false,lastSearch:0,gen:0,again:false};
+  // ended：読んでいた配信が終わった時刻。最後の数字は残し、しばらく読み直してから、次の配信を待つ。old：入れてある URL の配信が終わっていて、チャンネルの配信を読んでいる
+  const YT={timer:0,on:false,busy:false,last:null,err:'',vid:'',pend:null,lastAuto:0,n:0,found:false,wait:false,lastSearch:0,gen:0,again:false,ended:0,old:false,asked:0,ctl:null};
   // 0.13.5：チャンネル（@ハンドルなど）を一度入れておけば、そのチャンネルで「いまライブ配信中」の動画を自動で探す。
   // 配信の URL は、入れたときだけそちらを使う。autoAt：開いたら自動で読み取りを始めるページ（ページごと。2つ開いても二重に読まないため）
   const YT_PAGE=(location.pathname.split('/').pop()||'index.html');
@@ -91,8 +92,21 @@
   function ytLevels(){try{return JSON.parse(localStorage.getItem(YT_LV)||'{}')||{}}catch(_){return {}}}
   function ytLevelsSet(o){try{const ks=Object.keys(o);for(const k of ks.slice(0,Math.max(0,ks.length-8)))delete o[k];localStorage.setItem(YT_LV,JSON.stringify(o))}catch(_){}}
   const YT_VF='&fields=items(id,statistics(viewCount,likeCount),liveStreamingDetails(concurrentViewers,actualStartTime,actualEndTime))';
+  // 0.14.0：返事が来ないまま待ち続けて読み取りが止まることがあったので、12秒で打ち切る。一時的な失敗は、少し待って1度だけやり直す。
+  // ブラウザが前の返事を使い回さないよう、毎回取りに行く（no-store）
+  async function ytFetch(url){
+    const ctl=YT.ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+    try{const r=await fetch(url,{signal:ctl.signal,cache:'no-store'});return {r,j:await r.json().catch(()=>null)}}
+    finally{clearTimeout(t)}
+  }
   async function ytGet(path,key){
-    const r=await fetch('https://www.googleapis.com/youtube/v3/'+path+'&key='+encodeURIComponent(key)),j=await r.json().catch(()=>null);
+    const url='https://www.googleapis.com/youtube/v3/'+path+'&key='+encodeURIComponent(key);let a=null;
+    try{a=await ytFetch(url)}catch(_){}
+    if(!a||a.r.status>=500){
+      await new Promise(ok=>setTimeout(ok,1500));
+      try{a=await ytFetch(url)}catch(_){throw Error('YouTube から返事がありません。回線を確かめてください（自動で読み直します）')}
+    }
+    const {r,j}=a;
     if(!r.ok){
       const why=j&&j.error&&(j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason||j.error.status)||'',msg=j&&j.error&&j.error.message||'';
       throw Error(/quota/i.test(why)?'今日の読み取りの上限に達しました（日本時間の夕方、太平洋時間の0時に戻ります）':/keyInvalid|API_KEY_INVALID/i.test(why+msg)?'API キーが正しくありません':/accessNotConfigured|SERVICE_DISABLED/i.test(why+msg)?'この API キーのプロジェクトで「YouTube Data API v3」が有効になっていません':/referer|blocked/i.test(why+msg)?'API キーの制限で、このページからは使えません（キーの「ウェブサイトの制限」をご確認ください）':'読み取れませんでした（'+r.status+' '+(why||msg)+'）')
@@ -117,7 +131,7 @@
     const pl=await ytGet('playlistItems?part=contentDetails&maxResults=8&playlistId=UU'+id.slice(2)+'&fields=items(contentDetails(videoId))',c.key).catch(e=>{if(/上限|API キー|有効になって|制限/.test(e.message))throw e;return {}});
     const ids=(pl.items||[]).map(x=>x.contentDetails&&x.contentDetails.videoId).filter(Boolean);
     if(ids.length){const live=(await ytVideos(ids,c.key)).find(ytIsLive);if(live)return live}
-    if(Date.now()-YT.lastSearch>600000){
+    if(!YT.ended&&Date.now()-YT.lastSearch>600000){
       YT.lastSearch=Date.now();
       const s=await ytGet('search?part=id&type=video&eventType=live&maxResults=1&channelId='+id+'&fields=items(id(videoId))',c.key);
       const v=s.items&&s.items[0]&&s.items[0].id&&s.items[0].id.videoId;
@@ -134,19 +148,35 @@
     YT.busy=true;YT.asked=Date.now();
     try{
       let it=null;
-      if(fixed){
+      if(fixed&&!YT.old){
         it=(await ytVideos([fixed],c.key))[0];YT.found=false;
-        if(!it)throw Error('その URL の動画が見つかりません（非公開・削除、または URL の写し間違いかもしれません）');
+        if(!it&&!c.ch)throw Error('その URL の動画が見つかりません（非公開・削除、または URL の写し間違いかもしれません）');
+        // 前の配信の URL が残っていると、終わった配信の数字を読み続けてしまう。チャンネルが入っていれば、いまの配信を探して読む
+        if(c.ch&&!ytIsLive(it)){
+          const now=await ytFindLive(c).catch(()=>null);if(gen!==YT.gen)return;
+          if(now){it=now;YT.found=true;YT.auto=true;YT.old=true}
+        }
+        if(!it)throw Error('その URL の動画が見つからず、チャンネルにも配信中の動画がありません');
       }else{
         YT.found=true;
-        if(YT.vid&&YT.auto){it=(await ytVideos([YT.vid],c.key))[0];if(!ytIsLive(it))it=null}
-        if(!it){it=await ytFindLive(c);if(gen!==YT.gen)return;YT.auto=!!it}
-        if(!it){YT.vid='';YT.last=null;YT.err='';YT.wait=true;return}
+        if(YT.vid&&YT.auto){
+          const same=(await ytVideos([YT.vid],c.key))[0];if(gen!==YT.gen)return;
+          const d=same&&same.liveStreamingDetails;
+          // 配信が終わったら：最後の数字は消さない。終わったあとの10分は、確定していく数字を読み直す
+          if(d&&d.actualEndTime){if(!YT.ended)YT.ended=Date.now();if(Date.now()-YT.ended<600000)it=same}
+          // 返事に中身が足りないだけのときは、配信が終わったとは見なさない
+          else if(same&&(ytIsLive(same)||YT.last&&YT.last.live))it=same;
+          else if(!same&&YT.last&&YT.last.live&&Date.now()-YT.last.at<180000)return
+        }
+        if(!it||YT.ended){const nx=await ytFindLive(c);if(gen!==YT.gen)return;if(nx&&nx.id!==YT.vid){it=nx;YT.ended=0;YT.auto=true}}
+        if(!it){if(!YT.ended){YT.vid='';YT.last=null}YT.err='';YT.wait=true;return}
       }
       if(gen!==YT.gen)return;
       YT.wait=false;YT.vid=it.id||fixed;
       const num=x=>x==null||x===''?null:Number(x),st=it.statistics||{},ls=it.liveStreamingDetails||null;
-      YT.last={likes:num(st.likeCount),views:num(st.viewCount),viewers:ls?num(ls.concurrentViewers):null,live:ytIsLive(it),start:ls&&ls.actualStartTime?Date.parse(ls.actualStartTime)||0:0,at:Date.now()};
+      YT.last={likes:num(st.likeCount),views:num(st.viewCount),viewers:ls?num(ls.concurrentViewers):null,live:!!(ls&&!ls.actualEndTime&&(ls.actualStartTime||YT.last&&YT.last.live&&YT.vid===YT.last.id)),id:it.id||fixed,end:ls&&ls.actualEndTime?Date.parse(ls.actualEndTime)||0:0,start:ls&&ls.actualStartTime?Date.parse(ls.actualStartTime)||0:YT.last&&YT.last.id===it.id?YT.last.start:0,at:Date.now()};
+      // いちばん多かった同時視聴者（読み取れた中で）。開き直しても続きから数えるよう、動画ごとに覚える
+      {const lv=ytLevels(),m=lv[YT.vid]||(lv[YT.vid]={});if(YT.last.viewers!=null&&YT.last.viewers>(m.peak||0)){m.peak=YT.last.viewers;ytLevelsSet(lv)}YT.last.peak=m.peak||null}
       YT.err='';YT.n++;
       ytMilestones()
     }catch(e){if(gen===YT.gen)YT.err=String(e&&e.message||e)}
@@ -155,8 +185,8 @@
   function ytStart(){
     const c=ytConn();
     if(!c.key||(!ytVid(c.url)&&!c.ch)){YT.err=!c.key?'API キーを入れてください':'チャンネル（@ハンドル）か、配信の URL を入れてください';renderYt();return}
-    ytStop(true);YT.gen++;YT.on=true;YT.last=null;YT.vid='';YT.auto=false;YT.wait=false;YT.lastSearch=0;ytPoll();
-    YT.timer=ytTicker(()=>{if(!YT.wait||Date.now()-YT.asked>=Math.max(30,c.every)*1000-500)ytPoll()},c.every*1000);renderYt()
+    ytStop(true);YT.gen++;YT.on=true;YT.last=null;YT.vid='';YT.auto=false;YT.wait=false;YT.lastSearch=0;YT.ended=0;YT.old=false;ytPoll();
+    YT.timer=ytTicker(()=>{if(!(YT.wait||YT.ended)||Date.now()-YT.asked>=Math.max(30,c.every)*1000-500)ytPoll()},c.every*1000);renderYt()
   }
   // ページが後ろに隠れていると、ふつうのタイマーは1分に1回まで間引かれることがあるので、別の働き手（Worker）に数えさせる。
   // 配信が始まるのを待っているあいだ（1回で2、ときどき100を使う）は、短い間隔を選んでいても30秒ごと
@@ -166,6 +196,15 @@
       URL.revokeObjectURL(u);w.onmessage=fn;return {stop:()=>w.terminate()}
     }catch(_){const t=setInterval(fn,ms);return {stop:()=>clearInterval(t)}}
   }
+  // パソコンが眠りから覚めた・回線が戻った・画面に戻ったとき：待たずに読み直す。固まったままの読み取りは打ち切る
+  function ytWake(){
+    if(!YT.on)return;
+    const age=Date.now()-YT.asked;
+    if(YT.busy&&age>30000){try{YT.ctl&&YT.ctl.abort()}catch(_){}YT.busy=false}
+    if(!YT.busy&&age>Math.max(5,ytConn().every)*1000)ytPoll()
+  }
+  addEventListener('online',ytWake);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ytWake()});
   function ytStop(quiet){if(YT.timer)YT.timer.stop();YT.timer=0;YT.on=false;YT.gen++;YT.again=false;if(!quiet)renderYt()}
   function ytMilestones(){
     const c=liveCfg().celeb,L=YT.last,lv=ytLevels(),mine=lv[YT.vid]||(lv[YT.vid]={});
@@ -196,21 +235,34 @@
   function ytNumText(){
     const L=YT.last;if(!L)return '';
     const f=n=>n==null?'—':n.toLocaleString('ja-JP');
-    return '高評価 '+f(L.likes)+'　同時視聴者 '+(L.live?f(L.viewers):'—')+'　視聴回数 '+f(L.views)
+return '高評価 '+f(L.likes)+'　同時視聴者 '+(L.live?f(L.viewers):'—')+(L.peak?'（最大 '+f(L.peak)+'）':'')+'　視聴回数 '+f(L.views)
   }
   function renderYt(){
-    const info=E('ytInfo'),q=E('ytQuick');
+    const info=E('ytInfo');
     const tm=d=>new Date(d).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     const t=YT.err?YT.err:YT.on?(YT.wait?'チャンネルで、いまライブ配信中の動画を待っています（'+tm(Date.now())+'に確かめました。配信が始まると自動で読み取ります）':
-      YT.last?ytNumText()+'（'+tm(YT.last.at)+'に読み取り'+(YT.last.live?'':'・ライブ配信中ではありません')+(YT.found?'・自動で見つけた配信':'')+'）':'読み取っています…'):'';
+      YT.last?ytNumText()+'（'+tm(YT.last.at)+'に読み取り'+(YT.last.live?'':YT.last.end?'・この配信は終わりました':'・ライブ配信中ではありません')+(YT.old?'・入れてある URL の配信は終わっているので、チャンネルの配信を読んでいます':YT.found?'・自動で見つけた配信':'')+'）':'読み取っています…'):'';
     if(E('ytLikesNote'))E('ytLikesNote').hidden=!ytNoLikes();
-    if(E('ytQuickLikes'))E('ytQuickLikes').hidden=!ytNoLikes();
+    if(E('ytStripNote'))E('ytStripNote').hidden=!ytNoLikes();
     if(info)info.textContent=t||(ytConn().key?'API キーは入っています。「読み取りを始める」で始まります。':'');
-    if(q)q.textContent=YT.on||YT.err?(YT.err?'YouTube：'+YT.err:'YouTube：'+(YT.wait?'配信が始まるのを待っています':YT.last?ytNumText():'読み取っています…')):''
+    renderYtStrip();
   }
 
+  // 0.14.0：映像のすぐ下の「YouTube」の帯。始める・止めると、いまの数字をここだけで見られる
+  function renderYtStrip(){
+    const box=E('ytStrip');if(!box)return;
+    const c=ytConn(),set=!!(c.key&&(c.ch||ytVid(c.url))),L=YT.last,f=n=>n==null?'—':n.toLocaleString('ja-JP'),age=L?Math.round((Date.now()-L.at)/1000):0,late=YT.on&&L&&L.live&&age>Math.max(60,c.every*4);
+    box.dataset.st=!set?'none':!YT.on?'off':YT.err||late?'bad':YT.ended?'end':YT.wait||!L?'wait':'on';
+    const t=E('ytStripState'),w=(el,v)=>{if(el.textContent!==v)el.textContent=v};
+    w(t,!set?'まだ設定していません':!YT.on?'止まっています':YT.err?YT.err:YT.ended?'配信が終わりました（最後の数字）':YT.wait?'配信が始まるのを待っています':!L?'読み取っています…':late?'新しい数字が届いていません（'+age+'秒前）':!L.live?'ライブ配信中ではない動画です':'読み取り中（'+(age<2?'いま':age+'秒前')+'）');
+    w(E('ytStripLikes'),L?f(L.likes):'—');w(E('ytStripNow'),L&&L.live?f(L.viewers):'—');w(E('ytStripPeak'),L&&L.peak?'最大 '+f(L.peak):'');w(E('ytStripViews'),L?f(L.views):'—');
+    const st=liveStart();w(E('ytStripTime'),st?liveDur(liveNow()-st):'—');
+    const b=E('ytStripGo');w(b,!set?'設定する':YT.on?'■ 止める':'▶ 読み取りを始める');b.classList.toggle('accent',!YT.on)
+  }
   // 配信時間：YouTube の配信開始（ライブ中）→ 手で数え始めた時刻
-  function liveStart(){const L=YT.last;return L&&L.live&&L.start?L.start:liveCfg().timer.start||0}
+  function liveStart(){const L=YT.last;if(L&&L.start&&(L.live||L.end))return L.start;const t=liveCfg().timer.start||0;return Date.now()-t<46800000?t:0}
+  // 終わった配信は、終わった時刻で止める
+  const liveNow=()=>{const L=YT.last;return L&&L.end?L.end:Date.now()};
   function liveDur(ms){const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=t%60;return (h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(s).padStart(2,'0')}
   function drawStats(){
     const s=liveCfg().stats,L=YT.last;
@@ -219,10 +271,10 @@
     if(L){
       // 数が届かないもの（高評価を非公開にしている配信など）は、「—」を出し続けずに省く
       if(s.likes&&L.likes!=null)parts.push(['高評価',f(L.likes)]);
-      if(s.viewers)parts.push(['同時視聴',L.live?f(L.viewers):'—']);
+      if(s.viewers&&L.live)parts.push(['同時視聴',f(L.viewers)]);
       if(s.views)parts.push(['視聴回数',f(L.views)]);
     }
-    if(s.time){const st=liveStart();if(st)parts.push(['配信時間',liveDur(Date.now()-st)])}
+    if(s.time){const st=liveStart();if(st)parts.push(['配信時間',liveDur(liveNow()-st)])}
     if(!parts.length)return;
     const P=livePal(),k=Math.min(W,H)/720*s.size/100,fs=20*k,fl=14*k,pad=16*k,gapX=18*k;
     g.save();g.textBaseline='middle';
@@ -418,7 +470,7 @@
     for(const [id,k] of [['statsOn','on'],['statsLikes','likes'],['statsViewers','viewers'],['statsViews','views']])E(id).onchange=e=>{L().stats[k]=e.target.checked;save()};
     E('statsTime').onchange=e=>{L().stats.time=e.target.checked;save()};
     E('timerQuick').onclick=()=>{L().timer.start=L().timer.start?0:Date.now();saveNow();renderLive()};
-    setInterval(()=>{if(L().timer.start&&document.visibilityState==='visible'){const tq=E('timerQuick');if(tq)tq.textContent='⏱ 配信時間：止める（'+liveDur(Date.now()-L().timer.start)+'）'}},1000);
+    setInterval(()=>{if(L().timer.start&&Date.now()-L().timer.start>46800000){L().timer.start=0;save();renderLive()}if(L().timer.start&&document.visibilityState==='visible'){const tq=E('timerQuick');if(tq)tq.textContent='⏱ 配信時間：止める（'+liveDur(Date.now()-L().timer.start)+'）'}},1000);
     E('celebImgMotion').onchange=e=>{L().celeb.imgMotion=e.target.value==='pop'?'pop':'swing';save()};
     E('celebImgCount').oninput=e=>{L().celeb.imgCount=Number(e.target.value);E('celebImgCountVal').textContent=e.target.value;save()};
     E('celebImgSize').oninput=e=>{L().celeb.imgSize=Number(e.target.value);E('celebImgSizeVal').textContent=e.target.value+'%';save()};
@@ -464,6 +516,10 @@
     E('ytAuto').onchange=()=>ytConnSet(conn());
     E('ytUrlClear').onclick=()=>{E('ytUrl').value='';ytConnSet(conn());if(YT.on)ytStart();else renderYt()};
     E('ytStart').onclick=()=>{ytConnSet(conn());ytStart()};
+    {const set=()=>deckShow('songs',E('ytBox')),c0=()=>{const c=ytConn();return c.key&&(c.ch||ytVid(c.url))};
+      E('ytStripGo').onclick=()=>{if(!c0()){set();setTimeout(()=>E(ytConn().key?'ytCh':'ytKey').focus({preventScroll:true}),300)}else if(YT.on){ytStop();YT.err='';renderYt()}else ytStart()};
+      E('ytStripSet').onclick=set;
+      setInterval(()=>{if(document.visibilityState==='visible'&&!E('ytStrip').closest('[hidden]'))renderYtStrip()},1000)}
     E('ytStop').onclick=()=>{ytStop();YT.err='';renderYt()};
     E('ytForget').onclick=e=>armed(e.currentTarget,'もう一度押すと消す',()=>{ytStop();try{localStorage.removeItem(YT_LS)}catch(_){}YT.err='';YT.last=null;E('ytKey').value='';E('ytUrl').value='';E('ytCh').value='';E('ytAuto').checked=false;renderYt()});
     window.addEventListener('pagehide',()=>ytStop(true));
@@ -472,6 +528,6 @@
     {const c=ytConn();if(c.autoAt.includes(YT_PAGE)&&c.key&&(c.ch||ytVid(c.url)))setTimeout(()=>{if(!YT.on)ytStart()},1500)}
   }
   // 試験・確かめ用（見るだけ）
-  window.__otonohaLive={yt:()=>({on:YT.on,last:YT.last,err:YT.err,pend:YT.pend,n:YT.n,vid:YT.vid,wait:YT.wait,found:YT.found}),cel:()=>({cur:CEL.cur&&CEL.cur.text,q:CEL.q.map(x=>x.text),label:CEL.cur&&CEL.cur.label,num:CEL.cur&&CEL.cur.num,imgs:CEL.cur&&CEL.cur.imgs?CEL.cur.imgs.length:0,loaded:CEL.cur&&CEL.cur.imgs?CEL.cur.imgs.filter(o=>celebImg(o.it.id)).length:0}),
+  window.__otonohaLive={wake:()=>ytWake(),yt:()=>({ended:YT.ended,old:YT.old,busy:YT.busy,on:YT.on,last:YT.last,err:YT.err,pend:YT.pend,n:YT.n,vid:YT.vid,wait:YT.wait,found:YT.found}),cel:()=>({cur:CEL.cur&&CEL.cur.text,q:CEL.q.map(x=>x.text),label:CEL.cur&&CEL.cur.label,num:CEL.cur&&CEL.cur.num,imgs:CEL.cur&&CEL.cur.imgs?CEL.cur.imgs.length:0,loaded:CEL.cur&&CEL.cur.imgs?CEL.cur.imgs.filter(o=>celebImg(o.it.id)).length:0}),
     box:()=>CEL.cur&&CEL.cur.box?{...CEL.cur.box}:null,onAir:()=>liveOnAir(),rects:()=>liveSeen.map(r=>({...r})),
     ticker:()=>liveTickerH(),occ:()=>({...liveOcc})};

@@ -3,7 +3,6 @@
    設定は state.fxSeason[季節].parts、画像は 'fxs-季節-部品-番号'。はじめの値と動きは fxPartDefs（01-sanitize.js）。
    羽の絵（featherSprite）は、ここで描いて控えておく */
 
-  const isSeason=e=>!!fxPartDefs()[e];
   const FX_PART_NAME={big:'大きめのもの',small:'小さな光',roll:'転がる木の実'},
     FX_MOTION_NAME={flutter:'はらはら舞う',leaf:'ゆらゆら落ちる',feather:'羽のように漂う',snow:'ゆっくり降る',rise:'下から浮かぶ',roll:'下を転がる'};
   function fxsId(fx,part,n){return 'fxs-'+fx+'-'+part+'-'+n}

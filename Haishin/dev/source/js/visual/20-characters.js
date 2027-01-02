@@ -13,6 +13,8 @@
     };
     // 0.10.15：漫符の大きさ・量・位置（このキャラクター、漫符ごと）
     if(c.mp&&typeof c.mp==='object'){o.mp={};for(const k of ['sweat','spark','heart']){const m=c.mp[k];if(!m||typeof m!=='object')continue;const R=(x,a,b,df)=>Number.isFinite(Number(x))?Math.max(a,Math.min(b,Math.round(Number(x)))):df;o.mp[k]={s:R(m.s,30,300,100),a:['few','mid','many'].includes(m.a)?m.a:'mid',x:R(m.x,-300,300,0),y:R(m.y,-600,300,0)}}}
+    // 0.14.0：この立ち絵に切り替えるときに流すカットインと、姿が変わる時点（秒）
+    if(typeof c.cutId==='string'&&/^[a-z0-9]{1,12}$/.test(c.cutId)){o.cutId=c.cutId;o.cutAt=Number.isFinite(Number(c.cutAt))?Math.max(0,Math.min(20,Math.round(Number(c.cutAt)*10)/10)):1.8}
     {const f=faceClean(c.face),h=handClean(c.hand);if(f)o.face=f;if(h)o.hand=h}
     for(const k of CHAR_KEYS){
       if(k==='blink'||k==='bounce'){
@@ -189,6 +191,23 @@
     save()
   }
 
+  // 立ち絵の切り替え。カットインを決めてあれば、それを流しながら、決めた時点で姿を変える（流せないときは、すぐに変える）
+  const charSwap={t:0,to:''};
+  async function switchChar(cid){
+    const c=state.chars[cid];if(!c)return;
+    clearTimeout(charSwap.t);charSwap.to='';
+    if(cid===state.charId)return;
+    const cut=c.cutId&&cutList().find(x=>x.id===c.cutId),say=()=>toast('「'+(c.name||'キャラクター')+'」に切り替えました');
+    if(!cut||scene!=='live'){activateChar(cid);say();return}
+    charSwap.to=cid;
+    if(cutNow)cutStop(true);
+    await cutPlay(cut);
+    if(charSwap.to!==cid)return;
+    const go=()=>{if(charSwap.to!==cid)return;charSwap.to='';activateChar(cid);switchAt=-1e9};
+    // 途中で止めたり、流せなかったりしたときに、切り替えだけ取り残されないようにする
+    if(cutNow?.c.id!==cut.id)go();else charSwap.t=setTimeout(go,Math.max(0,c.cutAt*1000-(performance.now()-cutNow.at)))
+  }
+
   function activateProfile(pid){
     const p=state.profiles.find(x=>x.id===pid);
     if(!p||pid===state.profileId)return;
@@ -235,10 +254,7 @@
     }
     b.append(document.createTextNode(c.name||'キャラクター'));
     b.onclick=()=>{
-      if(cid!==state.charId){
-        activateChar(cid);
-        toast('「'+(c.name||'キャラクター')+'」に切り替えました')
-      }
+      switchChar(cid)
     };
     return b
   }
@@ -280,6 +296,7 @@
     E('charTrim').checked=c.trim!==false;
     E('charBg').value=c.bgMode;
     E('switchFx').value=state.switchFx==='cut'?'cut':'fade';
+    {const l=cutList(),on=l.some(x=>x.id===c.cutId);E('charCut').replaceChildren(new Option('流さない',''),...l.map(x=>new Option('🎞 '+x.name,x.id)));E('charCut').value=on?c.cutId:'';E('charCutAt').value=c.cutAt??1.8;E('charCutAtWrap').hidden=!on;E('charCutTry').hidden=!on;E('charCutNone').hidden=l.length>0}
 
     const single=c.mode==='single';
     for(let i=0;i<4;i++){

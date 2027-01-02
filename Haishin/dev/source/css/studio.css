@@ -398,7 +398,6 @@ ol.studio-setlist.sb-list{padding-left:0;line-height:1.5}
 .pon-pick{display:inline-flex;align-items:center;gap:4px}
 
 /* 0.9.2 歌枠ノート */
-.sb-flow{margin:4px 0 14px;padding:10px 12px 10px 30px;border-radius:12px;background:var(--a-p-6);font-size:13px;line-height:1.7}
 .sb-find{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
 .sb-find .sb-filter{flex:1 1 240px;font-size:16px;padding:10px 12px}
 .sb-sort{flex:0 0 auto}
@@ -617,11 +616,6 @@ body[data-light] #studioCanvas{opacity:0}
 body[data-light] #studioCanvasLite{display:block}
 
 /* 0.11.22：歌枠ノートを一目で分かるように。上に場所の案内（押すとその場所へ）、使い方は畳む、セトリの下のボタンは「配信の前に」と「セトリ」に分ける */
-.sb-flow-box{margin:8px 0;border:1px dashed var(--a-p-45);border-radius:10px;padding:6px 12px}
-.sb-flow-box>summary{cursor:pointer;font-size:13px;font-weight:700}
-.sb-flow-box .sb-flow{margin:8px 0 4px}
-.sb-jump{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
-.sb-jump button{border:1px solid var(--a-p-45);border-radius:999px;padding:6px 12px;background:var(--hi);color:var(--ink);font-size:13px;cursor:pointer;min-height:34px}
 .sb-jump button b{color:var(--accent);font-weight:700}
 #studioSongs h3.kara-h{scroll-margin-top:calc(var(--side-h,0px) + 12px)}
 #studioSongs h3.kara-h small{font-size:12px;color:var(--muted);font-weight:400}

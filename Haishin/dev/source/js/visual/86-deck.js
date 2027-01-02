@@ -1,11 +1,11 @@
 /* 操作盤（デッキ）：配信・動画の画面を「本番」と「準備」に分け、タブで1枚ずつ見せる。
-   - 本番：🎲 企画／🔊 効果音／🎵 BGM／👗 表情／🎛 収録・接続／☰ 全部。映像と「いつも使う操作」の帯は上に残す
+   - 本番：🔊 効果音・BGM／🎲 企画／🎤 歌枠／👗 表情／🎛 収録・接続／☰ 全部。映像と「いつも使う操作」の帯は上に残す
    - 準備：📝 企画の準備／🎤 歌枠ノート／🎧 AIキャラ・声
    見せる・隠すは CSS（css/deck.css）が body の data-level・data-deck を見て決める。ここでは値を変えるだけで、要素は作らない。
    要素を動かすのは2つだけ：番組の行（ラジオは録音バー、配信・動画は BGM の欄）と、場面のボタン（配信は帯、動画は「収録・接続」） */
 
   const DECK_KEY='otonoha-deck',PV_PIN_KEY='otonoha-pv-pin',PLAN_KEY='otonoha-plan-open';
-  const DECK_LIVE=['se','kikaku','chara','tools','all'],DECK_PREP=OTONOHA_TARGET==='rec'?['plan']:['plan','songs','aivoice'];
+  const DECK_LIVE=OTONOHA_TARGET==='rec'?['se','kikaku','chara','tools','all']:['se','kikaku','song','chara','tools','all'],DECK_PREP=OTONOHA_TARGET==='rec'?['plan']:['plan','songs','aivoice'];
   const lsGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
   const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
   const deck={level:'live',live:'kikaku',prep:'plan'};
@@ -59,6 +59,7 @@
     lsSet(DECK_KEY,JSON.stringify({live:deck.live,prep:deck.prep}));
     setMode(deck.level==='prep'?deck.prep:'live');
     deckApply();
+    if(target)songTabOf(target);
     requestAnimationFrame(()=>{
       if(target){
         for(let d=target.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;
@@ -70,6 +71,36 @@
       }
     })
   }
+  // ---- 歌枠ノート：1枚ずつ見せる（0.14.0。前は①〜⑤が縦に並んでいて、とても長かった）
+  const SBT_KEY='otonoha-songbook-tab';
+  function songTab(name){
+    const core=E('songbookCore');if(!core||!core.querySelector('.sb-jump [data-sbt="'+name+'"]'))return;
+    core.dataset.tab=name;
+    for(const b of core.querySelectorAll('.sb-jump [data-sbt]')){const on=b.dataset.sbt===name;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))}
+    lsSet(SBT_KEY,name)
+  }
+  function songTabOf(el){const t=el&&el.closest&&el.closest('#songbookCore>[data-sbt]');if(t&&E('songbookCore').dataset.tab!=='all')songTab(t.dataset.sbt)}
+  if(E('sbJump')){
+    E('sbJump').addEventListener('click',e=>{const b=e.target.closest('[data-sbt]');if(!b)return;songTab(b.dataset.sbt);if(innerWidth<700)deckScrollTo(E('sbJump'))});
+    const t=lsGet(SBT_KEY);songTab('set');if(t)songTab(t)
+  }
+  // 「⚙ …」のボタン：歌枠ノートの、決めた場所を開く
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-go-song]');if(!b)return;const t=E(b.dataset.goSong);if(t){if(t.tagName==='DETAILS')t.open=true;deckShow('songs',t)}});
+
+  // ---- 設定：種類ごとに1枚ずつ見せる（0.14.0）
+  const SET_KEY='otonoha-set-tab',SET_TABS=[['chara','👗 立ち絵'],['move','💃 口・動き'],['deco','💬 漫符・テロップ'],['fx','❄️ 降らせる演出'],['bg','🖼 背景'],['mascot','🧸 マスコット'],['scene','🚪 準備中・離席中'],['film','🎞 窓辺の映像'],['sound','🎚 音・マイク'],['look','🎨 着せ替え'],['perf','🪶 軽さ'],['file','💾 保存・引き継ぎ'],['all','☰ 全部']];
+  const setShell=E('settingsShell');
+  function sgSeen(n){return n==='all'||[...setShell.querySelectorAll('[data-sg~="'+n+'"]')].some(x=>{const m=x.dataset.modes;return (!m||m.split(' ').includes(document.body.dataset.view))&&!(OTONOHA_TARGET&&(x.dataset.not||'').split(' ').includes(OTONOHA_TARGET))&&!x.parentElement.closest('[data-modes]:not([data-modes~="'+document.body.dataset.view+'"])')})}
+  function sgTab(name){
+    const ok=SET_TABS.filter(([n])=>sgSeen(n)).map(x=>x[0]);if(!ok.includes(name))name=ok[0];
+    setShell.dataset.sgCur=name;
+    for(const b of E('setTabs').children){b.hidden=!ok.includes(b.dataset.sgGo);const on=b.dataset.sgGo===name;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))}
+  }
+  function sgReveal(el){const g=el&&el.closest&&el.closest('[data-sg]');if(g&&setShell.dataset.sgCur!=='all'&&!g.dataset.sg.split(' ').includes(setShell.dataset.sgCur))sgTab(g.dataset.sg.split(' ')[0])}
+  window.__otonohaSetReveal=sgReveal;
+  E('setTabs').append(...SET_TABS.map(([n,t])=>{const b=document.createElement('button');b.type='button';b.dataset.sgGo=n;b.textContent=t;b.onclick=()=>{sgTab(n);lsSet(SET_KEY,n);if(E('setTabs').getBoundingClientRect().top<0)E('setTabs').scrollIntoView({block:'start'})};return b}));
+  const sgAgain=()=>sgTab(lsGet(SET_KEY)||'chara');
+
   // タブに「見てほしい」印を付ける（取り戻した動画があるとき など）
   function deckMark(name,on){deckNavEl.querySelector('[data-deck="'+name+'"]')?.classList.toggle('marked',!!on)}
   window.__otonohaDeck={show:deckShow,mark:deckMark,cur:deckCur,sideSticky};
@@ -125,6 +156,7 @@
     window.__otonohaAppChanged=app=>{
       prev(app);
       deckPlace(app);
-      deckApply()
+      deckApply();
+      sgAgain()
     }
   }
