@@ -26,7 +26,7 @@
   }
 
   function renderEffectOptions(){
-    const seasons=[['none','なし'],['spring','春 / 薄絹の桜'],['summer','夏 / 虹彩の泡'],['autumn','秋 / 琥珀の紅葉'],['winter','冬 / 銀雪の結晶']],
+    const seasons=[['none','なし'],['spring','春 / 薄絹の桜'],['summer','夏 / 虹彩の泡'],['autumn','秋 / 琥珀の紅葉'],['winter','冬 / 銀雪の結晶'],['feather','羽 / 舞い落ちる羽']],
       pres=(state.fxPresets||[]).map(p=>['p:'+p.id,'画像 / '+p.name]);
     const fill=(sel,extra,val)=>{
       if(!sel)return;
@@ -223,9 +223,10 @@
 
   if(!state.fxSeason||typeof state.fxSeason!=='object'){
     state.fxSeason={};
-    for(const e of ['spring','summer','autumn','winter']){
+    for(const e of ['spring','summer','autumn','winter','feather']){
       const o={};
       for(const k of FXK)o[k]=state[k];
+      if(e==='feather')Object.assign(o,{count:32,speed:40,fxSize:135,fxOpacity:96});
       state.fxSeason[e]=o
     }
   }

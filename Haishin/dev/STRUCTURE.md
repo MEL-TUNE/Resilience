@@ -93,6 +93,7 @@
 | 28-live.js | 0.13.0：流れるテロップ（drawTicker）、YouTube の数字（YouTube Data API の videos.list。API キーと URL は localStorage の otonoha-yt-v1、区切りは otonoha-yt-level-v1）、大感謝の演出（celebrate・drawCeleb）、お品書きと共通の色（livePal・liveBox）。毎フレームは drawLive(now)。四隅の使った高さ liveOcc・帯の高さ liveBand で重ならないようにする。設定は state.live（01-sanitize.js の liveClean） |
 | 29-autumn-art.js | 秋・冬の演出の絵 |
 | 29f-fx-layers.js | 0.13.19：降らせるものの前後の割合・顔よけ（state.fxLay、fxZones・fxAvoid） |
+| 29g-fx-parts.js | 0.13.21：四季・羽の部品（大きめのもの・小さな光・木の実）の割合・画像・設定の欄、羽の絵（featherSprite） |
 | 30-drawing.js | 立ち絵の位置と動き（avatarGeom／avatarPose／drawAvatar）、降らせる演出、背景 |
 | 31-vrm.js | 3D の立ち絵（VRM）。3d.html だけ。VRM の読み込み・着替え（IndexedDB の `vrm:ID`）、見えない WebGL の画面に描いて drawAvatar の段で配信画面へ写す、顔の読み取り（MediaPipe Face Landmarker）、表情・衣装のボタン（#vrmBar）、設定（#vrmPanel）。設定は localStorage の `otonoha-vrm-v1`（0.12.1。全体の設定 state とは別。点検は 01-sanitize.js の vrmClean）。3d.html は VRM とマスコットだけ（PNG の部分は data-not="3d" で隠す） |
 | 40-motion-prompt.js | 映像の向きの切り替え、動きのボタン、画像生成 AI 用のプロンプト |

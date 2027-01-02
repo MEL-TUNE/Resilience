@@ -435,12 +435,11 @@
   let fxDrawn={back:0,front:0};
 
   function behaviourOf(p,fx){
-    if(fx==='spring')return 'flutter';
-    if(fx==='summer')return 'rise';
-    if(fx==='winter')return 'snow';
-    if(fx==='autumn')return p.i%5===0?'roll':'leaf';
     if(isP(fx))return fxSet().imageMotion;
-    return 'flutter'
+    const ps=fxParts(fx);
+    if(!ps)return 'flutter';
+    const k=p.part=fxPartOf(p,ps);
+    return k?ps[k].mo||fxPartDefs()[fx][k].mo:''
   }
 
   // ゆっくり変わる、くり返しの見えない揺らぎ（-1〜1）。q は時間や落ちた距離、k は種
@@ -490,7 +489,8 @@
     p.a=R()*Math.PI*2;
     p.len=.72+R()*.66;
     p.amp=.55+R()*.75;
-    p.r=p.r0=R()*Math.PI*2;
+    // 羽は、ほぼ横になって漂う（根もとが左のものと右のものが半々）
+    p.r=p.r0=p.beh==='feather'?(R()-.5)*1+(R()<.5?Math.PI:0):R()*Math.PI*2;
     p.spin=(R()<.5?-1:1)*(.3+R()*.9);
     p.tumble=R()<.22;
     const rise=p.beh==='rise',
@@ -519,8 +519,9 @@
         beh=behaviourOf(p,fx);
       if(p.beh!==beh){
         p.beh=beh;
-        respawn(p,true)
+        if(beh)respawn(p,true)
       }
+      if(!beh)continue;
 
       const near=.42+p.depth*.58,
         v=S.speed*2*near*p.vel*u,
@@ -539,14 +540,25 @@
         p.r=p.r0+c*.5*sw
       }
   else if(beh==='leaf'){
-        // 葉：大きく弧を描いて振れる。振れの端でふわっと止まりかけ、真ん中で滑り落ちる
+        // 葉：大きく弧を描いて振れる。滑り落ちて勢いがつき、振れの終わりでふわっと浮く
         const L=300*u*near*p.len,base=v*.58,tb=p.tumble?1:0;
         p.a+=dt*base/L*TAU*(1+.4*wob(p.dist/(L*1.2),p.seed));
         const c=Math.cos(p.a),sw=p.amp*(.8+.4*wob(p.dist/(L*1.9),p.seed+40))*(tb?.35:1);
         vx=base*(c*1.6*sw+air*1.1);
-        vy=base*(tb?1.2:1+.46*Math.min(1.1,sw)*Math.cos(2*p.a));
+        vy=base*(tb?1.2:1-.55*Math.min(1.1,sw)*Math.sin(2*p.a)+.12*Math.cos(2*p.a));
         p.r0+=dt*base/L*p.spin*(tb?6:.7);
         p.r=p.r0+Math.sin(p.a)*.62*sw
+      }
+  else if(beh==='feather'){
+        // 羽：とても軽い。すべり降りてはふわりと浮く、大きくゆったりした弧を描く。ときどき、輪を描きながら降りるものが混じる
+        const L=430*u*near*p.len,base=v*.5,tb=p.tumble?1:0;
+        p.a+=dt*base/L*TAU*(tb?1.5:1)*(1+.4*wob(p.dist/(L*1.1),p.seed));
+        const c=Math.cos(p.a),sw=p.amp*(.85+.4*wob(p.dist/(L*1.7),p.seed+40));
+        vx=base*(c*(tb?1.5:2.3)*sw+air*1.5+.3*wob(t*.25,p.seed+80));
+        vy=base*(1-(tb?.15:.72*Math.min(1.15,sw))*Math.sin(2*p.a)+.1*Math.cos(2*p.a)-.35*Math.max(0,wob(t*.21-p.x/W,p.seed+20)));
+        p.r0+=dt*base/L*p.spin*(tb?4.5:.35);
+        // 進むほうへ傾く。振れの端で先が持ち上がる
+        p.r=p.r0+Math.sin(p.a)*.55*sw+c*.18
       }
   else if(beh==='snow'){
         // 雪：ほぼまっすぐ、風に流されて斜めに。揺れは小さく、不規則
@@ -599,21 +611,26 @@
       faceR=Math.max(.6,Math.min(1.6,geo.h/612)),
       pics=isP(fx)?particleImages():null,
       cut=fxBackCut(),
-      moteBack=fxLay().mote,
+      parts=pics?null:fxParts(fx),
+      own={},
       // 前を降るものは、顔とマスコットをよける（sys.html は全部が1枚の映像として立ち絵に重なるので、後ろのものもよける）
       zones=layer==='front'||OTONOHA_SYS?fxZonesCalm(layer==='front'?dt:0):[];
+    if(parts)for(const k in parts)own[k]=fxPartPics(fx,k);
     fxDrawn[layer]=0;
 
     for(let i=0;i<N;i++){
       const p=particles[i];
       if(!p.beh)continue;
-      const pic=pics&&pics.length?pics[p.i%pics.length]:null,
-        mote=(fx==='winter'&&i%3!==0)||(fx==='summer'&&i%4===0);
-      if((p.depth<cut||pic?.b||(mote&&moteBack)?'back':'front')!==layer)continue;
+      const P=parts&&parts[p.part];
+      if(parts&&!P)continue;
+      // pic：プリセットの画像、または四季・羽の部品に登録した画像（null なら、はじめの絵）
+      const mine=P?fxPartPic(p,P,own[p.part]):null,
+        pic=pics?(pics.length?pics[p.i%pics.length]:null):mine&&{im:mine,s:1,b:false};
+      if((p.depth<cut||pic?.b||P?.b?'back':'front')!==layer)continue;
       const beh=p.beh;
       fxDrawn[layer]++;
 
-      let size=p.size*(.5+p.depth*.9)*S.fxSize/100*(H>W?1.1:1)*(pic?pic.s:1),
+      let size=p.size*(.5+p.depth*.9)*S.fxSize/100*(H>W?1.1:1)*(pic?pic.s:1)*(P?P.s/100*(p.part==='small'?.54:p.part==='roll'?.95:1):1),
         x=p.x+p.ox,
         y=p.y,
         rot=p.r;
@@ -631,43 +648,21 @@
       const op=S.fxOpacity/100,
         alpha=op>=1?1:isP(fx)?op*(.55+p.depth*.45):op*(.35+p.depth*.65)*(layer==='front'?1-faceMask*.65:1);
 
-      let kind=fx==='spring'?(p.variant===2&&i%9===2?'blossom':'petal'):fx==='summer'?'bubble':fx==='autumn'?(beh==='roll'?'acorn':'leaf'):fx==='winter'?'snow':'image';
-
-      if(fx==='winter'&&i%3!==0){
-        kind='mote';
-        size*=.53
-      }
-      if(fx==='summer'&&i%4===0){
-        kind='mote';
-        size*=.55
-      }
-      if(kind==='acorn')size*=.95;
       let clear=1;
-      if(layer==='front'||OTONOHA_SYS){clear=fxAvoid(p,zones,y,size*(kind==='image'?1.5:1.1),dt);x=p.x+p.ox;if(clear<=0)continue}
+      if(layer==='front'||OTONOHA_SYS){clear=fxAvoid(p,zones,y,size*(pic?1.5:fx==='feather'&&p.part==='big'?1.8:1.1),dt);x=p.x+p.ox;if(clear<=0)continue}
 
       g.save();
       g.translate(x,y);
       g.rotate(rot);
       g.globalAlpha=alpha*clear;
 
-      if(kind==='image'){
-        if(pic){
-          const im=pic.im,
-            fit=size*3.4/Math.max(im.width,im.height);
-          g.drawImage(im,-im.width*fit/2,-im.height*fit/2,im.width*fit,im.height*fit)
-        }
-      }
-  else if(fx==='winter'&&autumnPics.snow[snowIdx(p,kind)]){
-        const im=autumnPics.snow[snowIdx(p,kind)],
-          fit=size*(kind==='mote'?3.4:2.6)/Math.max(im.width,im.height);
+      if(pic){
+        const im=pic.im,
+          fit=size*(p.part==='roll'&&P?2.4:3.4)/Math.max(im.width,im.height);
+        // 縦長の画像を羽の動きで使うときは、寝かせる
+        if(beh==='feather'&&im.height>im.width*1.2)g.rotate(Math.PI/2);
         g.drawImage(im,-im.width*fit/2,-im.height*fit/2,im.width*fit,im.height*fit)
-      }
-  else if(fx==='autumn'&&(kind==='leaf'||kind==='acorn')&&autumnPics[kind==='leaf'?'leaf':'nut'][autumnIdx(p,kind)]){
-        const im=autumnPics[kind==='leaf'?'leaf':'nut'][autumnIdx(p,kind)],
-          fit=size*(kind==='leaf'?2.7:2.3)/Math.max(im.width,im.height);
-        g.drawImage(im,-im.width*fit/2,-im.height*fit/2,im.width*fit,im.height*fit)
-      }
-  else drawElegantMotif(g,kind,size,p.variant===1?1:0);
+      }else if(P)drawFxDefault(g,fx,p.part,p,size);
 
       g.restore();
     }

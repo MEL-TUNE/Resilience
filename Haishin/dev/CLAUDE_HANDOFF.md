@@ -846,3 +846,12 @@
 - 30-drawing.js：速度（vx・vy）を足していく形。揺れの位相 p.a は落ちた距離で進める。wob＝くり返しの見えない揺らぎ、wind＝共通の風、fxPlace＝7つの候補から一番離れた所。横は画面の外 110u まで含めた輪（出たら反対側から）。大きさ・奥行き・速さは黄金比のずらし（even）で、何個でも偏らない。
 - 29f-fx-layers.js：fxAvoid は p.ox を「ずらし量」として求める。間隔を保ったまま外へずらす。よける側は近づいたときに決めて p.sd に残す。fxZonesCalm は場所を1.6秒でゆっくり追う。
 - 動きを直すときは、軌跡を線で描いて見ると分かりやすい（止まった絵では分からない）。t0160 で数字も見る。
+
+## 2027-01-02 追記（STUDIO 0.13.21：顔の場所を立ち絵ごと、四季の部品、羽）
+
+- 作者の依頼：顔よけは立ち絵ごとに記憶／春夏秋冬も光と大きめのものを分け、使う人の画像に入れ替えられるように／羽が降る動きを追加。
+- 顔：chars[id].face（2D）、VRM_LS の models[].face（3D）、chars[id].hand[向き]（sys）。faceNow() が、いまの立ち絵の読み書きをまとめる。値は avHead（頭のてっぺん・立ち絵の高さ）に対する％なので、大きさや位置を変えてもついていく。state.fxLay の size・dy・mx・my・ms は、まだ決めていない立ち絵の初期値としてだけ使う。
+- プレビューで決める：facePick。31-vrm.js のドラッグより先に受けるため、29f で capture で登録し stopImmediatePropagation する。
+- 部品：29g-fx-parts.js。state.fxSeason[季節].parts（big・small・roll）。定義は 01-sanitize.js の fxPartDefs。画像は 'fxs-季節-部品-0〜5'。割り当ては fxPartOf（√2 のずらしで、少ない個数でも割合どおり）。
+- 羽：effect 'feather'、動き 'feather'（プリセットの imageMotion にも）。絵は featherSprite が canvas に描いて控える（4種類）。弧は vy=1-k·sin(2a)（すべり降りて勢いがつき、終わりで浮く）。葉も同じ形に直した。
+- ラジオの「静止画の動画」の季節の演出（08-video-export.js）は別の作りで、羽も画像の入れ替えもない。

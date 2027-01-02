@@ -513,6 +513,7 @@
   }
   function renderVrm(){
     if(OTONOHA_TARGET!=='3d')return;
+    renderFxLay();
     const c=vrmCfg(),bar=E('vrmBar');
     if(bar)bar.hidden=!c.models.length;
     // 衣装の一覧（設定）

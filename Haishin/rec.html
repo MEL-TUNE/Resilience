@@ -1431,6 +1431,19 @@ body:not([data-app="live"]) #telopSec{display:none!important}
 .fx-img-opts .fx-img-b{justify-content:flex-start}
 .fx-img-opts input[type="checkbox"]{width:auto}
 
+body:not([data-fxs]) #fxParts{display:none}
+.fx-parts{display:grid;gap:10px;margin:8px 0}
+.fx-part-row{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px}
+.fx-part label{min-width:0}
+.fx-part select{max-width:100%}
+.fx-part input[type="checkbox"]{width:auto}
+.fx-part-pics{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.fx-part-pics figure{margin:0;width:72px;text-align:center;font-size:11px}
+.fx-part-pics canvas{width:72px;height:72px;display:block;border:1px solid var(--a-p-30,rgba(0,0,0,.2));border-radius:8px;background:#9fb3ab}
+.fx-face{margin-top:8px;padding-top:8px;border-top:1px solid var(--a-p-20,rgba(0,0,0,.15))}
+#fxFacePick[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#settingsPreview.face-pick{cursor:crosshair;touch-action:none}
+
 </style>
 <script>
 const OTONOHA_BUILD_TARGET='rec';
@@ -1571,7 +1584,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.20 / 降らせるものの動きを自然に</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.21 / 顔よけを立ち絵ごとに・四季の画像の入れ替え・羽</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -2206,24 +2219,27 @@ lookPaint(look);
 <details data-not="3d"><summary>位置・サイズを調整</summary><label class="studio-field">大きさ <output id="scaleVal">85%</output><input id="studioScale" type="range" min="10" max="500" value="85"></label><label class="studio-field">左右<input id="studioX" type="range" min="-300" max="300" value="0"></label><label class="studio-field">上下（大きくした立ち絵の頭が切れるときは右へ動かすと下がります） <output id="yVal">0%</output><input id="studioY" type="range" min="-200" max="500" value="0"></label><label class="studio-field"><input id="studioBounce" type="checkbox" checked> 発話時に少し弾む</label></details><fieldset class="scene-set motion-set" data-not="3d"><legend>動きの大きさ・速さ（キャラクターごとに保存。表情に連動した動きは、その表情の欄の値を使います）</legend><label class="studio-field">歌うゆらぎの大きさ <output data-out="studioMotionSing"></output><input id="studioMotionSing" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">歌うゆらぎの速さ <output data-out="studioMotionSingSpeed"></output><input id="studioMotionSingSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">ぴょんぴょんの高さ <output data-out="studioMotionHop"></output><input id="studioMotionHop" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">ぴょんぴょんの速さ <output data-out="studioMotionHopSpeed"></output><input id="studioMotionHopSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">ガタガタの大きさ <output data-out="studioMotionShake"></output><input id="studioMotionShake" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">ガタガタの速さ <output data-out="studioMotionShakeSpeed"></output><input id="studioMotionShakeSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">右往左往の歩く幅 <output data-out="studioMotionWander"></output><input id="studioMotionWander" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">右往左往の速さ <output data-out="studioMotionWanderSpeed"></output><input id="studioMotionWanderSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">いやいやの大きさ <output data-out="studioMotionIya"></output><input id="studioMotionIya" type="range" min="0" max="200" step="5" value="100"></label><label class="studio-field">いやいやの速さ <output data-out="studioMotionIyaSpeed"></output><input id="studioMotionIyaSpeed" type="range" min="40" max="200" step="5" value="100"></label><label class="studio-field">呼吸・話すときの動きの大きさ <output data-out="studioMotionAmt"></output><input id="studioMotionAmt" type="range" min="0" max="200" step="5" value="100"></label><p class="studio-note">大きさは、画面に見えている立ち絵の高さに合わせて決まるので、立ち絵の大きさを変えても同じ％なら同じくらいに見えます。どの動きも立ち絵の縦横比は変えず、位置の移動と傾きだけで動かします。0%にするとその動きは止まります。動きを切り替えるときは0.3秒ほどかけてなめらかに移ります。</p></fieldset>
 <hr class="studio-divider">
 <label class="studio-field">季節の演出・画像のプリセット（量・速さ・大きさ・濃さは、季節とプリセットごとに保存。名義・キャラクターを切り替えても変わりません）<select id="studioEffect"><option value="none">なし</option></select></label><div class="fx-preset"><div class="studio-row"><button type="button" id="fxPresetNew">＋ 画像のプリセットを作る</button><button type="button" id="fxPresetDup" class="fxp-only">複製</button><button type="button" id="fxPresetDel" class="fxp-only">このプリセットを削除</button></div><label class="studio-field fxp-only">プリセットの名前<input id="fxPresetName" type="text" maxlength="30" placeholder="例：彼岸花／マカロン"></label></div>
-<div class="studio-field fxp-only">このプリセットの画像（最大6枚・登録した画像を混ぜて降らせます）<div class="png-grid fx-grid" id="particleSlots"></div></div>
-<label class="studio-field fxp-only">画像の動き<select id="studioImageMotion"><option value="flutter">はらはら舞う（花びら向き）</option><option value="leaf">ゆらゆら落ちる（葉・花向き）</option><option value="rise">下から浮かぶ（泡・光向き）</option><option value="snow">ゆっくり降る（雪・粒向き）</option><option value="roll">下を転がる（木の実・お菓子向き）</option></select></label>
+<div id="fxParts" class="fx-parts"></div><div class="studio-field fxp-only">このプリセットの画像（最大6枚・登録した画像を混ぜて降らせます）<div class="png-grid fx-grid" id="particleSlots"></div></div>
+<label class="studio-field fxp-only">画像の動き<select id="studioImageMotion"><option value="flutter">はらはら舞う（花びら向き）</option><option value="leaf">ゆらゆら落ちる（葉・花向き）</option><option value="rise">下から浮かぶ（泡・光向き）</option><option value="snow">ゆっくり降る（雪・粒向き）</option><option value="feather">羽のように漂う（羽・綿毛向き）</option><option value="roll">下を転がる（木の実・お菓子向き）</option></select></label>
 <details class="prompt-helper fxp-only"><summary>画像生成AI用のプロンプトを作る</summary>
 <label class="studio-field">モチーフ<input type="text" id="promptMotif" placeholder="例：彼岸花の花／どんぐり／淡い色のマカロン"></label>
-<label class="studio-field">動き（形と向きの指定に使います）<select id="promptMotion"><option value="flutter">はらはら舞う</option><option value="leaf">ゆらゆら落ちる</option><option value="rise">下から浮かぶ</option><option value="snow">ゆっくり降る</option><option value="roll">下を転がる</option></select></label>
+<label class="studio-field">動き（形と向きの指定に使います）<select id="promptMotion"><option value="flutter">はらはら舞う</option><option value="leaf">ゆらゆら落ちる</option><option value="rise">下から浮かぶ</option><option value="snow">ゆっくり降る</option><option value="feather">羽のように漂う</option><option value="roll">下を転がる</option></select></label>
 <label class="studio-field">色の指定（任意）<input type="text" id="promptColor" placeholder="例：深い紅に、花芯へ向かって淡い朱"></label>
 <div class="studio-row"><button type="button" id="promptCopy" class="accent">プロンプトをコピー</button><button type="button" id="promptPreview">内容を表示</button></div>
 <pre id="promptOut" class="prompt-out" hidden></pre>
 <p class="studio-note">ChatGPT等へ貼り付けて使う文章を作るだけで、AIへの送信は行いません。透過になっているかは、登録前に確かめてください（背景付きの画像は四角く表示されます）。</p>
 </details>
 <div class="studio-inline"><label class="studio-field">量<input id="studioCount" type="range" min="5" max="100" value="35"></label><label class="studio-field">速さ<input id="studioSpeed" type="range" min="10" max="150" value="40"></label></div>
-<div class="studio-inline"><label class="studio-field">演出の大きさ<input id="studioFxSize" type="range" min="35" max="200" value="100"></label><label class="studio-field">演出の濃さ<input id="studioFxOpacity" type="range" min="10" max="100" value="72"></label></div><p class="studio-note">透ける花弁・虹彩の泡・葉脈の紅葉・銀の結晶。人物の手前と奥で舞い方を変えます。</p><fieldset class="scene-set motion-set"><legend>立ち絵との前後・顔よけ（すべての演出に共通）</legend>
+<div class="studio-inline"><label class="studio-field">演出の大きさ<input id="studioFxSize" type="range" min="35" max="200" value="100"></label><label class="studio-field">演出の濃さ<input id="studioFxOpacity" type="range" min="10" max="100" value="72"></label></div><fieldset class="scene-set motion-set"><legend>立ち絵との前後・顔よけ（すべての演出に共通）</legend>
 <label class="studio-field" data-sys-not>立ち絵・マスコットの後ろを降る割合 <output id="fxBackOut"></output><input id="fxBack" type="range" min="0" max="100" step="5"></label>
-<label class="studio-field" data-sys-not><input id="fxMote" type="checkbox"> 小さな光の粒は、後ろだけに降らせる（夏・冬の演出）</label>
 <label class="studio-field"><input id="fxFace" type="checkbox"> 前を降るものは、顔とマスコットをよける</label>
-<div class="studio-inline" data-sys-not><label class="studio-field">顔の範囲の大きさ <output id="fxFaceSizeOut"></output><input id="fxFaceSize" type="range" min="30" max="250" step="5"></label><label class="studio-field">顔の範囲の上下 <output id="fxFaceDyOut"></output><input id="fxFaceDy" type="range" min="-30" max="60"></label></div>
-<div data-sys-only><label class="studio-field"><input id="fxMOn" type="checkbox"> Live2D などの顔の場所を決めて、そこをよける</label><div class="studio-inline"><label class="studio-field">顔の左右 <output id="fxMxOut"></output><input id="fxMx" type="range" min="0" max="100"></label><label class="studio-field">顔の上下 <output id="fxMyOut"></output><input id="fxMy" type="range" min="0" max="100"></label><label class="studio-field">顔の大きさ <output id="fxMsOut"></output><input id="fxMs" type="range" min="30" max="250" step="5"></label></div></div>
-<p class="studio-note">顔の場所は、頭のてっぺんの位置から見積もっています。つまみを動かすと、上のプレビューにだけ、よける範囲が点線で出ます（配信画面には出ません）。</p></fieldset><label class="studio-field">背景<select id="studioBg"><option value="cafe">喫茶のグラデーション</option><option value="transparent">透過（別窓の表示用）</option><option value="green">クロマキー / 緑</option><option value="blue">クロマキー / 青</option><option value="black">黒</option><option value="image">登録した背景画像</option></select></label>
+<div class="fx-face"><p class="studio-mini"><strong id="fxFaceWho">いまの立ち絵</strong>の顔の場所（立ち絵ごとに覚えます）</p>
+<div class="studio-row"><button type="button" id="fxFacePick" aria-pressed="false">✋ プレビューで顔の場所を決める</button><button type="button" id="fxFaceReset">はじめの場所に戻す</button></div>
+<label class="studio-field" data-sys-only><input id="fxMOn" type="checkbox"> Live2D などの顔の場所を決めて、そこをよける</label>
+<div class="studio-inline fx-face3" data-sys-not><label class="studio-field">顔の大きさ <output id="fxFaceSizeOut"></output><input id="fxFaceSize" type="range" min="20" max="400" step="5"></label><label class="studio-field">左右 <output id="fxFaceDxOut"></output><input id="fxFaceDx" type="range" min="-60" max="60" step=".1"></label><label class="studio-field">上下 <output id="fxFaceDyOut"></output><input id="fxFaceDy" type="range" min="-40" max="100" step=".1"></label></div>
+<div class="studio-inline fx-face3" data-sys-only><label class="studio-field">顔の大きさ <output id="fxMsOut"></output><input id="fxMs" type="range" min="20" max="400" step="5"></label><label class="studio-field">左右 <output id="fxMxOut"></output><input id="fxMx" type="range" min="0" max="100" step=".1"></label><label class="studio-field">上下 <output id="fxMyOut"></output><input id="fxMy" type="range" min="0" max="100" step=".1"></label></div>
+<p class="studio-note" data-sys-not>「プレビューで顔の場所を決める」を押すと、プレビューの顔の真ん中を押すか、なぞって合わせられます。大きさはつまみで変えます。立ち絵の大きさや位置を変えても、顔についていきます。よける範囲の線は、設定のプレビューにだけ出ます（配信画面には出ません）。</p>
+<p class="studio-note" data-sys-only>顔の場所は、選んでいるキャラクターごと・映像の向きごとに覚えます。Live2D のモデルの数だけキャラクターを作っておくと、切り替えるだけで場所も切り替わります。</p></div></fieldset><label class="studio-field">背景<select id="studioBg"><option value="cafe">喫茶のグラデーション</option><option value="transparent">透過（別窓の表示用）</option><option value="green">クロマキー / 緑</option><option value="blue">クロマキー / 青</option><option value="black">黒</option><option value="image">登録した背景画像</option></select></label>
 <div class="studio-field bg-box"><strong>背景画像（名義ごと・映像の向きごとに20枚まで）</strong>
 <p class="studio-mini" id="bgWhere"></p>
 <div class="bg-list" id="bgList" role="group" aria-label="背景画像"></div>
@@ -8526,7 +8542,7 @@ function sanitize(v){
     }
     for(const k of ['blink','bounce','show'])if(typeof v[k]==='boolean')out[k]=v[k];
     for(const k of ['title','cue','prompt','script'])if(typeof v[k]==='string')out[k]=v[k].slice(0,150000);
-    if(['none','spring','summer','autumn','winter'].includes(v.effect)||/^p:[a-z0-9]{1,24}$/.test(v.effect))out.effect=v.effect;
+    if(['none','spring','summer','autumn','winter','feather'].includes(v.effect)||/^p:[a-z0-9]{1,24}$/.test(v.effect))out.effect=v.effect;
     if(['cafe','transparent','green','blue','black','image'].includes(v.bg))out.bg=v.bg;
     if(Array.isArray(v.songs))out.songs=v.songs.slice(0,300).filter(x=>x&&typeof x.title==='string').map(x=>({title:x.title.slice(0,200),artist:String(x.artist||'').slice(0,200)}));
     // セトリを、シートを通してほかの端末とそろえるための控え（19t-set-sync.js）。セトリと必ず同じ保存の中に置く
@@ -8555,7 +8571,7 @@ function sanitize(v){
       const n=Number(v[k]);
       if(Number.isFinite(n))out[k]=Math.max(CHAR_RANGES[k][0],Math.min(CHAR_RANGES[k][1],n))
     }
-    if(['flutter','leaf','rise','snow','roll'].includes(v.imageMotion))out.imageMotion=v.imageMotion;
+    if(['flutter','leaf','rise','snow','roll','feather'].includes(v.imageMotion))out.imageMotion=v.imageMotion;
     if(['yt','iriam','l17'].includes(v.okeDest))out.okeDest=v.okeDest;
     if(Array.isArray(v.karaChannels))out.karaChannels=v.karaChannels.slice(0,60).filter(x=>x&&typeof x==='object').map(x=>({name:String(x.name||'').slice(0,80),url:String(x.url||'').slice(0,300),memo:String(x.memo||'').slice(0,300)}));
     if(['popup','tab','newtab'].includes(v.karaOpen))out.karaOpen=v.karaOpen;
@@ -8658,20 +8674,22 @@ function sanitize(v){
       const fs={},
         src=v.fxSeason&&typeof v.fxSeason==='object'?v.fxSeason:{},
         R={count:[5,100],speed:[10,150],fxSize:[35,200],fxOpacity:[10,100]};
-      for(const e of ['spring','summer','autumn','winter']){
-        const x=src[e]&&typeof src[e]==='object'?src[e]:{},
+      for(const e of ['spring','summer','autumn','winter','feather']){
+        // 羽は細くて淡いので、はじめは大きめ・濃いめ
+        const x=src[e]&&typeof src[e]==='object'?src[e]:e==='feather'?{count:32,speed:40,fxSize:135,fxOpacity:96}:{},
           o={};
         for(const k in R){
           const n=Number(x[k]);
           o[k]=Number.isFinite(n)?Math.max(R[k][0],Math.min(R[k][1],n)):out[k]
         }
-        o.imageMotion=['flutter','leaf','rise','snow','roll'].includes(x.imageMotion)?x.imageMotion:out.imageMotion;
+        o.imageMotion=['flutter','leaf','rise','snow','roll','feather'].includes(x.imageMotion)?x.imageMotion:out.imageMotion;
         o.pos=fxPosClean(x.pos);
+        o.parts=fxPartsClean(e,x.parts,v.fxLay?.mote!==false);
         fs[e]=o
       }
       out.fxSeason=fs;
 
-      const MV=['flutter','leaf','rise','snow','roll'],mk=(x,id,name)=>{const o={id,name:String(name||'画像のプリセット').slice(0,30)};for(const k in R){const n=Number(x[k]);o[k]=Number.isFinite(n)?Math.max(R[k][0],Math.min(R[k][1],n)):out[k]}o.imageMotion=MV.includes(x.imageMotion)?x.imageMotion:'flutter';o.pos=fxPosClean(x.pos);o.img=fxImgClean(x.img);return o};
+      const MV=['flutter','leaf','rise','snow','roll','feather'],mk=(x,id,name)=>{const o={id,name:String(name||'画像のプリセット').slice(0,30)};for(const k in R){const n=Number(x[k]);o[k]=Number.isFinite(n)?Math.max(R[k][0],Math.min(R[k][1],n)):out[k]}o.imageMotion=MV.includes(x.imageMotion)?x.imageMotion:'flutter';o.pos=fxPosClean(x.pos);o.img=fxImgClean(x.img);return o};
       out.fxPresets=[];
       if(Array.isArray(v.fxPresets)){const seenP=new Set();for(const x of v.fxPresets.slice(0,30)){if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^[a-z0-9]{1,24}$/.test(x.id)||seenP.has(x.id))continue;seenP.add(x.id);out.fxPresets.push(mk(x,x.id,x.name))}}
       else out.fxPresets.push(mk({imageMotion:out.imageMotion},'img','好きな画像'))
@@ -8755,6 +8773,7 @@ function sanitize(v){
     if(Array.isArray(v.models))for(const m of v.models.slice(0,40)){
       if(!m||typeof m!=='object'||!id(m.id)||o.models.some(x=>x.id===m.id))continue;
       const x={id:m.id,name:S(m.name,40)||'VRM',size:Math.max(0,Math.floor(Number(m.size)||0)),at:S(m.at,10)};
+      {const f=faceClean(m.face);if(f)x.face=f}
       if(m.meta&&typeof m.meta==='object')x.meta={t:S(m.meta.t,80),a:S(m.meta.a,80),v:m.meta.v==='0'?'0':'1',p:Array.isArray(m.meta.p)?m.meta.p.slice(0,12).map(y=>S(y,80)):[]};
       o.models.push(x)
     }
@@ -8801,8 +8820,44 @@ function sanitize(v){
       fit:c.fit==='cover'?'cover':'contain',layer:['back','front','top'].includes(c.layer)?c.layer:'top',loop:c.loop===true,se:S(c.se,60)}))
   }
 
+  // 0.13.21：四季・羽の部品。w：出る割合、mo：動き
+  function fxPartDefs(){
+    return {
+      spring:{big:{w:100,mo:'flutter'},small:{w:0,mo:'snow'}},
+      summer:{big:{w:75,mo:'rise'},small:{w:25,mo:'rise'}},
+      autumn:{big:{w:80,mo:'leaf'},small:{w:0,mo:'snow'},roll:{w:20,mo:'roll'}},
+      winter:{big:{w:33,mo:'snow'},small:{w:67,mo:'snow'}},
+      feather:{big:{w:70,mo:'feather'},small:{w:30,mo:'snow'}}
+    }
+  }
+  function fxPartsClean(e,v,mote=true){
+    v=v&&typeof v==='object'?v:{};
+    const o={},n=(x,lo,hi,d)=>typeof x==='number'&&Number.isFinite(x)?Math.max(lo,Math.min(hi,x)):d;
+    for(const [k,d] of Object.entries(fxPartDefs()[e])){
+      const x=v[k]&&typeof v[k]==='object'?v[k]:{};
+      o[k]={w:n(x.w,0,100,d.w),s:n(x.s,20,300,100),mo:k!=='roll'&&x.mo!==d.mo&&['flutter','leaf','rise','snow','feather'].includes(x.mo)?x.mo:'',b:typeof x.b==='boolean'?x.b:k==='small'&&mote,mix:x.mix===true}
+    }
+    return o
+  }
+  // 0.13.21：顔の場所（立ち絵ごと）。size：大きさ％、dx・dy：頭のてっぺんの真ん中から見た、立ち絵の高さに対する％
+  function faceClean(v){
+    if(!v||typeof v!=='object')return null;
+    const n=(k,lo,hi,d)=>typeof v[k]==='number'&&Number.isFinite(v[k])?Math.max(lo,Math.min(hi,v[k])):d;
+    return {size:n('size',20,400,100),dx:n('dx',-60,60,0),dy:n('dy',-40,100,0)}
+  }
+  // sys.html で手で置いた顔の場所（立ち絵ごと・映像の向きごと）
+  function handClean(v){
+    const o={};
+    if(v&&typeof v==='object')for(const a of ['landscape','portrait','x34']){
+      const q=v[a];if(!q||typeof q!=='object')continue;
+      const n=(k,lo,hi,d)=>typeof q[k]==='number'&&Number.isFinite(q[k])?Math.max(lo,Math.min(hi,q[k])):d;
+      o[a]={mx:n('mx',0,100,50),my:n('my',0,100,35),ms:n('ms',20,400,100)}
+    }
+    return Object.keys(o).length?o:null
+  }
+
 function assetName(id){
-    return ['png0','png1','png2','png3'].includes(id)?slotNames[+id.slice(-1)]:id.startsWith('particle')?'降らせる画像'+(id==='particle'?1:+id.slice(8)+1):id.startsWith('fxp-')?'降らせる画像'+(+id.slice(-1)+1):id.startsWith('scene-')?'画面の画像':id.startsWith('msc-')?'マスコットの画像':'背景画像'
+    return ['png0','png1','png2','png3'].includes(id)?slotNames[+id.slice(-1)]:id.startsWith('particle')?'降らせる画像'+(id==='particle'?1:+id.slice(8)+1):id.startsWith('fxs-')?FX_PART_NAME[id.split('-')[2]]+'の画像':id.startsWith('fxp-')?'降らせる画像'+(+id.slice(-1)+1):id.startsWith('scene-')?'画面の画像':id.startsWith('msc-')?'マスコットの画像':'背景画像'
   }
 
   E('studioSlots').innerHTML=slotNames.map((n,i)=>`<label class="png-slot">${i+1}. ${n}<img id="pngPreview${i}" alt="${n}" hidden><span id="pngName${i}" class="png-name">未登録</span><input type="file" id="pngFile${i}" accept="image/png" aria-label="${n}のPNG"></label>`).join('');
@@ -8892,6 +8947,7 @@ function assetName(id){
   E('backgroundRemove').onclick=()=>removeAsset('background');
 
   function renderAssetSlots(){
+    renderFxParts();
     const fp=presetOf(state.effect);
     PARTICLE_IDS.forEach((_,i)=>{
       const id=fp?pimg(fp.id,i):'',
@@ -10227,6 +10283,7 @@ function cleanChar(c){
     };
     // 0.10.15：漫符の大きさ・量・位置（このキャラクター、漫符ごと）
     if(c.mp&&typeof c.mp==='object'){o.mp={};for(const k of ['sweat','spark','heart']){const m=c.mp[k];if(!m||typeof m!=='object')continue;const R=(x,a,b,df)=>Number.isFinite(Number(x))?Math.max(a,Math.min(b,Math.round(Number(x)))):df;o.mp[k]={s:R(m.s,30,300,100),a:['few','mid','many'].includes(m.a)?m.a:'mid',x:R(m.x,-300,300,0),y:R(m.y,-600,300,0)}}}
+    {const f=faceClean(c.face),h=handClean(c.hand);if(f)o.face=f;if(h)o.hand=h}
     for(const k of CHAR_KEYS){
       if(k==='blink'||k==='bounce'){
         o[k]=typeof c[k]==='boolean'?c[k]:defaults[k];
@@ -10285,7 +10342,7 @@ function cleanChar(c){
       ef=x.effect==='image'?'p:img':x.effect;
     return {
       bgm:typeof x.bgm==='string'&&x.bgm?x.bgm.slice(0,100):d.bgm,
-      effect:(ef==='keep'||['none','spring','summer','autumn','winter'].includes(ef)||/^p:[a-z0-9]{1,24}$/.test(ef||''))?ef:d.effect,
+      effect:(ef==='keep'||['none','spring','summer','autumn','winter','feather'].includes(ef)||/^p:[a-z0-9]{1,24}$/.test(ef||''))?ef:d.effect,
       avatar:typeof x.avatar==='boolean'?x.avatar:d.avatar,
       text:typeof x.text==='string'?x.text.slice(0,200):d.text,
       imgMotion:['float','sway','still'].includes(x.imgMotion)?x.imgMotion:'float',
@@ -12570,15 +12627,29 @@ const autumnPics={leaf:[],nut:[],snow:[]},
 
 const fxLay=()=>state.fxLay||(state.fxLay={...defaults.fxLay});
   const fxBackCut=()=>.25+.75*fxLay().back/100;
+  // いまの立ち絵の、顔の場所の控え。set で書くと、その立ち絵だけに残る
+  function faceNow(){
+    const L=fxLay(),c=curChar();
+    if(OTONOHA_SYS)return {key:'hand-'+state.charId+state.aspect,name:c?.name||'',v:c?.hand?.[state.aspect]||{mx:L.mx,my:L.my,ms:L.ms},
+      set(x){if(c){(c.hand||(c.hand={}))[state.aspect]={...this.v,...x};save()}},reset(){if(c?.hand){delete c.hand[state.aspect];save()}}};
+    const base={size:L.size,dx:0,dy:L.dy},m=OTONOHA_TARGET==='3d'&&vrmModel(vrmWanted()),o=m||c;
+    return {key:m?'m-'+m.id:'c-'+state.charId,name:o?.name||'',v:o?.face||base,
+      set(x){if(!o)return;o.face={...this.v,...x};if(m)vrmSave();else save()},reset(){if(!o)return;o.face={size:100,dx:0,dy:0};if(m)vrmSave();else save()}}
+  }
+  // 顔の大きさ 100% のときの半径と、頭のてっぺんから中心までの長さ
+  function faceBase(){
+    const q=avHead,d3=OTONOHA_TARGET==='3d',fw=d3?q.h*.2:Math.min(q.w*.7,q.h*.42),fh=q.h*(d3?.2:.36);
+    return {rx:fw/2,ry:fh/2}
+  }
   // よける場所（だ円）の一覧
   function fxZones(){
     const L=fxLay(),out=[];
     if(!L.face)return out;
-    if(OTONOHA_SYS){if(L.mOn){const r=Math.min(W,H)*.2*L.ms/100;out.push({id:'hand',x:W*L.mx/100,y:H*L.my/100,rx:r,ry:r*1.15})}}
+    if(OTONOHA_SYS){if(L.mOn){const {key,v}=faceNow(),r=Math.min(W,H)*.2*v.ms/100;out.push({id:key,x:W*v.mx/100,y:H*v.my/100,rx:r,ry:r*1.15,face:1})}}
     else if(avHead){
-      const q=avHead,s=L.size/100,d3=OTONOHA_TARGET==='3d',fw=d3?q.h*.2:Math.min(q.w*.7,q.h*.42),fh=q.h*(d3?.2:.36),dy=fh/2+q.h*L.dy/100;
-      // 立ち絵が傾いているときは、頭のてっぺんから首のほうへ、傾きに沿って下ろす
-      out.push({x:q.x-Math.sin(q.rot)*dy,y:q.y+Math.cos(q.rot)*dy,rx:fw/2*s,ry:fh/2*s,face:1,id:'face'})
+      const q=avHead,{key,v}=faceNow(),b=faceBase(),dx=q.h*v.dx/100,dy=b.ry+q.h*v.dy/100,c=Math.cos(q.rot),n=Math.sin(q.rot);
+      // 立ち絵が傾いているときは、傾きに沿わせる
+      out.push({x:q.x+dx*c-dy*n,y:q.y+dx*n+dy*c,rx:b.rx*v.size/100,ry:b.ry*v.size/100,face:1,id:key})
     }
     // 走り回るマスコットは、よけると降るものが引きずられて見えるので、よけない
     if(!OTONOHA_SYS||sysShowMascot())for(const m of myMascots()){const b=m.show&&m.motion!=='run'&&m._box;if(b)out.push({id:m.id,x:b.x+b.w/2,y:b.y+b.h/2,rx:b.w*.42,ry:b.h*.45})}
@@ -12620,25 +12691,199 @@ const fxLay=()=>state.fxLay||(state.fxLay={...defaults.fxLay});
     return a
   }
   // 設定画面のプレビューだけに、よける範囲を線で示す（配信画面には描かない）
-  let fxShowUntil=0;
+  let fxShowUntil=0,facePick=false;
   function fxZonePreview(cx,pw,now){
-    if(now>fxShowUntil)return;
+    if(now>fxShowUntil&&!facePick)return;
     const k=pw/W;
-    cx.save();cx.scale(k,k);cx.lineWidth=3/k;cx.setLineDash([12/k,8/k]);cx.strokeStyle='#d6336c';
-    for(const z of fxZones()){cx.beginPath();cx.ellipse(z.x,z.y,z.rx,z.ry,0,0,Math.PI*2);cx.stroke()}
+    cx.save();cx.scale(k,k);cx.lineWidth=3/k;
+    for(const z of fxZones()){
+      cx.setLineDash(z.face&&facePick?[]:[12/k,8/k]);cx.strokeStyle=z.face?'#d6336c':'#7a5cc0';
+      cx.beginPath();cx.ellipse(z.x,z.y,z.rx,z.ry,0,0,Math.PI*2);cx.stroke()
+    }
     cx.restore()
   }
-  const FXL=[['fxBack','back'],['fxFaceSize','size'],['fxFaceDy','dy'],['fxMx','mx'],['fxMy','my'],['fxMs','ms']],FXLC=[['fxFace','face'],['fxMote','mote'],['fxMOn','mOn']];
-  function fxLayOut(){for(const [id] of FXL)E(id+'Out').textContent=E(id).value+'%'}
+  // プレビューの上で、顔の真ん中を押す・なぞると、その場所にする
+  function facePickSet(on){
+    facePick=on;
+    const b=E('fxFacePick'),pv=E('settingsPreview');
+    b.setAttribute('aria-pressed',on);b.textContent=on?'✔ 決める':'✋ プレビューで顔の場所を決める';
+    pv.classList.toggle('face-pick',on);
+    if(on){
+      const L=fxLay();
+      if(!L.face||(OTONOHA_SYS&&!L.mOn)){L.face=true;if(OTONOHA_SYS)L.mOn=true;save();renderFxLay()}
+      pv.scrollIntoView?.({block:'center',behavior:'smooth'})
+    }
+  }
+  function faceAt(e){
+    const r=E('settingsPreview').getBoundingClientRect(),k=Math.min(r.width/W,r.height/H);
+    const x=(e.clientX-r.left-(r.width-W*k)/2)/k,y=(e.clientY-r.top-(r.height-H*k)/2)/k,f=faceNow(),cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v*10)/10));
+    if(OTONOHA_SYS)f.set({mx:cl(x/W*100,0,100),my:cl(y/H*100,0,100)});
+    else if(avHead){
+      const q=avHead,c=Math.cos(q.rot),n=Math.sin(q.rot),X=x-q.x,Y=y-q.y;
+      f.set({dx:cl((X*c+Y*n)/q.h*100,-60,60),dy:cl((Y*c-X*n-faceBase().ry)/q.h*100,-40,100)})
+    }
+    renderFxLay()
+  }
+  {
+    const pv=E('settingsPreview');let on=false;
+    const h={pointerdown(e){on=true;try{pv.setPointerCapture(e.pointerId)}catch(_){}faceAt(e)},pointermove(e){if(on)faceAt(e)},pointerup(){on=false},pointercancel(){on=false}};
+    // 3D のページの「プレビューで立ち絵を動かす」より先に受け取り、止める
+    for(const k in h)pv.addEventListener(k,e=>{if(!facePick)return;e.preventDefault();e.stopImmediatePropagation();h[k](e)},true);
+    E('fxFacePick').onclick=()=>facePickSet(!facePick);
+    E('fxFaceReset').onclick=()=>{faceNow().reset();fxShowUntil=performance.now()+4000;renderFxLay()};
+  }
+  const FXF=[['fxFaceSize','size'],['fxFaceDx','dx'],['fxFaceDy','dy'],['fxMs','ms'],['fxMx','mx'],['fxMy','my']],FXLC=[['fxFace','face'],['fxMOn','mOn']];
+  function fxLayOut(){for(const id of ['fxBack',...FXF.map(x=>x[0])])E(id+'Out').textContent=Math.round(E(id).value)+'%'}
   function renderFxLay(){
-    const L=fxLay();
-    for(const [id,k] of FXL)E(id).value=L[k];
+    const L=fxLay(),f=faceNow();
+    E('fxBack').value=L.back;
+    for(const [id,k] of FXF)if(k in f.v)E(id).value=f.v[k];
     for(const [id,k] of FXLC)E(id).checked=L[k];
+    E('fxFaceWho').textContent=f.name?'「'+f.name+'」':'いまの立ち絵';
     fxLayOut()
   }
-  for(const [id,k] of FXL)E(id).addEventListener('input',()=>{fxLay()[k]=Number(E(id).value);if(k!=='back')fxShowUntil=performance.now()+4000;fxLayOut();save()});
-  for(const [id,k] of FXLC)E(id).addEventListener('change',()=>{fxLay()[k]=E(id).checked;if(k!=='mote')fxShowUntil=performance.now()+4000;save()});
-  window.__otonohaFx={zones:fxZones,parts:()=>particles.map(p=>({x:p.x+p.ox,y:p.y,depth:p.depth,ox:p.ox,i:p.i})),drawn:()=>fxDrawn};
+  E('fxBack').addEventListener('input',()=>{fxLay().back=Number(E('fxBack').value);fxLayOut();save()});
+  for(const [id,k] of FXF)E(id).addEventListener('input',()=>{faceNow().set({[k]:Number(E(id).value)});fxShowUntil=performance.now()+4000;fxLayOut()});
+  for(const [id,k] of FXLC)E(id).addEventListener('change',()=>{fxLay()[k]=E(id).checked;fxShowUntil=performance.now()+4000;save()});
+  window.__otonohaFx={zones:fxZones,parts:()=>particles.map(p=>({x:p.x+p.ox,y:p.y,depth:p.depth,ox:p.ox,i:p.i,part:p.part,beh:p.beh})),drawn:()=>fxDrawn};
+
+const isSeason=e=>!!fxPartDefs()[e];
+  const FX_PART_NAME={big:'大きめのもの',small:'小さな光',roll:'転がる木の実'},
+    FX_MOTION_NAME={flutter:'はらはら舞う',leaf:'ゆらゆら落ちる',feather:'羽のように漂う',snow:'ゆっくり降る',rise:'下から浮かぶ',roll:'下を転がる'};
+  function fxsId(fx,part,n){return 'fxs-'+fx+'-'+part+'-'+n}
+  function seasonImageIds(){return Object.entries(fxPartDefs()).flatMap(([fx,d])=>Object.keys(d).flatMap(k=>[0,1,2,3,4,5].map(n=>fxsId(fx,k,n))))}
+  function fxParts(fx){
+    const s=state.fxSeason&&state.fxSeason[fx];
+    if(!s)return null;
+    return s.parts||(s.parts=fxPartsClean(fx))
+  }
+  // p が、どの部品を受け持つか。割合どおりに、まんべんなく割り当てる
+  function fxPartOf(p,parts){
+    let sum=0;for(const k in parts)sum+=parts[k].w;
+    if(!sum)return '';
+    let u=even(p.i,.4142135624)*sum;
+    for(const k in parts){if(u<parts[k].w)return k;u-=parts[k].w}
+    return Object.keys(parts)[0]
+  }
+  function fxPartPics(fx,part){const a=[];for(let n=0;n<6;n++){const im=images[fxsId(fx,part,n)];if(im)a.push(im)}return a}
+  // 登録した画像のどれを出すか。「はじめの絵も混ぜる」なら、半分は null（はじめの絵）
+  function fxPartPic(p,part,pics){
+    if(!pics.length)return null;
+    return pics[Math.floor(even(p.i,.7320508076)*pics.length*(part.mix?2:1))]||null
+  }
+
+  // ---- 羽の絵：軸から、先へ向かって細い毛を並べて描く（横向き・根もとが左）
+  const featherC=[];
+  function featherSprite(v){
+    if(featherC[v])return featherC[v];
+    const c=document.createElement('canvas');c.width=512;c.height=224;
+    const x=c.getContext('2d'),bend=[34,-22,16,-38][v],wide=[72,58,82,64][v],tint=['#ffffff','#f3f8ff','#fff3f6','#fdf9ee'][v],edge=['#a9b9cc','#9db6d6','#d3aebb','#c9bb9a'][v];
+    const P=t=>({x:18+t*470,y:112+bend*(4*t*(1-t)-.5)}),A=t=>Math.atan2(bend*4*(1-2*t),470);
+    x.lineCap='round';
+    for(const pass of [0,1])for(const side of [-1,1])for(let n=0;n<190;n++){
+      const t=.15+.85*n/189,q=P(t),a=A(t),k=rnd(n*.37+v*11+side);
+      // 幅：根もと側でふくらみ、先で細くなる。ところどころ毛が割れて短い
+      let len=wide*Math.pow(Math.sin(Math.PI*Math.pow(.06+.94*(1-t),.72)),.75)*(side<0?1:.74)*(.94+k*.1);
+      if(rnd(Math.floor(n/5)*2.1+v*5+side*3)>.93)len*=.8;
+      const lean=a+side*(.62+.5*(1-t)),ex=q.x+Math.cos(lean)*len,ey=q.y+Math.sin(lean)*len,mx=q.x+Math.cos(lean+side*.35)*len*.55,my=q.y+Math.sin(lean+side*.35)*len*.55;
+      x.globalAlpha=pass?.5:.34;x.strokeStyle=pass?tint:edge;x.lineWidth=pass?2.6:4.2;
+      x.beginPath();x.moveTo(q.x,q.y);x.quadraticCurveTo(mx,my,ex,ey);x.stroke()
+    }
+    // 根もとの綿毛
+    for(let n=0;n<46;n++){
+      const t=.09+rnd(n*1.3+v)*.13,q=P(t),s=n%2?1:-1,l=16+rnd(n*2.7+v)*30,a=A(t)+s*(1+rnd(n*3.1)*.9);
+      x.globalAlpha=.42;x.strokeStyle=n%3?tint:edge;x.lineWidth=1.3;
+      x.beginPath();x.moveTo(q.x,q.y);x.quadraticCurveTo(q.x+Math.cos(a)*l*.6,q.y+Math.sin(a)*l*.6,q.x+Math.cos(a-s*.7)*l,q.y+Math.sin(a-s*.7)*l);x.stroke()
+    }
+    // 軸
+    for(const [w,col,al] of [[4.4,edge,.75],[2.2,'#fffdf7',.95]]){
+      x.globalAlpha=al;x.strokeStyle=col;
+      for(let n=0;n<40;n++){const a=P(n/41),b=P((n+1.1)/41);x.lineWidth=w*(1-n/46);x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}
+    }
+    return featherC[v]=c
+  }
+
+  // はじめの絵を描く（原点に。size は基準の半径）
+  function drawFxDefault(cx,fx,part,p,size){
+    const put=(im,span)=>{const f=span/Math.max(im.width,im.height);cx.drawImage(im,-im.width*f/2,-im.height*f/2,im.width*f,im.height*f)};
+    if(part==='small'){
+      const im=fx==='winter'&&autumnPics.snow[snowIdx(p,'mote')];
+      if(im)put(im,size*3.4);else drawElegantMotif(cx,'mote',size,p.variant===1?1:0);
+      return
+    }
+    if(fx==='feather'){put(featherSprite(p.i%4),size*4.8);return}
+    const kind=fx==='spring'?(p.variant===2&&p.i%9===2?'blossom':'petal'):fx==='summer'?'bubble':fx==='winter'?'snow':part==='roll'?'acorn':'leaf';
+    const im=fx==='winter'?autumnPics.snow[snowIdx(p,kind)]:fx==='autumn'?autumnPics[kind==='leaf'?'leaf':'nut'][autumnIdx(p,kind)]:null;
+    if(im)put(im,size*(kind==='snow'?2.6:kind==='leaf'?2.7:2.3));else drawElegantMotif(cx,kind,size,p.variant===1?1:0)
+  }
+
+  // ---- 設定の欄
+  function fxPartCounts(){
+    const fx=state.effect,ps=fxParts(fx),n={};if(!ps)return n;
+    for(const k in ps)n[k]=0;
+    for(let i=0;i<state.count;i++){const k=fxPartOf(particles[i],ps);if(k)n[k]++}
+    return n
+  }
+  function fxPartNums(){
+    const n=fxPartCounts(),ps=fxParts(state.effect)||{};
+    for(const o of document.querySelectorAll('#fxParts [data-fxn]'))o.textContent=ps[o.dataset.fxn].w+'（約'+(n[o.dataset.fxn]||0)+'個）';
+    for(const o of document.querySelectorAll('#fxParts [data-fxs]'))o.textContent=ps[o.dataset.fxs].s+'%'
+  }
+  function renderFxParts(){
+    const box=E('fxParts'),fx=state.effect,defs=fxPartDefs()[fx];
+    document.body.toggleAttribute('data-fxs',!!defs);
+    if(!defs){box.replaceChildren();return}
+    const ps=fxParts(fx),el=(t,o={},...c)=>{const n=Object.assign(document.createElement(t),o);n.append(...c);return n};
+    box.replaceChildren(...Object.keys(defs).map(k=>{
+      const P=ps[k],name=FX_PART_NAME[k],f=el('fieldset',{className:'scene-set fx-part'},el('legend',{textContent:name}));
+      f.dataset.part=k;
+      const slide=(label,key,min,max,step,out)=>{
+        const o=el('output'),r=el('input',{type:'range',min,max,step,value:P[key]});o.dataset[out]=k;r.dataset.k=key;r.setAttribute('aria-label',name+'：'+label);
+        r.oninput=()=>{P[key]=Number(r.value);fxPartNums();save()};
+        return el('label',{className:'studio-field'},label+' ',o,r)
+      };
+      f.append(el('div',{className:'studio-inline'},slide('出る割合','w',0,100,1,'fxn'),slide('大きさ','s',20,300,5,'fxs')));
+      const row=el('div',{className:'fx-part-row'});
+      if(k!=='roll'){
+        const s=el('select',{},...Object.entries(FX_MOTION_NAME).filter(([m])=>m!=='roll').map(([m,l])=>new Option(l+(m===defs[k].mo?'（はじめの動き）':''),m)));
+        s.value=P.mo||defs[k].mo;s.setAttribute('aria-label',name+'：動き');
+        s.onchange=()=>{P.mo=s.value===defs[k].mo?'':s.value;save()};row.append(el('label',{},'動き ',s))
+      }
+      const chk=(key,label)=>{const c=el('input',{type:'checkbox',checked:P[key]});c.dataset.k=key;c.onchange=()=>{P[key]=c.checked;save()};return el('label',{},c,' '+label)};
+      const b=chk('b','立ち絵の後ろだけに降らせる');b.dataset.sysNot='';row.append(b);
+      f.append(row);
+      // 画像
+      const have=[0,1,2,3,4,5].filter(n=>images[fxsId(fx,k,n)]),pics=el('div',{className:'fx-part-pics'});
+      const thumb=(draw)=>{const c=el('canvas',{width:96,height:96});draw(c.getContext('2d'));return c};
+      if(!have.length||P.mix)pics.append(el('figure',{title:'はじめの絵'},thumb(x=>{x.translate(48,48);drawFxDefault(x,fx,k,{i:0,variant:0},k==='small'?15:fx==='feather'?19:27)}),el('figcaption',{textContent:'はじめの絵'})));
+      for(const n of have){
+        const id=fxsId(fx,k,n),im=images[id],del=el('button',{type:'button',className:'fx-remove',textContent:'外す'});
+        del.setAttribute('aria-label',name+'：「'+(state.assetNames[id]||'画像')+'」を外す');del.onclick=()=>removeAsset(id);
+        pics.append(el('figure',{title:state.assetNames[id]||''},thumb(x=>{const q=88/Math.max(im.width,im.height),w=im.width*q,h=im.height*q;x.drawImage(im,48-w/2,48-h/2,w,h)}),del))
+      }
+      const file=el('input',{type:'file',accept:'image/png,image/webp,image/jpeg',multiple:true,hidden:true}),add=el('button',{type:'button',textContent:have.length?'＋ 画像を足す':'＋ 好きな画像に入れ替える',disabled:have.length>=6});
+      file.setAttribute('aria-label',name+'の画像');
+      add.onclick=()=>file.click();
+      file.onchange=()=>fxPartAdd(fx,k,[...file.files]);
+      f.append(pics,el('div',{className:'studio-row'},add,file,...(have.length?[(()=>{const m=chk('mix','はじめの絵も混ぜる');m.querySelector('input').addEventListener('change',renderFxParts);return m})()]:[])));
+      return f
+    }));
+    fxPartNums()
+  }
+  async function fxPartAdd(fx,k,files){
+    let n=0;
+    try{
+      if(!ready)throw Error('保存領域の準備中です。少し待ってください');
+      for(const f of files){
+        const slot=[0,1,2,3,4,5].find(i=>!images[fxsId(fx,k,i)]);
+        if(slot===undefined)throw Error('画像は6枚までです（'+n+'枚を登録しました）');
+        await installAsset(fxsId(fx,k,slot),f,f.name);n++
+      }
+      if(n)toast(FX_PART_NAME[k]+'の画像を登録しました（'+n+'枚）')
+    }catch(e){toast(e.message||String(e),5000)}
+    renderFxParts()
+  }
+  E('studioCount').addEventListener('input',fxPartNums);
 
 let W=1280,
     H=720;
@@ -13075,12 +13320,11 @@ let W=1280,
   let fxDrawn={back:0,front:0};
 
   function behaviourOf(p,fx){
-    if(fx==='spring')return 'flutter';
-    if(fx==='summer')return 'rise';
-    if(fx==='winter')return 'snow';
-    if(fx==='autumn')return p.i%5===0?'roll':'leaf';
     if(isP(fx))return fxSet().imageMotion;
-    return 'flutter'
+    const ps=fxParts(fx);
+    if(!ps)return 'flutter';
+    const k=p.part=fxPartOf(p,ps);
+    return k?ps[k].mo||fxPartDefs()[fx][k].mo:''
   }
 
   // ゆっくり変わる、くり返しの見えない揺らぎ（-1〜1）。q は時間や落ちた距離、k は種
@@ -13130,7 +13374,8 @@ let W=1280,
     p.a=R()*Math.PI*2;
     p.len=.72+R()*.66;
     p.amp=.55+R()*.75;
-    p.r=p.r0=R()*Math.PI*2;
+    // 羽は、ほぼ横になって漂う（根もとが左のものと右のものが半々）
+    p.r=p.r0=p.beh==='feather'?(R()-.5)*1+(R()<.5?Math.PI:0):R()*Math.PI*2;
     p.spin=(R()<.5?-1:1)*(.3+R()*.9);
     p.tumble=R()<.22;
     const rise=p.beh==='rise',
@@ -13159,8 +13404,9 @@ let W=1280,
         beh=behaviourOf(p,fx);
       if(p.beh!==beh){
         p.beh=beh;
-        respawn(p,true)
+        if(beh)respawn(p,true)
       }
+      if(!beh)continue;
 
       const near=.42+p.depth*.58,
         v=S.speed*2*near*p.vel*u,
@@ -13179,14 +13425,25 @@ let W=1280,
         p.r=p.r0+c*.5*sw
       }
   else if(beh==='leaf'){
-        // 葉：大きく弧を描いて振れる。振れの端でふわっと止まりかけ、真ん中で滑り落ちる
+        // 葉：大きく弧を描いて振れる。滑り落ちて勢いがつき、振れの終わりでふわっと浮く
         const L=300*u*near*p.len,base=v*.58,tb=p.tumble?1:0;
         p.a+=dt*base/L*TAU*(1+.4*wob(p.dist/(L*1.2),p.seed));
         const c=Math.cos(p.a),sw=p.amp*(.8+.4*wob(p.dist/(L*1.9),p.seed+40))*(tb?.35:1);
         vx=base*(c*1.6*sw+air*1.1);
-        vy=base*(tb?1.2:1+.46*Math.min(1.1,sw)*Math.cos(2*p.a));
+        vy=base*(tb?1.2:1-.55*Math.min(1.1,sw)*Math.sin(2*p.a)+.12*Math.cos(2*p.a));
         p.r0+=dt*base/L*p.spin*(tb?6:.7);
         p.r=p.r0+Math.sin(p.a)*.62*sw
+      }
+  else if(beh==='feather'){
+        // 羽：とても軽い。すべり降りてはふわりと浮く、大きくゆったりした弧を描く。ときどき、輪を描きながら降りるものが混じる
+        const L=430*u*near*p.len,base=v*.5,tb=p.tumble?1:0;
+        p.a+=dt*base/L*TAU*(tb?1.5:1)*(1+.4*wob(p.dist/(L*1.1),p.seed));
+        const c=Math.cos(p.a),sw=p.amp*(.85+.4*wob(p.dist/(L*1.7),p.seed+40));
+        vx=base*(c*(tb?1.5:2.3)*sw+air*1.5+.3*wob(t*.25,p.seed+80));
+        vy=base*(1-(tb?.15:.72*Math.min(1.15,sw))*Math.sin(2*p.a)+.1*Math.cos(2*p.a)-.35*Math.max(0,wob(t*.21-p.x/W,p.seed+20)));
+        p.r0+=dt*base/L*p.spin*(tb?4.5:.35);
+        // 進むほうへ傾く。振れの端で先が持ち上がる
+        p.r=p.r0+Math.sin(p.a)*.55*sw+c*.18
       }
   else if(beh==='snow'){
         // 雪：ほぼまっすぐ、風に流されて斜めに。揺れは小さく、不規則
@@ -13239,21 +13496,26 @@ let W=1280,
       faceR=Math.max(.6,Math.min(1.6,geo.h/612)),
       pics=isP(fx)?particleImages():null,
       cut=fxBackCut(),
-      moteBack=fxLay().mote,
+      parts=pics?null:fxParts(fx),
+      own={},
       // 前を降るものは、顔とマスコットをよける（sys.html は全部が1枚の映像として立ち絵に重なるので、後ろのものもよける）
       zones=layer==='front'||OTONOHA_SYS?fxZonesCalm(layer==='front'?dt:0):[];
+    if(parts)for(const k in parts)own[k]=fxPartPics(fx,k);
     fxDrawn[layer]=0;
 
     for(let i=0;i<N;i++){
       const p=particles[i];
       if(!p.beh)continue;
-      const pic=pics&&pics.length?pics[p.i%pics.length]:null,
-        mote=(fx==='winter'&&i%3!==0)||(fx==='summer'&&i%4===0);
-      if((p.depth<cut||pic?.b||(mote&&moteBack)?'back':'front')!==layer)continue;
+      const P=parts&&parts[p.part];
+      if(parts&&!P)continue;
+      // pic：プリセットの画像、または四季・羽の部品に登録した画像（null なら、はじめの絵）
+      const mine=P?fxPartPic(p,P,own[p.part]):null,
+        pic=pics?(pics.length?pics[p.i%pics.length]:null):mine&&{im:mine,s:1,b:false};
+      if((p.depth<cut||pic?.b||P?.b?'back':'front')!==layer)continue;
       const beh=p.beh;
       fxDrawn[layer]++;
 
-      let size=p.size*(.5+p.depth*.9)*S.fxSize/100*(H>W?1.1:1)*(pic?pic.s:1),
+      let size=p.size*(.5+p.depth*.9)*S.fxSize/100*(H>W?1.1:1)*(pic?pic.s:1)*(P?P.s/100*(p.part==='small'?.54:p.part==='roll'?.95:1):1),
         x=p.x+p.ox,
         y=p.y,
         rot=p.r;
@@ -13271,43 +13533,21 @@ let W=1280,
       const op=S.fxOpacity/100,
         alpha=op>=1?1:isP(fx)?op*(.55+p.depth*.45):op*(.35+p.depth*.65)*(layer==='front'?1-faceMask*.65:1);
 
-      let kind=fx==='spring'?(p.variant===2&&i%9===2?'blossom':'petal'):fx==='summer'?'bubble':fx==='autumn'?(beh==='roll'?'acorn':'leaf'):fx==='winter'?'snow':'image';
-
-      if(fx==='winter'&&i%3!==0){
-        kind='mote';
-        size*=.53
-      }
-      if(fx==='summer'&&i%4===0){
-        kind='mote';
-        size*=.55
-      }
-      if(kind==='acorn')size*=.95;
       let clear=1;
-      if(layer==='front'||OTONOHA_SYS){clear=fxAvoid(p,zones,y,size*(kind==='image'?1.5:1.1),dt);x=p.x+p.ox;if(clear<=0)continue}
+      if(layer==='front'||OTONOHA_SYS){clear=fxAvoid(p,zones,y,size*(pic?1.5:fx==='feather'&&p.part==='big'?1.8:1.1),dt);x=p.x+p.ox;if(clear<=0)continue}
 
       g.save();
       g.translate(x,y);
       g.rotate(rot);
       g.globalAlpha=alpha*clear;
 
-      if(kind==='image'){
-        if(pic){
-          const im=pic.im,
-            fit=size*3.4/Math.max(im.width,im.height);
-          g.drawImage(im,-im.width*fit/2,-im.height*fit/2,im.width*fit,im.height*fit)
-        }
-      }
-  else if(fx==='winter'&&autumnPics.snow[snowIdx(p,kind)]){
-        const im=autumnPics.snow[snowIdx(p,kind)],
-          fit=size*(kind==='mote'?3.4:2.6)/Math.max(im.width,im.height);
+      if(pic){
+        const im=pic.im,
+          fit=size*(p.part==='roll'&&P?2.4:3.4)/Math.max(im.width,im.height);
+        // 縦長の画像を羽の動きで使うときは、寝かせる
+        if(beh==='feather'&&im.height>im.width*1.2)g.rotate(Math.PI/2);
         g.drawImage(im,-im.width*fit/2,-im.height*fit/2,im.width*fit,im.height*fit)
-      }
-  else if(fx==='autumn'&&(kind==='leaf'||kind==='acorn')&&autumnPics[kind==='leaf'?'leaf':'nut'][autumnIdx(p,kind)]){
-        const im=autumnPics[kind==='leaf'?'leaf':'nut'][autumnIdx(p,kind)],
-          fit=size*(kind==='leaf'?2.7:2.3)/Math.max(im.width,im.height);
-        g.drawImage(im,-im.width*fit/2,-im.height*fit/2,im.width*fit,im.height*fit)
-      }
-  else drawElegantMotif(g,kind,size,p.variant===1?1:0);
+      }else if(P)drawFxDefault(g,fx,p.part,p,size);
 
       g.restore();
     }
@@ -13475,6 +13715,7 @@ function applyAspect(){
   const PROMPT_GUIDE={
     flutter:'薄く平たい形。真上からやや斜め上に見た向き。回転したり裏返ったりしても不自然に見えない、左右対称に近い輪郭。',
     leaf:'葉や花びらのように平たい形。柄や茎を下側に短く残す。左右に揺れながら落ちても自然な向き。',
+    feather:'羽や綿毛のように、細長くて軽い形。真横に寝かせた向きで、根もとを左、先を右にする。軸をゆるく弓なりに反らせる。',
     rise:'丸みのある形。真正面から見た向き。回転しても見た目がほぼ変わらない形。',
     snow:'小さく軽そうな形。中心から放射状、または中心対称に近い輪郭。',
     roll:'真横から見た向き。重心が画像のちょうど中心に来るよう配置し、転がって回転しても不自然に見えない丸みのある輪郭。'
@@ -15219,7 +15460,7 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
   E('vidQuality').onchange=e=>{state.vidQuality=Number(e.target.value)||8;save()};
   {const v=E('vidEngine');if(v){v.value=state.vidEngine||'auto';v.onchange=e=>{state.vidEngine=['auto','xmp4','webcodecs','mediarecorder'].includes(e.target.value)?e.target.value:'auto';save()};if(!vcSupported()){const o=v.querySelector('option[value="webcodecs"]');if(o){o.disabled=true;o.textContent+='（このブラウザでは使えません）'}}}}
 
-function studioAssetId(id){return ['png0','png1','png2','png3',...PARTICLE_IDS,'background'].includes(id)||/^ch-[a-z0-9]{1,24}-(?:[0-3]|bg|[xy][a-z0-9]{1,8})$/.test(id)||/^fxp-[a-z0-9]{1,24}-[0-5]$/.test(id)||/^scene-(?:standby|away|end)$/.test(id)||/^msc-[a-z0-9]{1,12}$/.test(id)||/^bgi-[a-z0-9]{1,16}$/.test(id)}
+function studioAssetId(id){return ['png0','png1','png2','png3',...PARTICLE_IDS,'background'].includes(id)||/^ch-[a-z0-9]{1,24}-(?:[0-3]|bg|[xy][a-z0-9]{1,8})$/.test(id)||/^fxp-[a-z0-9]{1,24}-[0-5]$/.test(id)||/^fxs-(?:spring|summer|autumn|winter|feather)-(?:big|small|roll)-[0-5]$/.test(id)||/^scene-(?:standby|away|end)$/.test(id)||/^msc-[a-z0-9]{1,12}$/.test(id)||/^bgi-[a-z0-9]{1,16}$/.test(id)}
   async function studioValidate(decoded){
     for(const[id,b]of Object.entries(decoded)){
       if(/^app-[a-z0-9]{1,16}$/.test(id)){
@@ -15335,7 +15576,7 @@ const FXK=['count','speed','fxSize','fxOpacity','imageMotion'],
   }
 
   function renderEffectOptions(){
-    const seasons=[['none','なし'],['spring','春 / 薄絹の桜'],['summer','夏 / 虹彩の泡'],['autumn','秋 / 琥珀の紅葉'],['winter','冬 / 銀雪の結晶']],
+    const seasons=[['none','なし'],['spring','春 / 薄絹の桜'],['summer','夏 / 虹彩の泡'],['autumn','秋 / 琥珀の紅葉'],['winter','冬 / 銀雪の結晶'],['feather','羽 / 舞い落ちる羽']],
       pres=(state.fxPresets||[]).map(p=>['p:'+p.id,'画像 / '+p.name]);
     const fill=(sel,extra,val)=>{
       if(!sel)return;
@@ -15532,9 +15773,10 @@ const FXK=['count','speed','fxSize','fxOpacity','imageMotion'],
 
   if(!state.fxSeason||typeof state.fxSeason!=='object'){
     state.fxSeason={};
-    for(const e of ['spring','summer','autumn','winter']){
+    for(const e of ['spring','summer','autumn','winter','feather']){
       const o={};
       for(const k of FXK)o[k]=state[k];
+      if(e==='feather')Object.assign(o,{count:32,speed:40,fxSize:135,fxOpacity:96});
       state.fxSeason[e]=o
     }
   }
@@ -16322,7 +16564,7 @@ applyPerf();
       if(!(await getAsset(k)))await putAsset(k,stateRawBackup);
       if(stateRawFmt>STATE_FMT)toast('新しい版で保存された映像設定を読み込みました。元の設定はブラウザ内に控えています',8000)
     }catch(_){}
-    for(const id of new Set([...PARTICLE_IDS,'background',...presetImageIds(),'scene-standby','scene-away','scene-end',...DECO_IMG_IDS,...(state.mascots||[]).map(m=>'msc-'+m.id)]))try{
+    for(const id of new Set([...PARTICLE_IDS,'background',...presetImageIds(),...seasonImageIds(),'scene-standby','scene-away','scene-end',...DECO_IMG_IDS,...(state.mascots||[]).map(m=>'msc-'+m.id)]))try{
       const b=await getAsset(ASSET+id);
       if(b)await installAsset(id,b,state.assetNames[id],false)
     }catch(err){
