@@ -1,7 +1,7 @@
 /* 画像の登録と表示：立ち絵の4枚・降らせる画像・場面の画像・以前の背景画像 */
 
   function assetName(id){
-    return ['png0','png1','png2','png3'].includes(id)?slotNames[+id.slice(-1)]:id.startsWith('particle')?'降らせる画像'+(id==='particle'?1:+id.slice(8)+1):id.startsWith('fxp-')?'降らせる画像'+(+id.slice(-1)+1):id.startsWith('scene-')?'画面の画像':id.startsWith('msc-')?'マスコットの画像':'背景画像'
+    return ['png0','png1','png2','png3'].includes(id)?slotNames[+id.slice(-1)]:id.startsWith('particle')?'降らせる画像'+(id==='particle'?1:+id.slice(8)+1):id.startsWith('fxs-')?FX_PART_NAME[id.split('-')[2]]+'の画像':id.startsWith('fxp-')?'降らせる画像'+(+id.slice(-1)+1):id.startsWith('scene-')?'画面の画像':id.startsWith('msc-')?'マスコットの画像':'背景画像'
   }
 
   E('studioSlots').innerHTML=slotNames.map((n,i)=>`<label class="png-slot">${i+1}. ${n}<img id="pngPreview${i}" alt="${n}" hidden><span id="pngName${i}" class="png-name">未登録</span><input type="file" id="pngFile${i}" accept="image/png" aria-label="${n}のPNG"></label>`).join('');
@@ -91,6 +91,7 @@
   E('backgroundRemove').onclick=()=>removeAsset('background');
 
   function renderAssetSlots(){
+    renderFxParts();
     const fp=presetOf(state.effect);
     PARTICLE_IDS.forEach((_,i)=>{
       const id=fp?pimg(fp.id,i):'',

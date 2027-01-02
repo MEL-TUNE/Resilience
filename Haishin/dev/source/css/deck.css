@@ -254,3 +254,16 @@ body:not([data-app="live"]) #telopSec{display:none!important}
 .fx-img-opts select{min-width:0;max-width:100%;font-size:12px;padding:3px}
 .fx-img-opts .fx-img-b{justify-content:flex-start}
 .fx-img-opts input[type="checkbox"]{width:auto}
+
+body:not([data-fxs]) #fxParts{display:none}
+.fx-parts{display:grid;gap:10px;margin:8px 0}
+.fx-part-row{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px}
+.fx-part label{min-width:0}
+.fx-part select{max-width:100%}
+.fx-part input[type="checkbox"]{width:auto}
+.fx-part-pics{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.fx-part-pics figure{margin:0;width:72px;text-align:center;font-size:11px}
+.fx-part-pics canvas{width:72px;height:72px;display:block;border:1px solid var(--a-p-30,rgba(0,0,0,.2));border-radius:8px;background:#9fb3ab}
+.fx-face{margin-top:8px;padding-top:8px;border-top:1px solid var(--a-p-20,rgba(0,0,0,.15))}
+#fxFacePick[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#settingsPreview.face-pick{cursor:crosshair;touch-action:none}

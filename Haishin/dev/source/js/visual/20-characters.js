@@ -13,6 +13,7 @@
     };
     // 0.10.15：漫符の大きさ・量・位置（このキャラクター、漫符ごと）
     if(c.mp&&typeof c.mp==='object'){o.mp={};for(const k of ['sweat','spark','heart']){const m=c.mp[k];if(!m||typeof m!=='object')continue;const R=(x,a,b,df)=>Number.isFinite(Number(x))?Math.max(a,Math.min(b,Math.round(Number(x)))):df;o.mp[k]={s:R(m.s,30,300,100),a:['few','mid','many'].includes(m.a)?m.a:'mid',x:R(m.x,-300,300,0),y:R(m.y,-600,300,0)}}}
+    {const f=faceClean(c.face),h=handClean(c.hand);if(f)o.face=f;if(h)o.hand=h}
     for(const k of CHAR_KEYS){
       if(k==='blink'||k==='bounce'){
         o[k]=typeof c[k]==='boolean'?c[k]:defaults[k];
@@ -71,7 +72,7 @@
       ef=x.effect==='image'?'p:img':x.effect;
     return {
       bgm:typeof x.bgm==='string'&&x.bgm?x.bgm.slice(0,100):d.bgm,
-      effect:(ef==='keep'||['none','spring','summer','autumn','winter'].includes(ef)||/^p:[a-z0-9]{1,24}$/.test(ef||''))?ef:d.effect,
+      effect:(ef==='keep'||['none','spring','summer','autumn','winter','feather'].includes(ef)||/^p:[a-z0-9]{1,24}$/.test(ef||''))?ef:d.effect,
       avatar:typeof x.avatar==='boolean'?x.avatar:d.avatar,
       text:typeof x.text==='string'?x.text.slice(0,200):d.text,
       imgMotion:['float','sway','still'].includes(x.imgMotion)?x.imgMotion:'float',

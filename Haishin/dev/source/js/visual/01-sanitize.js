@@ -10,7 +10,7 @@
     }
     for(const k of ['blink','bounce','show'])if(typeof v[k]==='boolean')out[k]=v[k];
     for(const k of ['title','cue','prompt','script'])if(typeof v[k]==='string')out[k]=v[k].slice(0,150000);
-    if(['none','spring','summer','autumn','winter'].includes(v.effect)||/^p:[a-z0-9]{1,24}$/.test(v.effect))out.effect=v.effect;
+    if(['none','spring','summer','autumn','winter','feather'].includes(v.effect)||/^p:[a-z0-9]{1,24}$/.test(v.effect))out.effect=v.effect;
     if(['cafe','transparent','green','blue','black','image'].includes(v.bg))out.bg=v.bg;
     if(Array.isArray(v.songs))out.songs=v.songs.slice(0,300).filter(x=>x&&typeof x.title==='string').map(x=>({title:x.title.slice(0,200),artist:String(x.artist||'').slice(0,200)}));
     // セトリを、シートを通してほかの端末とそろえるための控え（19t-set-sync.js）。セトリと必ず同じ保存の中に置く
@@ -39,7 +39,7 @@
       const n=Number(v[k]);
       if(Number.isFinite(n))out[k]=Math.max(CHAR_RANGES[k][0],Math.min(CHAR_RANGES[k][1],n))
     }
-    if(['flutter','leaf','rise','snow','roll'].includes(v.imageMotion))out.imageMotion=v.imageMotion;
+    if(['flutter','leaf','rise','snow','roll','feather'].includes(v.imageMotion))out.imageMotion=v.imageMotion;
     if(['yt','iriam','l17'].includes(v.okeDest))out.okeDest=v.okeDest;
     if(Array.isArray(v.karaChannels))out.karaChannels=v.karaChannels.slice(0,60).filter(x=>x&&typeof x==='object').map(x=>({name:String(x.name||'').slice(0,80),url:String(x.url||'').slice(0,300),memo:String(x.memo||'').slice(0,300)}));
     if(['popup','tab','newtab'].includes(v.karaOpen))out.karaOpen=v.karaOpen;
@@ -142,20 +142,22 @@
       const fs={},
         src=v.fxSeason&&typeof v.fxSeason==='object'?v.fxSeason:{},
         R={count:[5,100],speed:[10,150],fxSize:[35,200],fxOpacity:[10,100]};
-      for(const e of ['spring','summer','autumn','winter']){
-        const x=src[e]&&typeof src[e]==='object'?src[e]:{},
+      for(const e of ['spring','summer','autumn','winter','feather']){
+        // 羽は細くて淡いので、はじめは大きめ・濃いめ
+        const x=src[e]&&typeof src[e]==='object'?src[e]:e==='feather'?{count:32,speed:40,fxSize:135,fxOpacity:96}:{},
           o={};
         for(const k in R){
           const n=Number(x[k]);
           o[k]=Number.isFinite(n)?Math.max(R[k][0],Math.min(R[k][1],n)):out[k]
         }
-        o.imageMotion=['flutter','leaf','rise','snow','roll'].includes(x.imageMotion)?x.imageMotion:out.imageMotion;
+        o.imageMotion=['flutter','leaf','rise','snow','roll','feather'].includes(x.imageMotion)?x.imageMotion:out.imageMotion;
         o.pos=fxPosClean(x.pos);
+        o.parts=fxPartsClean(e,x.parts,v.fxLay?.mote!==false);
         fs[e]=o
       }
       out.fxSeason=fs;
 
-      const MV=['flutter','leaf','rise','snow','roll'],mk=(x,id,name)=>{const o={id,name:String(name||'画像のプリセット').slice(0,30)};for(const k in R){const n=Number(x[k]);o[k]=Number.isFinite(n)?Math.max(R[k][0],Math.min(R[k][1],n)):out[k]}o.imageMotion=MV.includes(x.imageMotion)?x.imageMotion:'flutter';o.pos=fxPosClean(x.pos);o.img=fxImgClean(x.img);return o};
+      const MV=['flutter','leaf','rise','snow','roll','feather'],mk=(x,id,name)=>{const o={id,name:String(name||'画像のプリセット').slice(0,30)};for(const k in R){const n=Number(x[k]);o[k]=Number.isFinite(n)?Math.max(R[k][0],Math.min(R[k][1],n)):out[k]}o.imageMotion=MV.includes(x.imageMotion)?x.imageMotion:'flutter';o.pos=fxPosClean(x.pos);o.img=fxImgClean(x.img);return o};
       out.fxPresets=[];
       if(Array.isArray(v.fxPresets)){const seenP=new Set();for(const x of v.fxPresets.slice(0,30)){if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^[a-z0-9]{1,24}$/.test(x.id)||seenP.has(x.id))continue;seenP.add(x.id);out.fxPresets.push(mk(x,x.id,x.name))}}
       else out.fxPresets.push(mk({imageMotion:out.imageMotion},'img','好きな画像'))
@@ -239,6 +241,7 @@
     if(Array.isArray(v.models))for(const m of v.models.slice(0,40)){
       if(!m||typeof m!=='object'||!id(m.id)||o.models.some(x=>x.id===m.id))continue;
       const x={id:m.id,name:S(m.name,40)||'VRM',size:Math.max(0,Math.floor(Number(m.size)||0)),at:S(m.at,10)};
+      {const f=faceClean(m.face);if(f)x.face=f}
       if(m.meta&&typeof m.meta==='object')x.meta={t:S(m.meta.t,80),a:S(m.meta.a,80),v:m.meta.v==='0'?'0':'1',p:Array.isArray(m.meta.p)?m.meta.p.slice(0,12).map(y=>S(y,80)):[]};
       o.models.push(x)
     }
@@ -283,4 +286,40 @@
     return (Array.isArray(v)?v:[]).filter(c=>c&&typeof c==='object'&&typeof c.id==='string'&&/^[a-z0-9]{1,16}$/.test(c.id)&&!ids.has(c.id)&&ids.add(c.id)).slice(0,30).map(c=>({
       id:c.id,name:S(c.name,40)||'カットイン',file:S(c.file,120),bytes:n(c.bytes,0,1e10,0),size:n(c.size,10,200,100),x:n(c.x,0,100,50),y:n(c.y,0,100,50),vol:n(c.vol,0,100,100),
       fit:c.fit==='cover'?'cover':'contain',layer:['back','front','top'].includes(c.layer)?c.layer:'top',loop:c.loop===true,se:S(c.se,60)}))
+  }
+
+  // 0.13.21：四季・羽の部品。w：出る割合、mo：動き
+  function fxPartDefs(){
+    return {
+      spring:{big:{w:100,mo:'flutter'},small:{w:0,mo:'snow'}},
+      summer:{big:{w:75,mo:'rise'},small:{w:25,mo:'rise'}},
+      autumn:{big:{w:80,mo:'leaf'},small:{w:0,mo:'snow'},roll:{w:20,mo:'roll'}},
+      winter:{big:{w:33,mo:'snow'},small:{w:67,mo:'snow'}},
+      feather:{big:{w:70,mo:'feather'},small:{w:30,mo:'snow'}}
+    }
+  }
+  function fxPartsClean(e,v,mote=true){
+    v=v&&typeof v==='object'?v:{};
+    const o={},n=(x,lo,hi,d)=>typeof x==='number'&&Number.isFinite(x)?Math.max(lo,Math.min(hi,x)):d;
+    for(const [k,d] of Object.entries(fxPartDefs()[e])){
+      const x=v[k]&&typeof v[k]==='object'?v[k]:{};
+      o[k]={w:n(x.w,0,100,d.w),s:n(x.s,20,300,100),mo:k!=='roll'&&x.mo!==d.mo&&['flutter','leaf','rise','snow','feather'].includes(x.mo)?x.mo:'',b:typeof x.b==='boolean'?x.b:k==='small'&&mote,mix:x.mix===true}
+    }
+    return o
+  }
+  // 0.13.21：顔の場所（立ち絵ごと）。size：大きさ％、dx・dy：頭のてっぺんの真ん中から見た、立ち絵の高さに対する％
+  function faceClean(v){
+    if(!v||typeof v!=='object')return null;
+    const n=(k,lo,hi,d)=>typeof v[k]==='number'&&Number.isFinite(v[k])?Math.max(lo,Math.min(hi,v[k])):d;
+    return {size:n('size',20,400,100),dx:n('dx',-60,60,0),dy:n('dy',-40,100,0)}
+  }
+  // sys.html で手で置いた顔の場所（立ち絵ごと・映像の向きごと）
+  function handClean(v){
+    const o={};
+    if(v&&typeof v==='object')for(const a of ['landscape','portrait','x34']){
+      const q=v[a];if(!q||typeof q!=='object')continue;
+      const n=(k,lo,hi,d)=>typeof q[k]==='number'&&Number.isFinite(q[k])?Math.max(lo,Math.min(hi,q[k])):d;
+      o[a]={mx:n('mx',0,100,50),my:n('my',0,100,35),ms:n('ms',20,400,100)}
+    }
+    return Object.keys(o).length?o:null
   }
