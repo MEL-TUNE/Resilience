@@ -855,3 +855,13 @@
 - 部品：29g-fx-parts.js。state.fxSeason[季節].parts（big・small・roll）。定義は 01-sanitize.js の fxPartDefs。画像は 'fxs-季節-部品-0〜5'。割り当ては fxPartOf（√2 のずらしで、少ない個数でも割合どおり）。
 - 羽：effect 'feather'、動き 'feather'（プリセットの imageMotion にも）。絵は featherSprite が canvas に描いて控える（4種類）。弧は vy=1-k·sin(2a)（すべり降りて勢いがつき、終わりで浮く）。葉も同じ形に直した。
 - ラジオの「静止画の動画」の季節の演出（08-video-export.js）は別の作りで、羽も画像の入れ替えもない。
+
+## 2027-01-02 追記（STUDIO 0.13.22：フォント48種）
+
+- 作者の依頼：可愛いデザインのフォントを、オトノハ自体にできる限り追加。
+- js/visual/00f-fonts.js：SCENE_FONTS（50-scenes.js から移した）・FONT_GROUPS・fontOptions（選ぶ欄を組ごとに作る）・fontPicker（見本）。鍵は英小文字16字まで（sanitize の決まり）。
+- mate：漢字を持たない書体（おとまのぺは一部だけ持つ）で、漢字を補う書体の鍵。sceneFontCss が両方の様式を読み、font の並びに両方を入れる。
+- font-samples.png：見本。520×960、2列、1ます 260×40、並びは SCENE_FONTS の順（system は除く）。書体を足す・並べ替えるときは、この絵も作り直す。build.py が index.html の隣に置く（autumn-art.json と同じ扱い）。
+- どの書体が漢字を持つかは、google/fonts のフォントの中身（第一・第二水準）で確かめた。Google Fonts が36種すべてに応じることも確かめた。
+- カットイン工房（Cutin/）は同じ一覧と見本の写しを自分の中に持つ。片方を変えたら、もう片方も合わせる。
+- 試験：t0162（Google Fonts のまねと、試験用の小さなフォント fonts/）。

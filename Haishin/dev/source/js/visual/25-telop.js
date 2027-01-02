@@ -143,7 +143,7 @@
     E('telopFDel').hidden=target==='typed';
     E('telopFText').value=it.text||'';
     E('telopFAnim').value=it.anim;E('telopFColor').value=it.color;E('telopFPos').value=it.pos;E('telopFSec').value=String(it.sec);E('telopFN').value=String(it.n);
-    E('telopFFont').replaceChildren(new Option('場面の文字と同じ',''),...Object.entries(SCENE_FONTS).map(([k,f])=>new Option(f.name,k)));E('telopFFont').value=it.font||'';
+    fontOptions(E('telopFFont'),new Option('場面の文字と同じ',''));if(!E('telopFFont').fp){E('telopFFont').fp=1;fontPicker(E('telopFFont'),E('telopFFont').closest('.telop-fields'))}E('telopFFont').value=it.font||'';
     const snd=(typeof cfg!=='undefined'&&cfg?cfg.sounds:[]).filter(s=>s.assetId);
     E('telopFSe').replaceChildren(new Option('鳴らさない',''),...snd.map(s=>new Option((s.type==='emoji'?'絵文字 ':s.type==='voice'?'ボイス ':'文字 ')+(s.label||'（名前なし）'),s.id)));
     E('telopFSe').value=snd.some(s=>s.id===it.se)?it.se:'';

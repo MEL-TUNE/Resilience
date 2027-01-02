@@ -102,7 +102,8 @@ def build():
     for name, target in TARGETS.items():
         build_one(name, target)
     # 秋・冬の演出の絵は、選んだときだけ読み込むので、index.html の隣に別のファイルとして置く
-    (ROOT / 'autumn-art.json').write_bytes((SOURCE / 'autumn-art.json').read_bytes())
+    for name in ('autumn-art.json', 'font-samples.png'):
+        (ROOT / name).write_bytes((SOURCE / name).read_bytes())
     # OBS のブラウザソースで開く、受け取りのページ（sys.html から透過で送った映像を映す）。組み立てずにそのまま置く
     (ROOT / 'sysview.html').write_bytes((SOURCE / 'sysview.html').read_bytes())
 

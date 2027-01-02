@@ -721,6 +721,14 @@ body{padding-top:var(--mini-h,0px)}
 .rec-note{font-size:11px;color:var(--muted);margin:6px 0 0}
 .scene-font-row{display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px;margin-top:12px}
 .scene-font-row .studio-field{margin:0}
+.font-picker{margin-top:8px}
+.font-picker summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.font-picker>div{max-height:420px;overflow-y:auto;padding:2px}
+.font-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:4px 0 12px}
+.font-grid button{display:block;min-width:0;min-height:52px;padding:6px 8px;text-align:left;font-size:11px;line-height:1.3}
+.font-grid i{display:block;height:24px;max-width:156px;background:currentColor;--s:.6;-webkit-mask:url(font-samples.png) calc(var(--x)*var(--s)) calc(var(--y)*var(--s))/312px auto no-repeat;mask:url(font-samples.png) calc(var(--x)*var(--s)) calc(var(--y)*var(--s))/312px auto no-repeat}
+.font-grid span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.font-grid button[aria-pressed=true]{outline:3px solid currentColor;outline-offset:-3px}
 body{--scene-c:#d64545}
 body[data-cur-scene="standby"]{--scene-c:#a96c0c}
 body[data-cur-scene="away"]{--scene-c:#2f78c4}
@@ -1585,7 +1593,7 @@ lookPaint(look);
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.21 / 顔よけを立ち絵ごとに・四季の画像の入れ替え・羽</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
+<header class="top"><div class="room-plate" aria-hidden="true"></div><div class="shop-eyebrow" id="appEyebrow">LIVE＆RADIO</div><h1 id="appTitle">配信処オトノハ</h1><p><span id="appSub"></span> <span class="ver">STUDIO 0.13.22 / 文字のフォントを48種に・見本から選ぶ</span></p><nav class="pagenav"><button class="pill" type="button" data-goto="main" data-app="live" data-kind="stream" id="navStream" data-not="rec">配信（OBS）</button><button class="pill" type="button" data-goto="main" data-app="live" data-kind="video" id="navLive" data-not="obs">動画（PNGTuber）</button><button class="pill" type="button" data-goto="main" data-app="radio" id="navRadio" data-not="obs 3d">音声（ラジオ）</button><button class="pill" type="button" data-goto="settings" id="navSettings">設定</button></nav></header>
 
 <section class="studio-extension" aria-label="PNGTuberスタジオ">
 <div class="deck-level" id="deckLevel" role="group" aria-label="本番と準備の切り替え"><button type="button" data-level="live" class="selected" aria-pressed="true"><b>▶ 本番</b><small>配信・収録中に押すもの</small></button><button type="button" data-level="prep" aria-pressed="false"><b>🛠 準備</b><small>登録・仕込み・歌枠ノート</small></button></div>
@@ -8310,6 +8318,88 @@ async function renderTakes(){}
   window.__otonohaSaveState=()=>saveSt;
   window.__otonohaSaveFlush=()=>saveTm?saveWrite():saveSt!=='failed';
 
+// 並び順は font-samples.png のます目（2列）の順と同じ。mate＝漢字を持たない書体で、漢字だけを補う書体
+  const SCENE_FONTS={
+    hachimaru:{name:'丸文字（Hachi Maru Pop）',fam:'Hachi Maru Pop',weight:400,q:'Hachi+Maru+Pop',fb:'round',g:'pop'},
+    mochiy:{name:'もちっとポップ（まるい太字）',fam:'Mochiy Pop One',weight:400,q:'Mochiy+Pop+One',fb:'round',g:'pop'},
+    mochiyp:{name:'もちっとポップ・つめ（字間がせまい）',fam:'Mochiy Pop P One',weight:400,q:'Mochiy+Pop+P+One',fb:'round',g:'pop'},
+    potta:{name:'ポッタ（ぽってり筆の丸）',fam:'Potta One',weight:400,q:'Potta+One',fb:'round',g:'pop'},
+    otomanopee:{name:'おとまのぺ（はずむ太字）',fam:'Otomanopee One',weight:400,q:'Otomanopee+One',fb:'round',g:'pop',mate:'mochiyp'},
+    rocknroll:{name:'ロックンロール（元気な丸み）',fam:'RocknRoll One',weight:400,q:'RocknRoll+One',fb:'round',g:'pop'},
+    rampart:{name:'ランパート（白抜きの立体）',fam:'Rampart One',weight:400,q:'Rampart+One',fb:'round',g:'pop'},
+    roundb:{name:'まるまるゴシック（太い丸）',fam:'M PLUS Rounded 1c',weight:800,q:'M+PLUS+Rounded+1c:wght@800',fb:'round',g:'pop'},
+    lineseed:{name:'ラインシード（すっきり太字）',fam:'LINE Seed JP',weight:800,q:'LINE+Seed+JP:wght@800',fb:'round',g:'pop'},
+    kiwi:{name:'やわらか丸（Kiwi Maru）',fam:'Kiwi Maru',weight:500,q:'Kiwi+Maru:wght@500',fb:'round',g:'soft'},
+    zenmaru:{name:'ゼン丸ゴシック（やさしい丸）',fam:'Zen Maru Gothic',weight:500,q:'Zen+Maru+Gothic:wght@500',fb:'round',g:'soft'},
+    zenmarub:{name:'ゼン丸ゴシック・極太',fam:'Zen Maru Gothic',weight:900,q:'Zen+Maru+Gothic:wght@900',fb:'round',g:'soft'},
+    kosugi:{name:'コスギ丸（素直な丸）',fam:'Kosugi Maru',weight:400,q:'Kosugi+Maru',fb:'round',g:'soft'},
+    huninn:{name:'粉圓（ころんとした細丸）',fam:'Huninn',weight:400,q:'Huninn',fb:'round',g:'soft'},
+    yomogi:{name:'よもぎ（ふんわり手書き）',fam:'Yomogi',weight:400,q:'Yomogi',fb:'round',g:'hand'},
+    kurenaido:{name:'くれないど（やわらかな手書き）',fam:'Zen Kurenaido',weight:400,q:'Zen+Kurenaido',fb:'round',g:'hand'},
+    klee:{name:'クレー（えんぴつの手書き）',fam:'Klee One',weight:600,q:'Klee+One:wght@600',fb:'round',g:'hand'},
+    yusei:{name:'ゆうせいマジック（ペンの手書き）',fam:'Yusei Magic',weight:400,q:'Yusei+Magic',fb:'round',g:'hand'},
+    iansui:{name:'芫荽（ほそい手書き）',fam:'Iansui',weight:400,q:'Iansui',fb:'round',g:'hand'},
+    marker:{name:'マーカー（ゆるいペン字）',fam:'LXGW Marker Gothic',weight:400,q:'LXGW+Marker+Gothic',fb:'round',g:'hand'},
+    stick:{name:'スティック（棒の手書き）',fam:'Stick',weight:400,q:'Stick',fb:'round',g:'hand'},
+    tegomin:{name:'テゴミン（手彫りの明朝）',fam:'New Tegomin',weight:400,q:'New+Tegomin',fb:'serif',g:'hand'},
+    hina:{name:'ひな明朝（細く繊細な明朝）',fam:'Hina Mincho',weight:400,q:'Hina+Mincho',fb:'serif',g:'grace'},
+    shippori:{name:'しっぽり明朝（上品な明朝）',fam:'Shippori Mincho',weight:600,q:'Shippori+Mincho:wght@600',fb:'serif',g:'grace'},
+    zenold:{name:'ゼン・オールド明朝（端正な太明朝）',fam:'Zen Old Mincho',weight:700,q:'Zen+Old+Mincho:wght@700',fb:'serif',g:'grace'},
+    decol:{name:'昭和レトロ（Kaisei Decol）',fam:'Kaisei Decol',weight:500,q:'Kaisei+Decol:wght@500',fb:'serif',g:'grace'},
+    harunoumi:{name:'解星・春の海（のびやか）',fam:'Kaisei HarunoUmi',weight:700,q:'Kaisei+HarunoUmi:wght@700',fb:'serif',g:'grace'},
+    opti:{name:'解星・オプティ（すらりと太い）',fam:'Kaisei Opti',weight:700,q:'Kaisei+Opti:wght@700',fb:'serif',g:'grace'},
+    tokumin:{name:'解星・特ミン（力のある太明朝）',fam:'Kaisei Tokumin',weight:700,q:'Kaisei+Tokumin:wght@700',fb:'serif',g:'grace'},
+    antique:{name:'ゼン・アンティーク（やわらか）',fam:'Zen Antique Soft',weight:400,q:'Zen+Antique+Soft',fb:'serif',g:'grace'},
+    shipantique:{name:'しっぽりアンチック（漫画の台詞風）',fam:'Shippori Antique',weight:400,q:'Shippori+Antique',fb:'serif',g:'grace'},
+    yujisyuku:{name:'佑字・肅（整った筆）',fam:'Yuji Syuku',weight:400,q:'Yuji+Syuku',fb:'serif',g:'grace'},
+    yujimai:{name:'佑字・舞（おどる筆）',fam:'Yuji Mai',weight:400,q:'Yuji+Mai',fb:'serif',g:'grace'},
+    yujiboku:{name:'佑字・朴（素朴な筆）',fam:'Yuji Boku',weight:400,q:'Yuji+Boku',fb:'serif',g:'grace'},
+    dela:{name:'デラゴシック（とても太い）',fam:'Dela Gothic One',weight:400,q:'Dela+Gothic+One',fb:'round',g:'deco'},
+    reggae:{name:'レゲエ（とがった勢い）',fam:'Reggae One',weight:400,q:'Reggae+One',fb:'round',g:'deco'},
+    train:{name:'トレイン（線路のような白抜き）',fam:'Train One',weight:400,q:'Train+One',fb:'round',g:'deco'},
+    wdxl:{name:'滑油字（縦長の看板文字）',fam:'WDXL Lubrifont JP N',weight:400,q:'WDXL+Lubrifont+JP+N',fb:'round',g:'deco'},
+    dot:{name:'ドット文字（DotGothic16）',fam:'DotGothic16',weight:400,q:'DotGothic16',fb:'round',g:'deco'},
+    cherry:{name:'チェリーボム（ぷっくり）',fam:'Cherry Bomb One',weight:400,q:'Cherry+Bomb+One',fb:'round',g:'kana',mate:'mochiyp'},
+    daruma:{name:'だるまドロップ（ころころ）',fam:'Darumadrop One',weight:400,q:'Darumadrop+One',fb:'round',g:'kana',mate:'potta'},
+    tsukimi:{name:'つきみ丸（おだんごのような丸）',fam:'Tsukimi Rounded',weight:600,q:'Tsukimi+Rounded:wght@600',fb:'round',g:'kana',mate:'zenmarub'},
+    slackside:{name:'スラックサイド（ゆるい手書き）',fam:'Slackside One',weight:400,q:'Slackside+One',fb:'round',g:'kana',mate:'yusei'},
+    shizuru:{name:'しずる（しずく付きの細字）',fam:'Shizuru',weight:400,q:'Shizuru',fb:'round',g:'kana',mate:'yomogi'},
+    mosaic:{name:'パレットモザイク（切り絵風）',fam:'Palette Mosaic',weight:400,q:'Palette+Mosaic',fb:'round',g:'kana',mate:'dela'},
+    monoman:{name:'モノマニアック（四角い太字）',fam:'Monomaniac One',weight:400,q:'Monomaniac+One',fb:'round',g:'kana',mate:'wdxl'},
+    chokoku:{name:'直刻体（彫刻刀のような角）',fam:'Chokokutai',weight:400,q:'Chokokutai',fb:'serif',g:'kana',mate:'reggae'},
+    aoboshi:{name:'青星（昔の絵本の文字）',fam:'Aoboshi One',weight:400,q:'Aoboshi+One',fb:'serif',g:'kana',mate:'antique'},
+    system:{name:'端末の明朝体（読み込みなし）',fam:'',weight:500,q:'',fb:'serif',g:'sys'}
+  };
+  const FONT_GROUPS={pop:'ぷっくり・はずむ',soft:'やわらかい丸',hand:'手書き',grace:'上品な明朝・筆',deco:'飾り・個性',kana:'かなが主役（漢字は似た書体で補う）',sys:'端末の文字'};
+  const FONT_FALLBACK={round:'"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif',serif:'"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif'};
+  // 選ぶ欄を、雰囲気ごとにまとめて作る
+  function fontOptions(sel,first){
+    sel.replaceChildren(...(first?[first]:[]),...Object.entries(FONT_GROUPS).map(([g,t])=>{
+      const o=document.createElement('optgroup');o.label=t;
+      o.append(...Object.entries(SCENE_FONTS).filter(([,f])=>f.g===g).map(([k,f])=>new Option(f.name,k)));return o}))
+  }
+  // 「見本を見て選ぶ」。開いたときに初めて作る（見本の絵もそのとき読む）
+  function fontPicker(sel,at){
+    const d=document.createElement('details'),s=document.createElement('summary'),box=document.createElement('div'),keys=Object.keys(SCENE_FONTS);
+    d.className='font-picker';s.textContent='フォントの見本を見て選ぶ';d.append(s,box);at.after(d);
+    const mark=()=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.font===sel.value));
+    d.ontoggle=()=>{
+      if(!d.open)return;
+      if(!box.firstChild)for(const [g,t] of Object.entries(FONT_GROUPS)){
+        if(g==='sys')continue;
+        const h=document.createElement('div'),r=document.createElement('div');h.className='studio-mini';h.textContent=t;r.className='font-grid';
+        for(const k of keys)if(SCENE_FONTS[k].g===g){
+          const n=keys.indexOf(k),b=document.createElement('button'),i=document.createElement('i'),c=document.createElement('span');
+          b.type='button';b.dataset.font=k;b.title=SCENE_FONTS[k].name;c.textContent=SCENE_FONTS[k].name.replace(/（.*/,'');i.style.setProperty('--x',-(n%2)*260+'px');i.style.setProperty('--y',-(n>>1)*40+'px');
+          b.append(i,c);b.onclick=()=>{sel.value=k;sel.dispatchEvent(new Event('change',{bubbles:true}));mark()};r.append(b)
+        }
+        box.append(h,r)
+      }
+      mark()
+    };
+    sel.addEventListener('change',mark)
+  }
+
 function sanitize(v){
     v=v&&typeof v==='object'&&!Array.isArray(v)?v:{};
     const out={...defaults};
@@ -14525,7 +14615,7 @@ const TELOP_ANIM={band:'帯で出す（テロップ）',pop:'中央にどん',sc
     E('telopFDel').hidden=target==='typed';
     E('telopFText').value=it.text||'';
     E('telopFAnim').value=it.anim;E('telopFColor').value=it.color;E('telopFPos').value=it.pos;E('telopFSec').value=String(it.sec);E('telopFN').value=String(it.n);
-    E('telopFFont').replaceChildren(new Option('場面の文字と同じ',''),...Object.entries(SCENE_FONTS).map(([k,f])=>new Option(f.name,k)));E('telopFFont').value=it.font||'';
+    fontOptions(E('telopFFont'),new Option('場面の文字と同じ',''));if(!E('telopFFont').fp){E('telopFFont').fp=1;fontPicker(E('telopFFont'),E('telopFFont').closest('.telop-fields'))}E('telopFFont').value=it.font||'';
     const snd=(typeof cfg!=='undefined'&&cfg?cfg.sounds:[]).filter(s=>s.assetId);
     E('telopFSe').replaceChildren(new Option('鳴らさない',''),...snd.map(s=>new Option((s.type==='emoji'?'絵文字 ':s.type==='voice'?'ボイス ':'文字 ')+(s.label||'（名前なし）'),s.id)));
     E('telopFSe').value=snd.some(s=>s.id===it.se)?it.se:'';
@@ -17001,27 +17091,9 @@ let scene='live',
 
   setInterval(renderSceneBgmOptions,1500);
 
-  const SCENE_FONTS={
-    hachimaru:{name:'丸文字（Hachi Maru Pop）',fam:'Hachi Maru Pop',weight:400,q:'Hachi+Maru+Pop',fb:'round'},
-    decol:{name:'昭和レトロ（Kaisei Decol）',fam:'Kaisei Decol',weight:500,q:'Kaisei+Decol:wght@500',fb:'serif'},
-    dot:{name:'ドット文字（DotGothic16）',fam:'DotGothic16',weight:400,q:'DotGothic16',fb:'round'},
-    kiwi:{name:'やわらか丸（Kiwi Maru）',fam:'Kiwi Maru',weight:500,q:'Kiwi+Maru:wght@500',fb:'round'},
-    hina:{name:'ひな明朝（細く繊細な明朝）',fam:'Hina Mincho',weight:400,q:'Hina+Mincho',fb:'serif'},
-    shippori:{name:'しっぽり明朝（上品な明朝）',fam:'Shippori Mincho',weight:600,q:'Shippori+Mincho:wght@600',fb:'serif'},
-    kurenaido:{name:'くれないど（やわらかな手書き）',fam:'Zen Kurenaido',weight:400,q:'Zen+Kurenaido',fb:'round'},
-    klee:{name:'クレー（えんぴつの手書き）',fam:'Klee One',weight:600,q:'Klee+One:wght@600',fb:'round'},
-    yomogi:{name:'よもぎ（ふんわり手書き）',fam:'Yomogi',weight:400,q:'Yomogi',fb:'round'},
-    yusei:{name:'ゆうせいマジック（ペンの手書き）',fam:'Yusei Magic',weight:400,q:'Yusei+Magic',fb:'round'},
-    mochiy:{name:'もちっとポップ（まるい太字）',fam:'Mochiy Pop One',weight:400,q:'Mochiy+Pop+One',fb:'round'},
-    zenmaru:{name:'ゼン丸ゴシック（やさしい丸）',fam:'Zen Maru Gothic',weight:500,q:'Zen+Maru+Gothic:wght@500',fb:'round'},
-    system:{name:'端末の明朝体（読み込みなし）',fam:'',weight:500,q:'',fb:'serif'}
-  };
-  const FONT_FALLBACK={round:'"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif',serif:'"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif'};
   const fontSheets={},fontLoads=new Set();
   function sceneFont(){return SCENE_FONTS[state.sceneFont]||SCENE_FONTS.hachimaru}
-  function sceneFontCss(size,text,fkey){
-    const f=(fkey&&SCENE_FONTS[fkey])||sceneFont(),css=`${f.weight} ${size}px ${f.fam?`"${f.fam}",`:''}${FONT_FALLBACK[f.fb]}`;
-    if(!f.q)return css;
+  function fontSheet(f){
     let sheet=fontSheets[f.q];
     if(!sheet){
       sheet=fontSheets[f.q]={ok:false};
@@ -17032,20 +17104,27 @@ let scene='live',
       l.onerror=()=>{sheet.failed=true;renderSceneFontNote()};
       document.head.append(l)
     }
-    const key=f.fam+'\n'+text;
-    if(sheet.ok&&document.fonts&&!fontLoads.has(key)){
-      fontLoads.add(key);
-      document.fonts.load(css,text).catch(()=>{})
+    return sheet
+  }
+  function sceneFontCss(size,text,fkey){
+    const f=(fkey&&SCENE_FONTS[fkey])||sceneFont(),m=SCENE_FONTS[f.mate],css=`${f.weight} ${size}px ${f.fam?`"${f.fam}",`:''}${m?`"${m.fam}",`:''}${FONT_FALLBACK[f.fb]}`;
+    if(!f.q)return css;
+    for(const x of m?[f,m]:[f]){
+      const key=x.q+'\n'+text;
+      if(fontSheet(x).ok&&document.fonts&&!fontLoads.has(key)){
+        fontLoads.add(key);
+        document.fonts.load(`${x.weight} ${size}px "${x.fam}"`,text).catch(()=>{})
+      }
     }
     return css
   }
   function renderSceneFontNote(){
     const f=sceneFont(),s=fontSheets[f.q];
-    E('sceneFontNote').textContent=!f.q?'':s?.failed?'フォントを読み込めませんでした（インターネットに接続していないときは端末の文字で表示します）':'Google Fontsから読み込みます。インターネットに接続していないときは端末の文字で表示します。'
+    E('sceneFontNote').textContent=!f.q?'':s?.failed?'フォントを読み込めませんでした（インターネットに接続していないときは端末の文字で表示します）':'Google Fontsから読み込みます。インターネットに接続していないときは端末の文字で表示します。'+(f.mate?'漢字は「'+SCENE_FONTS[f.mate].name.replace(/（.*/,'')+'」で補います。':'')
   }
   function syncSceneFontUI(){
     const sel=E('sceneFont');
-    if(!sel.options.length)sel.replaceChildren(...Object.entries(SCENE_FONTS).map(([k,f])=>new Option(f.name,k)));
+    if(!sel.options.length){fontOptions(sel);fontPicker(sel,sel.closest('.scene-font-row'))}
     sel.value=state.sceneFont in SCENE_FONTS?state.sceneFont:'hachimaru';
     renderSceneFontNote()
   }
